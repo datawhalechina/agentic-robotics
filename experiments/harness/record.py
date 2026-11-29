@@ -1,0 +1,55 @@
+"""执行记录：每个动作追加一行，写过的内容不再修改。
+
+文件的每一行是一段 JSON。第一行记下这个回合用的机器人、任务和种子，之后每个动作一行。
+每一行都有类型 type，第一行以外的各行还有时间 time。实验 1 的一行是一个动作，类型是 action。
+这是完整版。实验 1 讲的是其中的 Record，这里另有打印记录的 show。
+查看一份记录（在实验目录里）：python ../harness/record.py out/seed-51/record.jsonl
+"""
+import json
+import sys
+
+LABELS = {"returned": "返回", "observation": "观测"}   # 打印时这几项用中文标出
+
+
+class Record:
+    def __init__(self, path, clock, **start):
+        self.file, self.clock = open(path, "w", encoding="utf-8"), clock
+        self._write({"type": "start", **start})
+
+    def add(self, kind, **content):
+        """追加一行：这一行的类型，现在的时间，以及要记下的内容。"""
+        self._write({"type": kind, "time": round(self.clock(), 3), **content})
+
+    def _write(self, line):
+        self.file.write(json.dumps(line, ensure_ascii=False) + "\n")
+        self.file.flush()
+
+
+def show(path):
+    """打印一份记录。每一行先打印时间、名称和参数，其余各项逐项打印，小数取到四位。"""
+    for text in open(path, encoding="utf-8"):
+        line = _short(json.loads(text))
+        kind, time = line.pop("type"), line.pop("time", None)
+        if kind == "start":
+            print("  ".join(f"{key}={value}" for key, value in line.items()))
+            continue
+        arguments = line.pop("arguments", [])
+        if isinstance(arguments, dict):
+            arguments = [f"{key}={value}" for key, value in arguments.items()]
+        print(f"{time:6.2f} s  {line.pop('name', kind)}({', '.join(str(a) for a in arguments)})")
+        for key, value in line.items():
+            print(f"          {LABELS.get(key, key)} {json.dumps(value, ensure_ascii=False)}")
+
+
+def _short(value):
+    if isinstance(value, float):
+        return round(value, 4)
+    if isinstance(value, list):
+        return [_short(item) for item in value]
+    if isinstance(value, dict):
+        return {key: _short(item) for key, item in value.items()}
+    return value
+
+
+if __name__ == "__main__":
+    show(sys.argv[1])

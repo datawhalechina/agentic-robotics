@@ -10,7 +10,15 @@ import { h } from 'vue';
 // 公告栏组件
 const Announcement = () => h('div', {
     class: 'announcement-banner',
-}, '⚠️ Alpha内测版本警告：此为早期内部构建版本，尚不完整且可能存在错误，欢迎大家提Issue反馈问题或建议。')
+}, [
+    '⚠️ Alpha 内测版：内容持续完善中，欢迎',
+    h('a', {
+        href: 'https://github.com/datawhalechina/agentic-robotics/issues',
+        target: '_blank',
+        rel: 'noreferrer',
+    }, '提 Issue'),
+    '反馈问题或建议。',
+])
 
 export default {
     extends: DefaultTheme,

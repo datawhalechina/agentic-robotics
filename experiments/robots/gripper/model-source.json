@@ -1,0 +1,32 @@
+{
+  "repository": "https://github.com/google-deepmind/mujoco_menagerie",
+  "revision": "98a70c569c4c1b6da467a20012f766ee1f8dc521",
+  "license": "Apache-2.0",
+  "files": {
+    "robotstudio_so101/CHANGELOG.md": "d8318d4c49688f8ea714e4dce5349c4958783d0e",
+    "robotstudio_so101/LICENSE": "261eeb9e9f8b2b4b0d119366dda99c6fd7d35c64",
+    "robotstudio_so101/README.md": "65129dba053c84d2ad384b1922cea46b119e9036",
+    "robotstudio_so101/assets/base_motor_holder_so101_v1.stl": "cac2b8dd98d3d8a6dcdf429b36aaa4b576d82041",
+    "robotstudio_so101/assets/base_so101_v2.stl": "ed10aa61d1181f8001c908ee5cae5c4f970ba417",
+    "robotstudio_so101/assets/motor_holder_so101_base_v1.stl": "9eaf67243a5ffc2dacb3fbd026b4c0620adcdd66",
+    "robotstudio_so101/assets/motor_holder_so101_wrist_v1.stl": "d0aa18b15a9cd63f41fa4d48e82df7a3b618c75d",
+    "robotstudio_so101/assets/moving_jaw_so101_gripper_part0_v1.stl": "d8dd83494b31952e2f52432bc9624e74bd241030",
+    "robotstudio_so101/assets/moving_jaw_so101_gripper_part1_v1.stl": "ed758675140114dbab751f93ea7d40b8d27e4594",
+    "robotstudio_so101/assets/moving_jaw_so101_gripper_v1.stl": "f5bd23f855f0d90f73d00abef90576d0c7120719",
+    "robotstudio_so101/assets/moving_jaw_so101_v1.stl": "7e8736686592072cf34c7f6e2e6e88f8a3ba60bb",
+    "robotstudio_so101/assets/rotation_pitch_so101_v1.stl": "5c05dee570623f62c4ab7597d76c7bdea20eacea",
+    "robotstudio_so101/assets/sts3215_03a_no_horn_v1.stl": "2a89597702f5ec6849b6b1b894c867b35b98ca42",
+    "robotstudio_so101/assets/sts3215_03a_v1.stl": "fe05403dbfac7a26822b8c8cd0fc3d5288a69fc8",
+    "robotstudio_so101/assets/under_arm_so101_v1.stl": "480e0583c8bb27ff9affefbebee72b784fb054c8",
+    "robotstudio_so101/assets/upper_arm_so101_v1.stl": "9c0f9b275a51f720476e529c92193f4f69d4784c",
+    "robotstudio_so101/assets/waveshare_mounting_plate_so101_v2.stl": "4dba1f22b01ab9afef2466872fcb3e1efca89e38",
+    "robotstudio_so101/assets/wrist_roll_follower_so101_camera_mount.stl": "dfe1ecc5e11eb79280c032148ad6ba68a21c431e",
+    "robotstudio_so101/assets/wrist_roll_follower_so101_gripper_part0_v1.stl": "7a6bdae516080bd381758fb87cfa48beab3c96b9",
+    "robotstudio_so101/assets/wrist_roll_follower_so101_gripper_v1.stl": "279308978e9d64d0bb231968d6169ce78aa0ebde",
+    "robotstudio_so101/assets/wrist_roll_follower_so101_v1.stl": "123ce374ad3efc240e4d7022f31314e59fe4b0c0",
+    "robotstudio_so101/assets/wrist_roll_pitch_so101_v2.stl": "ac5172a35e6da3e9fdea21e25803f23cc61e31f1",
+    "robotstudio_so101/scene.xml": "f6d8d5b119f0966a8c1139fa65277355b8474327",
+    "robotstudio_so101/scene_box.xml": "f51dd3b7609d75c0a26d2735e924c140a15b72b1",
+    "robotstudio_so101/so101.xml": "38bd905c819c8c6d755fecb6394d166944262cce"
+  }
+}

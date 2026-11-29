@@ -1,0 +1,52 @@
+"""把一份执行记录重放成动画，存为同一目录下的 replay.gif，文件不超过 1 MB。
+
+用法（在某个实验的目录里）：python ../tools/replay.py out/seed-51/record.jsonl
+
+重放时按记录第一行里的名称取得任务和机器人，按种子重新建立仿真环境，再逐个执行记录里的动作。
+镜头对着哪里由任务决定。动画按两倍速播放。
+"""
+import importlib
+import json
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
+import mujoco
+from PIL import Image
+
+LIMIT = 1_000_000   # 字节
+record = Path(sys.argv[1])
+lines = [json.loads(text) for text in record.read_text(encoding="utf-8").splitlines()]
+start = lines[0]
+world = importlib.import_module("tasks." + start["task"]).World(start["seed"])
+robot = importlib.import_module("robots." + start["robot"]).connect(world)
+
+view, show = world.view(close=True)
+frames, steps = [], 0
+with mujoco.Renderer(world.model, 360, 480) as renderer:
+    def grab():
+        global steps
+        steps += 1
+        if steps % 30 == 0:   # 每 0.15 秒仿真时间取一帧
+            renderer.update_scene(world.data, camera=view, scene_option=show)
+            frames.append(Image.fromarray(renderer.render()))
+
+    robot.after_step = grab
+    for line in lines[1:]:
+        if line["type"] == "action":
+            getattr(robot, line["name"])(*line["arguments"])
+
+target = record.parent / "replay.gif"
+colours = 128
+sample = Image.new("RGB", (480 * 4, 360))   # 从过程中取四帧拼在一起，用来选颜色
+for k in range(4):
+    sample.paste(frames[k * (len(frames) - 1) // 3], (480 * k, 0))
+while True:
+    palette = sample.quantize(colours)
+    small = [frame.quantize(palette=palette, dither=Image.Dither.NONE) for frame in frames]
+    small[0].save(target, save_all=True, append_images=small[1:], duration=[75] * (len(small) - 1) + [1500], loop=0)
+    if target.stat().st_size <= LIMIT or colours <= 8:
+        break
+    colours //= 2   # 超过上限就减少颜色，再存一次
+print(target)

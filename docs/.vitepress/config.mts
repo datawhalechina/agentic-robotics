@@ -1,5 +1,6 @@
 import { defineConfig } from 'vitepress'
 import theorySidebar from './theory-sidebar.json'
+import simulationSidebar from './simulation-sidebar.json'
 // https://vitepress.dev/reference/site-config
 
 // 1. 获取环境变量并判断
@@ -28,7 +29,7 @@ export default defineConfig({
       { text: '真机实战', link: '/hardware/' },
     ],
     outline: { level: [2, 3], label: '本页目录' },
-    docFooter: { prev: '上一章', next: '下一章' },
+    docFooter: { prev: '上一页', next: '下一页' },
     sidebarMenuLabel: '目录',
     returnToTopLabel: '回到顶部',
     darkModeSwitchLabel: '外观',
@@ -66,18 +67,19 @@ export default defineConfig({
         }
       }
     },
-    // 理论部分的侧边栏由同步脚本按理论目录生成，见 theory-sidebar.json
-    sidebar: [
-      { text: '理论教程', items: [{ text: '目录', link: '/theory/' }] },
-      ...theorySidebar,
-      {
-        text: '动手部分',
-        items: [
-          { text: '仿真实验（建设中）', link: '/simulation/' },
-          { text: '真机实战（建设中）', link: '/hardware/' },
-        ]
-      },
-    ],
+    // 理论和仿真实验的侧边栏由同步脚本生成，见 theory-sidebar.json 和 simulation-sidebar.json
+    sidebar: {
+      '/theory/': theorySidebar,
+      '/simulation/': simulationSidebar,
+      '/hardware/': [
+        {
+          text: '真机实战',
+          items: [
+            { text: '真机实战（建设中）', link: '/hardware/' },
+          ]
+        },
+      ],
+    },
 
     socialLinks: [
       { icon: 'github', link: repoUrl }

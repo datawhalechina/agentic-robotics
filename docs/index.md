@@ -13,6 +13,9 @@ hero:
     - theme: alt
       text: 理论目录
       link: /theory/
+    - theme: alt
+      text: 仿真实验
+      link: /simulation/
 
 features:
   - title: 执行

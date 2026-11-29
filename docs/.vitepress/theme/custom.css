@@ -9,24 +9,31 @@
 
 .announcement-banner {
   background: linear-gradient(90deg, #ffdfae 0%, #ffbd53 100%);
-  color: #fff;
   padding: 8px 16px;
   text-align: center;
   color: #000;
   font-size: 14px;
   font-weight: 500;
   line-height: 1.5;
-  height: var(--vp-layout-top-height);
+  min-height: var(--vp-layout-top-height);
   box-sizing: border-box;
   display: flex;
   align-items: center;
   justify-content: center;
+  flex-wrap: wrap;
   /* 固定在顶部 */
   position: fixed;
   top: 0;
   left: 0;
   right: 0;
   z-index: var(--vp-z-index-layout-top, 40);
+}
+
+.announcement-banner a {
+  color: inherit;
+  text-decoration: underline;
+  font-weight: 600;
+  margin: 0 2px;
 }
 
 /* 暗色模式下的公告栏样式 */
@@ -424,18 +431,24 @@
    5. 确认 max-width 值已经被成功覆盖
    ============================================================================ */
 
-/* 表格样式 */
-th,
-td {
-  /* white-space: nowrap !important; */
-  /* 不让th，td内容换行显示 */
-  width: 10%;
-  /* 强制均匀分配宽度 */
-}
 /* 课程的图在正文里写明了显示宽度：按写明的宽度居中显示，不受上面“高度不超过半屏”的限制 */
 .vp-doc p[align="center"] > img[width] {
   max-width: 100%;
   max-height: none;
   height: auto;
   margin: 1rem auto;
+}
+
+/* 同一段落内并排的多张图片（如实验 1 图 4）水平居中排列，窄屏时自动换行 */
+.vp-doc p[align="center"]:has(> img + img) {
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin: 1rem 0;
+}
+
+.vp-doc p[align="center"]:has(> img + img) > img[width] {
+  margin: 0;
 }

@@ -1,5 +1,5 @@
 """核对各个实验的页面和代码是否一致。写页面和改代码以后运行：python dev/check.py
-只核对一个实验时写上它的目录名，例如 python dev/check.py 01。
+只核对一个实验时写上它的目录名，例如 python dev/check.py 02。
 
 检查四件事：
 1. 页面上的每一条命令都能运行，页面上写的输出确实是这些命令打印的。
@@ -14,7 +14,7 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-SHARED = ["harness", "robots", "tasks", "grader", "tools", "skills"]
+SHARED = ["harness", "robots", "tasks", "grader", "tools"]
 problems = []
 
 
@@ -23,7 +23,7 @@ def lines_of(text):
 
 
 for folder in sorted(p for p in ROOT.glob("[0-9][0-9]") if p.is_dir()):
-    if sys.argv[1:] and folder.name not in sys.argv[1:]:   # 只核对指定的实验，例如 python dev/check.py 05
+    if sys.argv[1:] and folder.name not in sys.argv[1:]:   # 只核对指定的实验，例如 python dev/check.py 02
         continue
     # 页面在 docs/simulation/ 下，代码在这个目录下
     page = ROOT.parent / "docs" / "simulation" / f"experiment-{folder.name}.md"
@@ -31,8 +31,6 @@ for folder in sorted(p for p in ROOT.glob("[0-9][0-9]") if p.is_dir()):
         problems.append(f"{folder.name}: 找不到页面 {page.relative_to(ROOT.parent)}")
         continue
     blocks = re.findall(r"```(\w*)\n(.*?)```", page.read_text(encoding="utf-8"), flags=re.S)
-    if (folder / "reset.py").exists():
-        subprocess.run([sys.executable, "reset.py"], cwd=folder, capture_output=True)
 
     # 1. 命令和输出
     for index, (kind, body) in enumerate(blocks):
@@ -59,7 +57,6 @@ for folder in sorted(p for p in ROOT.glob("[0-9][0-9]") if p.is_dir()):
     # 2. 页面上的代码
     earlier = [p for p in ROOT.glob("[0-9][0-9]") if p.name <= folder.name]   # 页面也会引用前面实验的代码
     sources = [p for one in earlier for p in one.glob("*.py")] + [p for name in SHARED for p in (ROOT / name).rglob("*.py")]
-    sources += list(ROOT.glob("*.py"))
     known = {line for p in sources for line in lines_of(p.read_text(encoding="utf-8"))}
     for kind, body in blocks:
         if kind == "python":

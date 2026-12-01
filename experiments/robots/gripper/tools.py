@@ -1,0 +1,77 @@
+"""夹爪的工具清单和前提。这是“机器人这一份”提供给 Harness 的内容。
+
+长度的单位是米，角度的单位是弧度。坐标系以机械臂底座的中心为原点，x 轴指向正前方，z 轴竖直向上，
+桌垫的表面是 z = 0。
+"""
+from harness.tool import NO_PARAMETERS, Tool
+
+REACHED = 0.002              # 到目标的距离不超过这个值，算作到达
+LOW, CLOSED = 0.040, 0.050   # 目标低于 LOW 算下降到了积木的高度，张开的宽度小于 CLOSED 算夹爪闭合
+
+
+def tools(robot):
+    """这台机械臂提供的五个工具。"""
+
+    def get_robot_state():
+        seen = robot.observe()
+        x, y, z = seen["gripper_position"]
+        return {"x": x, "y": y, "z": z, "width": seen["gripper_width"]}
+
+    def locate(color):
+        block = robot.locate(color)
+        if block is None:
+            return {"visible": False}
+        return {"x": block.x, "y": block.y, "z": block.z, "yaw": block.yaw}
+
+    def move_gripper(x, y, z, yaw=None):
+        error = robot.move_gripper(x, y, z, yaw)
+        return {"reached": error <= REACHED, "position_error": error}
+
+    def set_gripper(state):
+        return {"width": robot.set_gripper(state)}
+
+    def rest():
+        robot.rest()
+        return {}
+
+    return [
+        Tool("get_robot_state", "返回夹爪现在的位置 x、y、z 和张开的宽度 width，单位是米。", NO_PARAMETERS, get_robot_state),
+        Tool("locate", "用相机定位一块积木，返回积木中心的位置 x、y、z 和朝向 yaw。积木被挡住或者不在画面里时，只返回 visible 为 false。"
+             "这台仿真机器人在看得见积木时直接取仿真环境里的位置，没有做图像识别。",
+             {"type": "object",
+              "properties": {"color": {"type": "string", "description": "积木的颜色", "enum": ["red", "green", "blue"]}},
+              "required": ["color"]},
+             locate),
+        Tool("move_gripper", "把夹爪移到指定的位置，夹爪保持竖直向下。坐标系以机械臂底座的中心为原点，x 轴指向正前方，z 轴竖直向上，"
+             "桌垫的表面是 z = 0。返回 reached（是否到达）和 position_error（到目标的距离，单位是米）。",
+             {"type": "object",
+              "properties": {
+                  "x": {"type": "number", "description": "目标位置的 x 坐标", "unit": "米", "minimum": 0.05, "maximum": 0.30},
+                  "y": {"type": "number", "description": "目标位置的 y 坐标", "unit": "米", "minimum": -0.25, "maximum": 0.25},
+                  "z": {"type": "number", "description": "目标位置的高度", "unit": "米", "minimum": 0.01, "maximum": 0.10},
+                  "yaw": {"type": "number", "description": "夹爪闭合的方向和 x 轴的夹角", "unit": "弧度",
+                          "minimum": -3.1416, "maximum": 3.1416}},
+              "required": ["x", "y", "z"]},
+             move_gripper),
+        Tool("set_gripper", "张开或者闭合夹爪。返回动作结束时夹爪张开的宽度 width，单位是米。",
+             {"type": "object",
+              "properties": {"state": {"type": "string", "description": "夹爪的状态，open 是张开，close 是闭合",
+                                       "enum": ["open", "close"]}},
+              "required": ["state"]},
+             set_gripper),
+        Tool("rest", "把机械臂收回到底座旁边。", NO_PARAMETERS, rest),
+    ]
+
+
+def rules(robot):
+    """这台机械臂的两条前提。每个函数的输入是要检查的调用和当前的观测，条件不满足时返回原因。"""
+
+    def within_reach(name, arguments, observation):
+        if name == "move_gripper" and not robot.reachable(**arguments):
+            return "机械臂无法到达这个位置"
+
+    def open_when_low(name, arguments, observation):
+        if name == "move_gripper" and arguments["z"] < LOW and observation["gripper_width"] < CLOSED:
+            return f"夹爪闭合时不能下降到 {LOW} 米以下，先张开夹爪"
+
+    return [within_reach, open_when_low]

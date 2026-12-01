@@ -2,8 +2,8 @@
 
 用法（在某个实验的目录里）：python ../tools/replay.py out/seed-51/record.jsonl
 
-重放时按记录第一行里的名称取得任务和机器人，按种子重新建立仿真环境，再逐个执行记录里的动作。
-镜头对着哪里由任务决定。动画按两倍速播放。
+重放时按记录第一行里的名称取得任务和机器人，按种子重新建立仿真环境，再逐个执行记录里的动作或者工具调用。
+镜头对着哪里由任务决定。动画按两倍的速度播放。
 """
 import importlib
 import json
@@ -15,12 +15,15 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import mujoco
 from PIL import Image
 
+from harness.tool import call
+
 LIMIT = 1_000_000   # 字节
 record = Path(sys.argv[1])
 lines = [json.loads(text) for text in record.read_text(encoding="utf-8").splitlines()]
 start = lines[0]
 world = importlib.import_module("tasks." + start["task"]).World(start["seed"])
 robot = importlib.import_module("robots." + start["robot"]).connect(world)
+tools = importlib.import_module("robots." + start["robot"] + ".tools").tools(robot)
 
 view, show = world.view(close=True)
 frames, steps = [], 0
@@ -34,8 +37,13 @@ with mujoco.Renderer(world.model, 360, 480) as renderer:
 
     robot.after_step = grab
     for line in lines[1:]:
-        if line["type"] == "action":
+        if line["type"] == "action":            # 实验 1 的记录，一行是一个动作
             getattr(robot, line["name"])(*line["arguments"])
+        elif line["type"] == "tool_call" and line["result"].get("accepted"):    # 实验 2 起是工具调用，只重放执行过的
+            try:
+                call(tools, line["name"], line["arguments"])
+            except Exception:   # 当时工具的函数出了错，重放时也会出错，不影响后面的调用
+                pass
 
 target = record.parent / "replay.gif"
 colours = 128

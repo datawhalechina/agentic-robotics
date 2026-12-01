@@ -155,7 +155,7 @@ def _scene():
     ET.SubElement(world, "geom", name="floor", type="plane", pos="0 0 -.01", size="2 2 .01", rgba=".93 .92 .88 1")
     ET.SubElement(world, "geom", name="mat", type="box", pos="%g %g -.005" % MAT_CENTRE, euler="0 0 .7854",
                   size="%g %g .005" % MAT_HALF, rgba=".87 .88 .83 1")
-    ET.SubElement(world, "geom", name="stand", type="cylinder", pos="%g %g .15" % STAND, size=".0045 .15", rgba=".6 .62 .6 1")
+    ET.SubElement(world, "geom", name="stand", type="cylinder", pos="%g %g .15" % STAND, size=".0045 .15", rgba=".6 .62 .6 0")
     forward = np.subtract(CAMERA_AT, CAMERA)
     right = np.cross(forward, [0, 0, 1])
     ET.SubElement(world, "camera", name="front", pos="%g %g %g" % CAMERA, fovy=str(FOVY),

@@ -2,13 +2,14 @@
 
 文件的每一行是一段 JSON。第一行记下这个回合用的机器人、任务和种子，之后每个动作一行。
 每一行都有类型 type，第一行以外的各行还有时间 time。实验 1 的一行是一个动作，类型是 action。
+实验 2 起一行是一次工具调用，类型是 tool_call。
 这是完整版。实验 1 讲的是其中的 Record，这里另有打印记录的 show。
-查看一份记录（在实验目录里）：python ../harness/record.py out/seed-51/record.jsonl
+查看一份记录（在某个实验的目录里）：python ../harness/record.py out/seed-3/record.jsonl
 """
 import json
 import sys
 
-LABELS = {"returned": "返回", "observation": "观测"}   # 打印时这几项用中文标出
+LABELS = {"returned": "返回", "result": "返回", "observation": "观测"}   # 打印时这几项用中文标出
 
 
 class Record:

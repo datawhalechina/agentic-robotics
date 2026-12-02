@@ -46,7 +46,7 @@ python3.12 -m venv .venv
 |---|---|
 | `01/`–`03/` | 各实验的独立目录，包含本实验新讲的精简代码和运行脚本 |
 | `harness/` | 完整版 Harness，汇聚前面各实验的代码供后续实验调用 |
-| `robots/` | 机器人适配代码，目前提供夹爪机械臂的动作、观测、工具与前提 |
+| `robots/` | 机器人适配代码，目前提供夹爪机械臂（仿真采用 SO-101 模型）的动作、观测、工具与前提 |
 | `tasks/` | 任务定义，目前包含叠积木任务 |
 | `grader/` | 独立运行的评分器 |
 | `tools/` | 截图、重放动画等辅助脚本 |
@@ -73,4 +73,4 @@ python3.12 -m venv .venv
 
 修改代码或页面后，可在 `experiments` 目录下运行 `.venv/bin/python dev/check.py`。脚本会重新执行已发布实验页中的命令块，并与页面所列输出逐行比对（需要 API 密钥的命令不写成命令块，不在检查范围内）。
 
-机械臂模型采用 [MuJoCo Menagerie](https://github.com/google-deepmind/mujoco_menagerie) 的开源资产，许可为 Apache-2.0，具体版本和文件校验清单见 `robots/gripper/model-source.json`。
+机械臂仿真模型采用 [MuJoCo Menagerie](https://github.com/google-deepmind/mujoco_menagerie) 中的 SO-101 开源资产（`robotstudio_so101`），许可为 Apache-2.0，具体版本和文件校验清单见 `robots/gripper/model-source.json`。

@@ -2,3 +2,4 @@ models/
 out/
 .venv/
 __pycache__/
+.env

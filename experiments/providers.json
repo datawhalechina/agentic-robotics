@@ -1,0 +1,8 @@
+{
+  "glm": {
+    "url": "https://open.bigmodel.cn/api/paas/v4/chat/completions",
+    "model": "glm-5.3-flash",
+    "key": "GLM_API_KEY",
+    "settings": {"temperature": 0, "max_tokens": 1024, "thinking": {"type": "disabled"}}
+  }
+}

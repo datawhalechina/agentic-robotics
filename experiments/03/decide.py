@@ -1,0 +1,130 @@
+"""做决定的函数 decide 的三种实现：由代码做决定，由大模型做决定，按一份录好的执行记录重放。
+
+三个函数各返回一个 decide，都可以交给循环。decide 的输入是 view 和 tools：view 有任务的指令 instruction、
+这一轮的观测 observation 和前面各轮的调用及结果 steps。输出是一个决定，有 text、call、finish 三项。
+"""
+import json
+
+
+# ---- 由代码做决定 ----------------------------------------------------------------------------------------
+class GiveUp(Exception):
+    """流程判断任务做不成时抛出，内容是原因。"""
+
+
+def by_code(stages):
+    """由代码做决定。stages 是任务的各个阶段，每项是阶段的名称、这个阶段的调用和完成条件。
+
+    阶段的调用写成一个生成器函数：yield 一个调用（工具的名称和参数），下一轮收到这次调用的结果。
+    一个阶段的调用做完以后检查完成条件，成立就进入下一个阶段，不成立就放弃。
+    """
+    waiting = iter(stages)
+    name = calls = done = None
+
+    def decide(view, tools):
+        nonlocal name, calls, done
+        result = view["steps"][-1]["result"] if view["steps"] else None
+        while True:
+            if calls is None:   # 进入下一个阶段
+                try:
+                    name, start, done = next(waiting)
+                except StopIteration:
+                    return {"text": "各个阶段都已完成", "call": None, "finish": "done"}
+                calls, result = start(), None
+            try:
+                tool, arguments = calls.send(result)
+                return {"text": name, "call": {"name": tool, "arguments": arguments}, "finish": None}
+            except GiveUp as reason:
+                return {"text": f"{name}：{reason}", "call": None, "finish": "give_up"}
+            except StopIteration:   # 这个阶段的调用做完了
+                if not done(view["observation"], result):
+                    return {"text": f"{name}：调用做完了，完成条件不成立", "call": None, "finish": "give_up"}
+                calls = None
+
+    return decide
+
+
+# ---- 由大模型做决定 --------------------------------------------------------------------------------------
+SYSTEM = ("你控制一台机器人，按任务一步一步调用工具。每次回复只调用一个工具，下一次你会看到它的结果。\n"
+          "结果里的 accepted 为 false 时，这次调用没有被受理，也没有执行，reason 是原因。\n"
+          "任务完成时调用 finish，outcome 填 done；确定做不成时也调用 finish，outcome 填 give_up。")
+FINISH = {"type": "function", "function": {
+    "name": "finish", "description": "任务结束时调用。",
+    "parameters": {"type": "object", "properties": {
+        "outcome": {"type": "string", "description": "done 是任务已经完成，give_up 是放弃", "enum": ["done", "give_up"]},
+        "report": {"type": "string", "description": "一句话说明"}}, "required": ["outcome", "report"]}}}
+
+
+def by_model(chat, facts=""):
+    """由大模型做决定。chat 是发一次请求的函数，facts 是任务和机器人要让大模型知道的事实，接在系统消息后面。"""
+
+    def decide(view, tools):
+        reply = chat(*prompt(view, tools, facts))
+        text, calls = reply["text"], reply["calls"]
+        decision = {"text": text, "call": None, "finish": None, "seconds": reply["seconds"]}
+        if not calls:
+            return decision
+        if len(calls) > 1:
+            decision["text"] = f"{text}（一次回复带了 {len(calls)} 个调用，只取第一个）"
+        name, arguments = calls[0]["name"], calls[0]["arguments"]
+        if not isinstance(arguments, dict):
+            decision["text"] = f"{text}（{name} 的参数不是一段合法的 JSON，没有执行）"
+        elif name != "finish":
+            decision["call"] = {"name": name, "arguments": arguments}
+        elif arguments.get("outcome") in ("done", "give_up"):
+            decision["text"], decision["finish"] = str(arguments.get("report", "")), arguments["outcome"]
+        else:
+            decision["text"] = f"{text}（finish 的 outcome 要填 done 或者 give_up，没有结束）"
+        return decision
+
+    return decide
+
+
+def prompt(view, tools, facts=""):
+    """一次请求的内容：系统消息和用户消息，以及各个工具的定义。每一轮都重新拼，不保留上一轮的消息。"""
+    messages = [{"role": "system", "content": (SYSTEM + "\n\n" + facts).strip()},
+                {"role": "user", "content": compose(view)}]
+    return messages, [definition(tool) for tool in tools] + [FINISH]
+
+
+def compose(view):
+    """把输入拼成用户消息：任务的指令，这一轮的观测，前面各轮的调用和结果。"""
+    lines = [f"任务：{view['instruction']}", f"现在的观测：{short(view['observation'])}"]
+    if not view["steps"]:
+        lines.append("还没有执行过调用。")
+    else:
+        lines.append(f"已经执行的调用和结果，共 {len(view['steps'])} 次：")
+        for step in view["steps"]:
+            call = step["call"]
+            lines.append(f"{call['id']}. {call['name']} {short(call['arguments'])} → {short(step['result'])}")
+    return "\n".join(lines)
+
+
+def definition(tool):
+    """把一个工具写成交给大模型的定义。单位并进参数的含义，前提、使用、失败三项接在用途后面。"""
+    parameters = json.loads(json.dumps(tool.parameters))
+    for spec in parameters["properties"].values():
+        if "unit" in spec:
+            spec["description"] += "，单位是" + spec.pop("unit")
+    extra = [("前提", tool.requires), ("使用", tool.usage), ("失败", tool.failure)]
+    description = tool.description + "".join(f"\n{label}：{text}" for label, text in extra if text)
+    return {"type": "function", "function": {"name": tool.name, "description": description, "parameters": parameters}}
+
+
+def short(value):
+    """写成一段 JSON 文字，小数取到四位。"""
+    return json.dumps(json.loads(json.dumps(value), parse_float=lambda digits: round(float(digits), 4)), ensure_ascii=False)
+
+
+# ---- 按录好的执行记录重放 --------------------------------------------------------------------------------
+def by_record(path):
+    """按一份执行记录重放：每一轮返回记录里的下一个决定，不调用大模型。"""
+    lines = [json.loads(text) for text in open(path, encoding="utf-8")]
+    decisions = iter([line for line in lines if line["type"] == "decision"])
+
+    def decide(view, tools):
+        line = next(decisions, None)
+        if line is None:
+            raise RuntimeError("记录里的决定用完了")
+        return {key: line[key] for key in ("text", "call", "finish", "seconds") if key in line}
+
+    return decide

@@ -2,7 +2,7 @@
 
 文件的每一行是一段 JSON。第一行记下这个回合用的机器人、任务和种子，之后每个动作一行。
 每一行都有类型 type，第一行以外的各行还有时间 time。实验 1 的一行是一个动作，类型是 action。
-实验 2 起一行是一次工具调用，类型是 tool_call。
+实验 2 起一行是一次工具调用，类型是 tool_call。实验 3 起另有两种行：decision 是一个决定，finish 是结束的原因。
 这是完整版。实验 1 讲的是其中的 Record，这里另有打印记录的 show。
 查看一份记录（在某个实验的目录里）：python ../harness/record.py out/seed-3/record.jsonl
 """
@@ -13,6 +13,8 @@ LABELS = {"returned": "返回", "result": "返回", "observation": "观测"}   #
 
 
 class Record:
+    truth = None   # 可选的函数，由运行的脚本设置。它返回任务要附在每一行动作或者调用上的内容，只供画图和事后分析
+
     def __init__(self, path, clock, **start):
         self.file, self.clock = open(path, "w", encoding="utf-8"), clock
         self._write({"type": "start", **start})
@@ -22,22 +24,35 @@ class Record:
         self._write({"type": kind, "time": round(self.clock(), 3), **content})
 
     def _write(self, line):
+        if self.truth and line["type"] in ("action", "tool_call"):
+            line.update(self.truth())
         self.file.write(json.dumps(line, ensure_ascii=False) + "\n")
         self.file.flush()
 
 
 def show(path):
-    """打印一份记录。每一行先打印时间、名称和参数，其余各项逐项打印，小数取到四位。"""
+    """打印一份记录。每一行先打印时间、名称和参数，其余各项逐项打印，小数取到四位。
+
+    决定只打印它的说明，它带的调用在下一行。调用有编号时，编号打印在名称的前面。
+    """
     for text in open(path, encoding="utf-8"):
         line = _short(json.loads(text))
         kind, time = line.pop("type"), line.pop("time", None)
         if kind == "start":
             print("  ".join(f"{key}={value}" for key, value in line.items()))
             continue
+        if kind == "decision":
+            took = f"  用时 {line['seconds']} s" if "seconds" in line else ""
+            print(f"{time:6.2f} s  决定  {' '.join(line['text'].split())}{took}")
+            continue
+        if kind == "finish":
+            print(f"{time:6.2f} s  结束  {line['reason']}  {line['text']}")
+            continue
+        number = f"{line.pop('id')}  " if "id" in line else ""
         arguments = line.pop("arguments", [])
         if isinstance(arguments, dict):
             arguments = [f"{key}={value}" for key, value in arguments.items()]
-        print(f"{time:6.2f} s  {line.pop('name', kind)}({', '.join(str(a) for a in arguments)})")
+        print(f"{time:6.2f} s  {number}{line.pop('name', kind)}({', '.join(str(a) for a in arguments)})")
         for key, value in line.items():
             print(f"          {LABELS.get(key, key)} {json.dumps(value, ensure_ascii=False)}")
 

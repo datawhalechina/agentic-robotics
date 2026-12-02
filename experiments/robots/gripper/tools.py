@@ -3,10 +3,20 @@
 长度的单位是米，角度的单位是弧度。坐标系以机械臂底座的中心为原点，x 轴指向正前方，z 轴竖直向上，
 桌垫的表面是 z = 0。
 """
+from dataclasses import replace
+
 from harness.tool import NO_PARAMETERS, Tool
 
 REACHED = 0.002              # 到目标的距离不超过这个值，算作到达
 LOW, CLOSED = 0.040, 0.050   # 目标低于 LOW 算下降到了积木的高度，张开的宽度小于 CLOSED 算夹爪闭合
+# 调用契约里的前提、使用和失败三项（第 2 章 2.2 节）。实验 3 起用到，只写进交给大模型的定义
+CONTRACT = {
+    "locate": {"failure": "visible 为 false 时，先把机械臂移开再定位。"},
+    "move_gripper": {
+        "requires": f"目标位置要在机械臂够得到的范围以内。夹爪闭合时不能下降到 {LOW} 米以下。",
+        "usage": "位置指两个夹指尖端之间的一点。物体的位置用 locate 取得。这个工具只移动夹爪，张开和闭合用 set_gripper。",
+        "failure": "accepted 为 false 时，按 reason 改了再调用。reached 为 false 时夹爪没有到达目标，不能当作已经到位。"},
+}
 
 
 def tools(robot):
@@ -34,7 +44,7 @@ def tools(robot):
         robot.rest()
         return {}
 
-    return [
+    offered = [
         Tool("get_robot_state", "返回夹爪现在的位置 x、y、z 和张开的宽度 width，单位是米。", NO_PARAMETERS, get_robot_state),
         Tool("locate", "用相机定位一块积木，返回积木中心的位置 x、y、z 和朝向 yaw。积木被挡住或者不在画面里时，只返回 visible 为 false。"
              "这台仿真机器人在看得见积木时直接取仿真环境里的位置，没有做图像识别。",
@@ -61,6 +71,7 @@ def tools(robot):
              set_gripper),
         Tool("rest", "把机械臂收回到底座旁边。", NO_PARAMETERS, rest),
     ]
+    return [replace(tool, **CONTRACT.get(tool.name, {})) for tool in offered]
 
 
 def rules(robot):

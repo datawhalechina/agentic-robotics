@@ -3,7 +3,8 @@
 一个工具有四项：名称、用途、参数和执行的函数。参数一项是一份 JSON Schema，逐个写明每个参数的类型和含义。
 数值参数可以另有单位和取值范围，从几个值里选的参数列出这几个值。单位 unit 是本教程加的一项。
 调用和返回都是数据：调用给出工具的名称和参数，返回里的 accepted 表示调用是否被受理。
-这是完整版，实验 2 讲的是这里的全部内容。
+这是完整版。实验 2 讲的是前四项、describe 和 call。实验 3 起工具可以另有三项文字：前提、使用和失败，
+它们只写进交给大模型的定义（见 decide.py），describe 生成的说明文字不变。
 """
 from dataclasses import dataclass
 from typing import Callable
@@ -18,6 +19,9 @@ class Tool:
     description: str
     parameters: dict
     function: Callable
+    requires: str = ""   # 前提：调用之前必须已经成立的条件
+    usage: str = ""      # 使用：什么情况下用这个工具，怎样用
+    failure: str = ""    # 失败：调用没有被受理或者没有做成时怎样处理
 
 
 def describe(tool):

@@ -5,6 +5,7 @@
 调用和返回都是数据：调用给出工具的名称和参数，返回里的 accepted 表示调用是否被受理。
 这是完整版。实验 2 讲的是前四项、describe 和 call。实验 3 起工具可以另有三项文字：前提、使用和失败，
 它们只写进交给大模型的定义（见 decide.py），describe 生成的说明文字不变。
+实验 4 起工具还可以带一个判断效果的函数 verify，由循环在工具返回以后调用（见 loop.py），不交给大模型。
 """
 from dataclasses import dataclass
 from typing import Callable
@@ -22,6 +23,7 @@ class Tool:
     requires: str = ""   # 前提：调用之前必须已经成立的条件
     usage: str = ""      # 使用：什么情况下用这个工具，怎样用
     failure: str = ""    # 失败：调用没有被受理或者没有做成时怎样处理
+    verify: Callable = None   # 判断效果：接收调用参数、工具结果与动作前后观测，返回结论和依据
 
 
 def describe(tool):

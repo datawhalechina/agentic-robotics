@@ -2,7 +2,8 @@
 
 三个函数各返回一个 decide，都可以交给循环。decide 的输入是 view 和 tools：view 有任务的指令 instruction、
 这一轮的观测 observation 和前面各轮的调用及结果 steps。输出是一个决定，有 text、call、finish 三项。
-这是完整版，实验 3 讲的是这里的全部内容。
+实验 4 起由代码做决定时可以重试：阶段的调用或者完成条件抛出 Retry，就从前面的某个阶段重新做，次数有上限。
+这是完整版，实验 3 和实验 4 讲的是这里的全部内容。
 """
 import json
 
@@ -12,34 +13,48 @@ class GiveUp(Exception):
     """流程判断任务做不成时抛出，内容是原因。"""
 
 
-def by_code(stages):
+class Retry(Exception):
+    """流程判断一个阶段没有做成、值得从头再做时抛出，内容是原因。阶段的调用和完成条件都可以抛出它。"""
+
+
+def by_code(stages, retries=0, restart=0):
     """由代码做决定。stages 是任务的各个阶段，每项是阶段的名称、这个阶段的调用和完成条件。
 
     阶段的调用写成一个生成器函数：yield 一个调用（工具的名称和参数），下一轮收到这次调用的结果。
     一个阶段的调用做完以后检查完成条件，成立就进入下一个阶段，不成立就放弃。
+    流程抛出 Retry 时，回到第 restart 个阶段重新做（从 0 数起），最多重试 retries 次，次数用完就放弃。
     """
     waiting = iter(stages)
     name = calls = done = None
+    left = retries   # 还可以重试几次
 
     def decide(view, tools):
         nonlocal name, calls, done
+        nonlocal waiting, left
         result = view["steps"][-1]["result"] if view["steps"] else None
         while True:
-            if calls is None:   # 进入下一个阶段
-                try:
-                    name, start, done = next(waiting)
-                except StopIteration:
-                    return {"text": "各个阶段都已完成", "call": None, "finish": "done"}
-                calls, result = start(), None
             try:
-                tool, arguments = calls.send(result)
-                return {"text": name, "call": {"name": tool, "arguments": arguments}, "finish": None}
-            except GiveUp as reason:
-                return {"text": f"{name}：{reason}", "call": None, "finish": "give_up"}
-            except StopIteration:   # 这个阶段的调用做完了
-                if not done(view["observation"], result):
-                    return {"text": f"{name}：调用做完了，完成条件不成立", "call": None, "finish": "give_up"}
-                calls = None
+                if calls is None:   # 进入下一个阶段
+                    try:
+                        name, start, done = next(waiting)
+                    except StopIteration:
+                        return {"text": "各个阶段都已完成", "call": None, "finish": "done"}
+                    calls, result = start(), None
+                try:
+                    tool, arguments = calls.send(result)
+                    return {"text": name, "call": {"name": tool, "arguments": arguments}, "finish": None}
+                except GiveUp as reason:
+                    return {"text": f"{name}：{reason}", "call": None, "finish": "give_up"}
+                except StopIteration:   # 这个阶段的调用做完了
+                    if not done(view["observation"], result):
+                        return {"text": f"{name}：调用做完了，完成条件不成立", "call": None, "finish": "give_up"}
+                    calls = None
+            except Retry as reason:   # 当前阶段未完成
+                if left == 0:
+                    used = f"，已经重试 {retries} 次" if retries else ""
+                    return {"text": f"{name}：{reason}{used}", "call": None, "finish": "give_up"}
+                left -= 1
+                waiting, calls = iter(stages[restart:]), None
 
     return decide
 
@@ -47,6 +62,7 @@ def by_code(stages):
 # ---- 由大模型做决定 --------------------------------------------------------------------------------------
 SYSTEM = ("你控制一台机器人，按任务一步一步调用工具。每次回复只调用一个工具，下一次你会看到它的结果。\n"
           "结果里的 accepted 为 false 时，这次调用没有被受理，也没有执行，reason 是原因。\n"
+          "结果里的 achieved 为 false 时，动作做了，可是没有达到效果，reason 是依据。\n"
           "任务完成时调用 finish，outcome 填 done；确定做不成时也调用 finish，outcome 填 give_up。")
 FINISH = {"type": "function", "function": {
     "name": "finish", "description": "任务结束时调用。",
@@ -125,7 +141,7 @@ def by_record(path):
     def decide(view, tools):
         line = next(decisions, None)
         if line is None:
-            raise RuntimeError("记录里的决定用完了")
+            raise RuntimeError("记录已到末尾，没有后续决策")
         return {key: line[key] for key in ("text", "call", "finish", "seconds") if key in line}
 
     return decide

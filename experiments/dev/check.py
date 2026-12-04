@@ -1,5 +1,5 @@
 """核对各个实验的页面和代码是否一致。写页面和改代码以后运行：python dev/check.py
-只核对一个实验时写上它的目录名，例如 python dev/check.py 03。
+只核对一个实验时写上它的目录名，例如 python dev/check.py 04。
 
 检查四件事：
 1. 页面上的每一条命令都能运行，页面上写的输出确实是这些命令打印的。
@@ -23,7 +23,7 @@ def lines_of(text):
 
 
 for folder in sorted(p for p in ROOT.glob("[0-9][0-9]") if p.is_dir()):
-    if sys.argv[1:] and folder.name not in sys.argv[1:]:   # 只核对指定的实验，例如 python dev/check.py 03
+    if sys.argv[1:] and folder.name not in sys.argv[1:]:   # 只核对指定的实验，例如 python dev/check.py 05
         continue
     # 页面在 docs/simulation/ 下，代码在这个目录下
     page = ROOT.parent / "docs" / "simulation" / f"experiment-{folder.name}.md"

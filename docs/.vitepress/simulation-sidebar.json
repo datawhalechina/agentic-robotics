@@ -18,6 +18,10 @@
       {
         "text": "实验 3 编排",
         "link": "/simulation/experiment-03"
+      },
+      {
+        "text": "实验 4 监控与恢复",
+        "link": "/simulation/experiment-04"
       }
     ]
   }

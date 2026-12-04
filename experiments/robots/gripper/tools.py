@@ -2,13 +2,18 @@
 
 长度的单位是米，角度的单位是弧度。坐标系以机械臂底座的中心为原点，x 轴指向正前方，z 轴竖直向上，
 桌垫的表面是 z = 0。
+实验 4 起另有两样：三个动作工具各有一个时限，其中两个带有判断效果的函数 verify。
 """
+import math
 from dataclasses import replace
 
 from harness.tool import NO_PARAMETERS, Tool
+from robots.gripper import TimedOut
 
 REACHED = 0.002              # 到目标的距离不超过这个值，算作到达
 LOW, CLOSED = 0.040, 0.050   # 目标低于 LOW 算下降到了积木的高度，张开的宽度小于 CLOSED 算夹爪闭合
+HELD = 0.028                 # 闭合以后的宽度大于这个值，算两指之间夹着物体
+LIMITS = {"move_gripper": 8.0, "set_gripper": 2.0, "rest": 4.0}   # 各动作工具的时限（秒），按仿真时间计算
 # 调用契约里的前提、使用和失败三项（第 2 章 2.2 节）。实验 3 起用到，只写进交给大模型的定义
 CONTRACT = {
     "locate": {"failure": "visible 为 false 时，先把机械臂移开再定位。"},
@@ -34,14 +39,14 @@ def tools(robot):
         return {"x": block.x, "y": block.y, "z": block.z, "yaw": block.yaw}
 
     def move_gripper(x, y, z, yaw=None):
-        error = robot.move_gripper(x, y, z, yaw)
+        error = robot.move_gripper(x, y, z, yaw, limit=LIMITS["move_gripper"])
         return {"reached": error <= REACHED, "position_error": error}
 
     def set_gripper(state):
-        return {"width": robot.set_gripper(state)}
+        return {"width": robot.set_gripper(state, limit=LIMITS["set_gripper"])}
 
     def rest():
-        robot.rest()
+        robot.rest(limit=LIMITS["rest"])
         return {}
 
     offered = [
@@ -71,7 +76,36 @@ def tools(robot):
              set_gripper),
         Tool("rest", "把机械臂收回到底座旁边。", NO_PARAMETERS, rest),
     ]
+    # 实验 4 起：动作超过时限的情况由 limited 处理，其中两个动作工具带上判断效果的 verify
+    offered = [replace(tool, function=limited(tool.function), verify=VERIFY.get(tool.name)) for tool in offered]
     return [replace(tool, **CONTRACT.get(tool.name, {})) for tool in offered]
+
+
+def limited(function):
+    """为工具函数包装超时处理：动作超时后机械臂已停稳，此处将结果记为未执行结束。"""
+    def within(**arguments):
+        try:
+            return function(**arguments)
+        except TimedOut as stopped:
+            return {"finished": False, "reason": str(stopped)}
+    return within
+
+
+def arrived(arguments, result, before, after):
+    """move_gripper 的效果：动作后的观测中，夹持点到达目标位置。"""
+    error = math.dist(after["gripper_position"], [arguments["x"], arguments["y"], arguments["z"]])
+    return error <= REACHED, f"夹持点离目标 {error * 1000:.1f} mm"
+
+
+def gripped(arguments, result, before, after):
+    """set_gripper 的效果：闭合时两指夹住物体，张开时夹爪已张开，依据动作后的夹爪宽度判断。"""
+    width = after["gripper_width"]
+    if arguments["state"] == "close":
+        return width > HELD, f"闭合以后夹爪的宽度是 {width * 1000:.1f} mm，两指之间没有夹着物体"
+    return width > CLOSED, f"夹爪的宽度是 {width * 1000:.1f} mm，没有张开"
+
+
+VERIFY = {"move_gripper": arrived, "set_gripper": gripped}
 
 
 def rules(robot):

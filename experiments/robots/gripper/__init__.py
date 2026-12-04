@@ -4,8 +4,10 @@
 另有用相机定位物体的 locate()，工具 locate 用它。
 脚本用 connect() 取得机械臂，不直接使用下面的 Arm。实验 2 起用到的工具和前提在同一目录的 tools.py 里。
 长度的单位是米，角度的单位是弧度，时间的单位是秒。
+实验 4 起每个动作可以带一个时限 limit：超过这么多秒动作还没有做完，就让机械臂停在当时的位置，并抛出 TimedOut。
 """
 import math
+from contextlib import contextmanager
 from pathlib import Path
 
 import mujoco
@@ -25,6 +27,10 @@ class Unreachable(RuntimeError):
     """目标位置超出了机械臂在夹爪竖直时能够到达的范围。"""
 
 
+class TimedOut(RuntimeError):
+    """动作超过了时限，机械臂已经停在当时的位置。"""
+
+
 def connect(world):
     """连接仿真环境里的这台机械臂，返回可以取观测和执行动作的对象。"""
     return Arm(world)
@@ -38,6 +44,7 @@ class Arm:
         self._gripper = model.body("gripper").id
         self._steps_per_second = round(1 / model.opt.timestep)
         self.after_step = None   # 每走一个时间步调用一次，把过程录成动画时使用
+        self._deadline = None    # 正在执行的动作最晚到什么时刻，没有时限时为 None
         # 夹持点：两个夹指之间、离固定夹指 HALF_GAP 的一点，高度和夹指的尖端相同
         probe = self._probe
         probe.qpos[5] = 0.22
@@ -69,13 +76,14 @@ class Arm:
         return self._world.block(name) if self._world.sees(name) else None
 
     # ---- 动作 ------------------------------------------------------------------------------------------
-    def set_gripper(self, state):
+    def set_gripper(self, state, limit=None):
         """张开（"open"）或者闭合（"close"）夹爪，返回动作结束时两个夹指之间的宽度。"""
-        self.data.ctrl[5] = {"open": OPEN, "close": CLOSE}[state]
-        self._wait(GRIP_TIME)
+        with self._within(limit):
+            self.data.ctrl[5] = {"open": OPEN, "close": CLOSE}[state]
+            self._wait(GRIP_TIME)
         return round(self._width(), 4)
 
-    def move_gripper(self, x, y, z, yaw=None):
+    def move_gripper(self, x, y, z, yaw=None, limit=None):
         """把夹持点移到 (x, y, z)，夹爪保持竖直。yaw 是闭合方向和 x 轴的夹角，不给就保持现在的方向。
 
         路线绕着底座走：到底座的距离、方向和高度都均匀地变化。返回动作结束时离目标还有多远。
@@ -89,19 +97,20 @@ class Arm:
         self._solve(target, yaw)    # 目标本身无法到达时立刻报错，不出发
         self._probe.qpos[:] = self.data.qpos
         waiting = 0.0
-        for i in range(1, pieces + 1):
-            s = i / pieces
-            r, a = r0 + (r1 - r0) * s, a0 + (a1 - a0) * s
-            waiting += length / pieces / SPEED
-            try:
-                joints = self._solve([r * math.cos(a), r * math.sin(a), start[2] + (z - start[2]) * s], yaw)
-            except Unreachable:
-                if i == pieces:
-                    raise           # 目标本身无法到达
-                continue            # 途中的一点无法到达，跳过它，直接去下一点
-            self._ramp(joints, waiting)
-            waiting = 0.0
-        self._wait(PAUSE)
+        with self._within(limit):
+            for i in range(1, pieces + 1):
+                s = i / pieces
+                r, a = r0 + (r1 - r0) * s, a0 + (a1 - a0) * s
+                waiting += length / pieces / SPEED
+                try:
+                    joints = self._solve([r * math.cos(a), r * math.sin(a), start[2] + (z - start[2]) * s], yaw)
+                except Unreachable:
+                    if i == pieces:
+                        raise           # 目标本身无法到达
+                    continue            # 途中的一点无法到达，跳过它，直接去下一点
+                self._ramp(joints, waiting)
+                waiting = 0.0
+            self._wait(PAUSE)
         return round(float(np.linalg.norm(self._where(self.data)[0] - target)), 4)
 
     def reachable(self, x, y, z, yaw=None):
@@ -113,10 +122,11 @@ class Arm:
             return False
         return True
 
-    def rest(self):
+    def rest(self, limit=None):
         """把机械臂收回到底座旁边。"""
-        self._ramp(np.array(REST), 1.5)
-        self._wait(PAUSE)
+        with self._within(limit):
+            self._ramp(np.array(REST), 1.5)
+            self._wait(PAUSE)
         return "ok"
 
     # ---- 内部 ------------------------------------------------------------------------------------------
@@ -130,7 +140,23 @@ class Arm:
         gap = self.data.geom("moving_jaw_sph_tip2").xpos - self.data.geom("fixed_jaw_sph_tip2").xpos
         return float(np.linalg.norm(gap))
 
+    @contextmanager
+    def _within(self, limit):
+        """给一个动作设时限。到了时限就让五个关节停在当时的位置，等机械臂停稳，再抛出 TimedOut。"""
+        self._deadline = None if limit is None else self.data.time + limit
+        try:
+            yield
+        except TimedOut:
+            self._deadline = None
+            self.data.ctrl[:5] = self.data.qpos[:5]
+            self._wait(PAUSE)
+            raise TimedOut(f"超过了 {limit:g} 秒的时限，机械臂停在了当时的位置") from None
+        finally:
+            self._deadline = None
+
     def _step(self):
+        if self._deadline is not None and self.data.time >= self._deadline:
+            raise TimedOut
         mujoco.mj_step(self.model, self.data)
         if self.after_step:
             self.after_step()

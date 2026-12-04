@@ -124,7 +124,7 @@ def by_record(path):
     def decide(view, tools):
         line = next(decisions, None)
         if line is None:
-            raise RuntimeError("记录里的决定用完了")
+            raise RuntimeError("记录已到末尾，没有后续决策")
         return {key: line[key] for key in ("text", "call", "finish", "seconds") if key in line}
 
     return decide

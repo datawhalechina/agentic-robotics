@@ -3,6 +3,7 @@
 文件的每一行是一段 JSON。第一行记下这个回合用的机器人、任务和种子，之后每个动作一行。
 每一行都有类型 type，第一行以外的各行还有时间 time。实验 1 的一行是一个动作，类型是 action。
 实验 2 起一行是一次工具调用，类型是 tool_call。实验 3 起另有两种行：decision 是一个决定，finish 是结束的原因。
+实验 4 起另有一种行：confirm 是结束之前的确认，写明结论和依据。
 这是完整版。实验 1 讲的是其中的 Record，这里另有打印记录的 show。
 查看一份记录（在某个实验的目录里）：python ../harness/record.py out/seed-3/record.jsonl
 """
@@ -48,7 +49,13 @@ def show(path):
         if kind == "finish":
             print(f"{time:6.2f} s  结束  {line['reason']}  {line['text']}")
             continue
+        if kind == "confirm":
+            verdict = {True: "成立", False: "不成立", None: "判断不了"}[line["achieved"]]
+            print(f"{time:6.2f} s  确认  {verdict}  {line['reason']}")
+            continue
         number = f"{line.pop('id')}  " if "id" in line else ""
+        if "within" in line:   # 不是做决定的一方发出的调用，标出是谁发出的
+            number = f"{line.pop('within')}  "
         arguments = line.pop("arguments", [])
         if isinstance(arguments, dict):
             arguments = [f"{key}={value}" for key, value in arguments.items()]

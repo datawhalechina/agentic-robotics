@@ -8,7 +8,7 @@
 
 <a id="fig-1"></a>
 
-<p align="center"><img src="./figs/experiment-03/agent-loop.svg" alt="示意图。一个虚线框标着 Harness 智能体循环（Agent Loop），框内从左到右有四个方框，依次以箭头相连：取得观测，读取当前状态；做决定；门控与执行，检查通过后驱动机器人；记录并更新，写入记录与历史。做决定方框以高亮底色标出，内有三个胶囊：代码、大模型、记录，表示这一步可以换用三种实现。一条箭头从记录并更新方框的上方绕回取得观测方框，标着下一轮，直到决定结束。" width="860" style="width:860px"></p>
+<p align="center"><img src="./figs/experiment-03/agent-loop.svg" alt="Harness 智能体循环（Agent Loop）" width="860" style="width:860px"></p>
 
 图 1 Harness 的智能体循环（Agent Loop）。外层循环负责观测、门控执行与记录更新，中间高亮的决策模块可以替换为代码、大模型或预录记录。后文将先实现由代码驱动的主循环（本实验第二步），再补齐预算与结束原因（第三步），最后将决策模块切换为大模型或预录记录（第四步）。
 
@@ -93,7 +93,7 @@ python ../harness/record.py ../02/out/seed-51/record.jsonl
 
 下降抓取时，`move_gripper` 返回的 `reached` 为 `false`，夹爪离目标还差 9 mm。对照图 2 可以看到，一侧夹指压在了绿色积木边缘，把它的 `z` 坐标压低到了 0.0118。脚本忽略了这个结果，照常闭合夹爪，收拢的夹指顺势将绿色积木挤翻。对比两行 `blocks` 里的坐标可以看到，绿色积木偏移了约 19 mm。后面脚本仍按回合开头定位到的位置放下红色积木，最终没能放到绿色积木上。
 
-<p align="center"><img src="./figs/experiment-01/seed-51.gif" alt="仿真动画。张开的夹爪在红色积木上方下降时，一个夹指压在旁边绿色积木的边缘上。夹爪闭合时将绿色积木挤翻偏位。机械臂把红色积木搬到绿色积木原来的位置放下，松开以后红色积木掉到桌垫上。" width="480" style="width:480px"></p>
+<p align="center"><img src="./figs/experiment-01/seed-51.gif" alt="实验 1 固定脚本在种子 51 上失败的仿真动画" width="480" style="width:480px"></p>
 
 图 2 种子 51 忽略返回结果时的执行过程（同[实验 1](./experiment-01.md)图 5），按两倍速播放。
 
@@ -167,7 +167,7 @@ def execute(tools, call, observation, rules):
 
 这四个阶段写在 `stack_flow.py` 的 `stages` 函数中，每项由阶段名称、负责产出调用的 Python 生成器函数，以及检查完成条件的普通函数组成。随后，`decide.py` 中的 `by_code`（意为“由代码做决定”）将它们封装成符合循环接口的 `decide` 函数：每轮把上一次调用的结果送入当前阶段的生成器，取出下一次调用作为本轮决定（`text` 填阶段名称）。一个阶段的调用做完后，`by_code` 会结合当前观测检查该阶段的完成条件，成立则切入下一阶段，不成立或流程主动抛出 `GiveUp` 异常则以 `give_up` 结束，四个阶段全部通过后则返回 `done`。整套流转汇总见图 3。
 
-<p align="center"><img src="./figs/experiment-03/code-stages.svg" alt="流程图。中间一行从左到右有四个方框，是任务的四个阶段，依次以标着成立的箭头相连：定位 locate、抓起红色积木 pick、放到绿色积木上 place、收回 retract。每个方框的下半部分写着这个阶段的完成条件：located 是两块积木均返回了位置；picked 是夹爪宽度大于 28 mm、回到搬运高度；placed 是夹爪已张开、位于绿色积木上方；retracted 是收回调用被受理。抓起红色积木方框的上方有一条绕回自身的箭头，标着没有到达：抬起、重新定位、换一个方向。这一行的下方有两个方框。左边的长方框是 give_up，放弃，并写明停在哪个阶段；五条向下的虚线箭头指向它：四个阶段各有一条，标着不成立，另一条从抓起红色积木方框出发，标着 GiveUp。右边的小方框是 done，各个阶段都已完成；收回方框有一条标着成立的箭头指向它。图上没有两条线相交。" width="860" style="width:860px"></p>
+<p align="center"><img src="./figs/experiment-03/code-stages.svg" alt="代码编排 by_code 串联的四个任务阶段" width="860" style="width:860px"></p>
 
 图 3 `by_code` 串联的四个阶段。每个阶段的调用做完后检查完成条件，成立则进入下一阶段，不成立或流程抛出 `GiveUp` 则以 `give_up` 结束。
 
@@ -203,7 +203,7 @@ def picked(observation, result):
 
 生成器函数运行到 `yield` 时会交出一次调用（工具名称与参数）并暂停在当前行。待循环执行完毕后，下一轮由 `by_code` 将这次调用的返回结果送回生成器，作为该 `yield` 表达式的值赋给左侧变量（例如 `above` 和 `down`），随后函数继续向下执行直至遇到下一个 `yield`。因此，这段代码的阅读体验与实验 2 的顺序脚本相近，区别在于每次调用之后都能立刻拿到结果并做分支判断。[3.2 节](../theory/chapter-03.md#sec-3-2)提到，由代码编排的程序通常写成状态机，而生成器正是状态机的一种简洁写法：函数暂停在哪一条 `yield`，当前就处在哪一个状态。图 4 以种子 51 的第 5、6 两轮（执行记录见下文）为例，展示了生成器、`by_code` 与主循环之间的接力过程。
 
-<p align="center"><img src="./figs/experiment-03/yield-handoff.svg" alt="时序示意图，时间自上而下，画的是种子 51 的第 5、6 两轮。三栏从左到右是：生成器 pick()，在 stack_flow.py 中；by_code，在 decide.py 中；循环 run，在 loop.py 中。第 5 轮：生成器运行到 down = yield &quot;move_gripper&quot; 一行，交出下降的调用，并暂停在这一行；by_code 把这次调用作为本轮的决定交给循环；循环经过门控后执行，机械臂下降。第 6 轮：循环带回上一次调用的结果，其中 reached 为 false；by_code 用 calls.send(result) 把结果送入生成器；生成器从暂停处继续运行，down 得到送回的结果，if down.get(&quot;reached&quot;) 不成立，于是往下运行到下一条 yield，交出抬起的调用，又暂停在这一行；by_code 把它作为本轮的决定，循环经过门控后执行，机械臂抬起。机械臂只由循环驱动，生成器不直接调用机械臂。" width="860" style="width:860px"></p>
+<p align="center"><img src="./figs/experiment-03/yield-handoff.svg" alt="种子 51 第 5、6 轮中生成器与循环的接力过程" width="860" style="width:860px"></p>
 
 图 4 生成器 `pick()` 与循环的接力，以种子 51 的第 5、6 两轮为例（执行记录见下文）。`yield` 只交出调用并暂停，机械臂由循环驱动，结果在下一轮由 `by_code` 送回。
 
@@ -265,7 +265,7 @@ done：各个阶段都已完成
 
 前两行分别来自 `run.py` 和评分器。后面的执行记录在此只节选了第 5 次到第 9 次调用以及最后一次调用，且每次调用只保留了返回行。图 5 将这一回合的重放动画（可用 `python ../tools/replay.py out/seed-51/record.jsonl` 自行生成）与第一步并排对比。
 
-<p align="center"><img src="./figs/experiment-01/seed-51.gif" alt="仿真动画。张开的夹爪在红色积木上方下降时，一个夹指压在旁边绿色积木的边缘上。夹爪闭合时将绿色积木挤翻偏位，后续红色积木没能放到绿色积木上。" width="360" style="width:360px"> <img src="./figs/experiment-03/seed-51.gif" alt="仿真动画。夹爪在红色积木上方下降未到达目标后放弃直接闭合，先抬起并旋转 90 度再次下降，顺利夹起红色积木并稳定叠放在绿色积木上。" width="360" style="width:360px"></p>
+<p align="center"><img src="./figs/experiment-01/seed-51.gif" alt="实验 1 固定脚本在种子 51 上撞偏积木" width="360" style="width:360px"> <img src="./figs/experiment-03/seed-51.gif" alt="实验 3 代码编排在种子 51 上换方向抓取并叠放成功" width="360" style="width:360px"></p>
 
 图 5 种子 51 在第一步与第二步的执行过程对比（均按两倍速播放）。左图为第一步忽略返回结果导致失败，右图为第二步读到未到达后先抬起并旋转 90 度重试，最终成功叠放。
 
@@ -361,7 +361,7 @@ except Exception as error:
 
 <a id="fig-6"></a>
 
-<p align="center"><img src="./figs/experiment-03/loop-turn.svg" alt="流程图。中间一行从左到右有六个方框，依次以箭头相连：取得观测、做决定、门控、执行、再取观测、记下。做决定方框以高亮底色标出，内有三个胶囊：代码、大模型、记录，是三种可以互换的实现。做决定到门控的箭头标着调用，门控到执行的箭头标着通过。这一行的上方有三条线。一条箭头从记下方框的上方出发，绕过整行方框回到取得观测方框，标着下一轮。做决定方框的上方有一条竖线汇入这条箭头，标着决定里没有调用。门控方框的上方有一条较矮的箭头，绕过执行和再取观测，直达记下方框，标着未通过：不执行，结果中 accepted 为 false。这一行的下方是一个标着结束的长条，原因写入执行记录最后一行。五条向下的虚线箭头指向它：从取得观测方框出发的两条，是 cancelled 操作者取消和 error 取不到观测；从取得观测和做决定之间的箭头上出发的一条，是 budget 预算用完；从做决定方框出发的两条，是 error decide 出错，以及 done、give_up 决定里有 finish。图上没有两条线相交。" width="860" style="width:860px"></p>
+<p align="center"><img src="./figs/experiment-03/loop-turn.svg" alt="完整的一轮编排循环与五种结束路径" width="860" style="width:860px"></p>
 
 图 6 完整的一轮循环与五种结束路径。相比[图 1](#fig-1)的主循环，图中补充了门控拒绝与空决定两条上方绕行支路，并在下方标出了五种结束原因及其触发环节。
 
@@ -426,7 +426,7 @@ done：各个阶段都已完成
 
 请求采用目前通行的对话补全（chat completions）接口格式，每次包含系统消息、用户消息和工具定义三部分。图 7 展示了 `by_model` 在一轮决策中的完整数据流转，下面逐块说明。
 
-<p align="center"><img src="./figs/experiment-03/model-turn.svg" alt="流程图，从左到右分四栏，画的是由大模型做决定时的一轮。第一栏是三项输入：FACTS，任务的事实，写在 stack_flow.py 中；view，包括指令、观测和 steps，循环每轮传入；tools，机器人的工具，循环每轮传入。第二栏是 prompt() 拼成的一次请求，分三块，每项输入各有一条箭头指向其中一块：系统消息，由 SYSTEM 通用约定和 FACTS 任务事实组成，每轮不变；用户消息，由 compose(view) 每轮重新拼接，不保留上一轮的消息；工具定义，由 definition(tool) 生成，附前提、使用、失败三项说明，另加 finish 工具。三块汇成一条标着请求的箭头，指向第三栏的大模型，它通过对话补全接口访问，请求由 chat() 发出。大模型右侧一条标着回复的箭头分成三支，指向第四栏的三种决定：call，回复调用了机器人的工具，多个调用只取第一个；finish，回复调用了 finish 工具，outcome 为 done 或 give_up；没有调用，只有文字或参数不合法，记下后进入下一轮。第二栏和第四栏的方框以高亮底色标出，是 by_model 所做的两件事。图上没有两条线相交。" width="860" style="width:860px"></p>
+<p align="center"><img src="./figs/experiment-03/model-turn.svg" alt="由大模型做决定时一轮请求与回复的流转" width="860" style="width:860px"></p>
 
 图 7 由大模型做决定时的一轮。`by_model` 把循环传来的输入和任务事实拼成一次请求，再把大模型的回复解析成三种决定之一。
 
@@ -548,7 +548,7 @@ out/replay-seed-2/replay.gif
 
 <a id="fig-8"></a>
 
-<p align="center"><img src="./figs/experiment-03/seed-2.gif" alt="仿真动画。夹爪夹起红色积木，斜着升高移向绿色积木，红色积木从绿色积木的上方越过，放在绿色积木上。" width="360" style="width:360px"> <img src="./figs/experiment-03/seed-2-again.gif" alt="仿真动画。夹爪夹起红色积木，斜着升高移向绿色积木，途中红色积木撞上绿色积木，把它推到一边。夹爪在绿色积木原来的位置松开，红色积木落在桌垫上。" width="360" style="width:360px"></p>
+<p align="center"><img src="./figs/experiment-03/seed-2.gif" alt="种子 2 大模型编排第一遍：成功越过并叠放" width="360" style="width:360px"> <img src="./figs/experiment-03/seed-2-again.gif" alt="种子 2 大模型编排第二遍：撞偏绿色积木后落回桌垫" width="360" style="width:360px"></p>
 
 图 8 由大模型编排的两个回合（均为种子 2）。左图为第一份记录重放，右图为第二份记录重放，均按两倍速播放。
 
@@ -586,7 +586,7 @@ out/replay-seed-2/replay.gif
 
 相比之下，第三类问题门控无从察觉，图 8 的两个回合里都有出现。大模型夹住红色积木后，没有先竖直抬起，直接将夹爪斜着移向绿色积木上方。由于这台机械臂的 `move_gripper` 会让高度随水平路程均匀变化，积木离开桌垫后上升缓慢，快抵达绿色积木时才接近目标高度。图 9 对比了这两个回合中红色积木在搬运全程的高度变化：第一份记录设定的目标高度为 0.07 m，红色积木抵达绿色积木边缘时比其顶面高出 5 mm，刚好越过。第二份记录设定的目标高度为 0.06 m，抵达边缘时反而比顶面低 2 mm，直接撞上绿色积木并将其推开 33 mm，随后在绿色积木原位松开，落到了桌垫上。
 
-<p align="center"><img src="./figs/experiment-03/carry-height.svg" alt="折线图。横轴为红色积木中心到绿色积木中心的水平距离，从左端 120 mm 递减至右端 0 mm；纵轴为高度，从 0 到 60 mm。右下角标出绿色积木，顶面高 32 mm，左边缘约在 41 mm 处，两块积木自此开始在水平方向上重叠。两条折线分别记录两份执行记录中红色积木最低点的高度，均从左下角桌垫出发，随距离缩短均匀升高。第一份记录目标高度 0.07 m，抵达绿色积木边缘时比顶面高 5 mm，顺利越过；第二份记录目标高度 0.06 m，抵达边缘时比顶面低 2 mm，与绿色积木发生碰撞。" width="645" style="width:645px"></p>
+<p align="center"><img src="./figs/experiment-03/carry-height.svg" alt="种子 2 两遍运行中红色积木的搬运高度变化" width="645" style="width:645px"></p>
 
 图 9 搬运过程中红色积木最低点的高度变化。两条曲线取自图 8 的两个回合，通过在仿真中重新执行搬运调用并逐时间步采样得到。虚线标出了两块积木在水平方向上开始重叠的位置。
 
@@ -596,7 +596,7 @@ out/replay-seed-2/replay.gif
 
 除了成功率，由大模型编排还有两方面明显代价。首先是耗时。大模型每轮决策耗时通常在一两秒左右，最长一次达到 7 秒。图 10 将第一份记录里的 13 次决策与 12 次工具调用按先后排开：决策累计耗时 17.2 秒，机械臂运动累计 8.9 秒，等待大模型的时间远超运动本身（可对照第 3 章 [3.2 节](../theory/chapter-03.md#sec-3-2)的表 3.1 和图 3.1）。扩大到全部 100 个回合，中位数同样落在决策约 17 秒、运动约 9 秒。正如第三步所说，仿真环境在决策期间暂停推进，因此等待不影响仿真结果，但在真机上情况完全不同（见 [3.3 节](../theory/chapter-03.md#sec-3-3)）。
 
-<p align="center"><img src="./figs/experiment-03/turn-times.svg" alt="时间轴图，跨度从 0 秒到 26 秒，由两类色块交替排成：高亮色块表示大模型决策，共 13 次，每次耗时约一两秒；白色色块表示机械臂运动，长短不一，另有三次在仿真中不占时间的调用以竖线表示。下方为两条合计柱条：大模型决策共 17.2 秒，机械臂运动共 8.9 秒。" width="860" style="width:860px"></p>
+<p align="center"><img src="./figs/experiment-03/turn-times.svg" alt="种子 2 单回合时间轴：大模型决策与机械臂运动耗时" width="860" style="width:860px"></p>
 
 图 10 第一份记录的决策耗时与机械臂运动耗时时间轴。决策耗时为实际等待大模型的墙钟时间，运动耗时为仿真时间，图中按发生顺序首尾相接排开。
 
@@ -606,7 +606,7 @@ out/replay-seed-2/replay.gif
 
 如果换用推理能力更强的模型，这种临场纠错能力会更加明显。我们保持循环、工具定义和事实说明完全不变，只在 `providers.json` 中将模型替换为开启思考模式的 DeepSeek V4.1 Flash（`deepseek-flash`，`max_tokens` 设为 4096，2026 年 12 月 2 日运行），重新测试前文 `glm-5.3-flash` 两遍均失败的种子 51，结果见图 11。第一次尝试中，夹爪同样在下降未到位后强行闭合、把绿色积木挤偏，导致红色积木掉在桌垫上。但模型随后主动调用 `locate` 检查红色积木，发现其高度仍停留在桌垫表面，接着重新定位被挤偏的绿色积木，再次抓取红块、先原地竖直抬升再水平搬运，稳稳叠放上去，最后又调用一次 `locate` 确认红块高度达到 0.0477 m 才收回机械臂并报告 `done`。
 
-<p align="center"><img src="./figs/experiment-03/seed-51-deepseek.gif" alt="仿真动画。使用开启思考模式的 DeepSeek V4.1 Flash 运行种子 51：第一次抓取将绿色积木挤偏、红色积木掉在桌垫上后，模型主动重新定位两块积木并二次抓取、原地竖直抬高，最终稳稳将红色积木叠放在绿色积木上。" width="480" style="width:480px"></p>
+<p align="center"><img src="./figs/experiment-03/seed-51-deepseek.gif" alt="种子 51 大模型发现放偏后自行重新定位并完成叠放" width="480" style="width:480px"></p>
 
 图 11 在种子 51 上换用开启思考模式的 DeepSeek V4.1 Flash 时的执行过程（按两倍速播放）。模型第一次放偏后主动重新定位并二次抓取成功，全程未编写任何重试流程代码。
 

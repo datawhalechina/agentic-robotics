@@ -3,7 +3,8 @@
 三个函数各返回一个 decide，都可以交给循环。decide 的输入是 view 和 tools：view 有任务的指令 instruction、
 这一轮的观测 observation 和前面各轮的调用及结果 steps。输出是一个决定，有 text、call、finish 三项。
 实验 4 起由代码做决定时可以重试：阶段的调用或者完成条件抛出 Retry，就从前面的某个阶段重新做，次数有上限。
-这是完整版，实验 3 和实验 4 讲的是这里的全部内容。
+实验 5 起 view 里可以另有状态 state 和经验 experience，steps 可以只是最近的几步，由大模型做决定时它们都写进用户消息。
+这是完整版，实验 3 到实验 5 讲的是这里的全部内容。
 """
 import json
 
@@ -106,14 +107,33 @@ def prompt(view, tools, facts=""):
 def compose(view):
     """把输入拼成用户消息：任务的指令，这一轮的观测，前面各轮的调用和结果。"""
     lines = [f"任务：{view['instruction']}", f"现在的观测：{short(view['observation'])}"]
+    lines += remembered(view)
     if not view["steps"]:
         lines.append("还没有执行过调用。")
     else:
         lines.append(f"已经执行的调用和结果，共 {len(view['steps'])} 次：")
+        if view.get("omitted"):   # 历史只给了最近的几步
+            total = view["omitted"] + len(view["steps"])
+            lines[-1] = f"已经执行了 {total} 次调用，下面是最近的 {len(view['steps'])} 次和它们的结果："
         for step in view["steps"]:
             call = step["call"]
             lines.append(f"{call['id']}. {call['name']} {short(call['arguments'])} → {short(step['result'])}")
     return "\n".join(lines)
+
+
+def remembered(view):
+    """将输入中的状态与经验整理为若干行文本；未包含这两项时返回空列表。"""
+    lines = []
+    if view.get("state"):
+        lines.append("状态，是前面各次调用以后记下的。time 是取得这一条的时刻，age 是它距现在多少秒。"
+                     "带 void 的一条已经作废，void 是原因，用它之前先重新定位：")
+        lines += [short(fact) for fact in view["state"]["facts"]] or ["（还没有记下内容）"]
+        if view["state"]["progress"]:
+            lines.append(f"任务进度：{short(view['state']['progress'])}")
+    if view.get("experience"):
+        lines.append("以往任务留下的经验，只作参考，以现在的观测为准：")
+        lines += [f"- {item['when']}：{item['do']}（出处 {short(item['from'])}）" for item in view["experience"]]
+    return lines
 
 
 def definition(tool):

@@ -12,7 +12,7 @@
 </p>
 
 > [!CAUTION]
-> Alpha 内测版：理论部分 13 章已完成，仿真部分已发布实验 1–4，其余实验与真机实战仍在建设中。内容难免疏漏，欢迎提 Issue 反馈。
+> Alpha 内测版：理论部分 13 章已完成，仿真部分已发布实验 1–5，其余实验与真机实战仍在建设中。内容难免疏漏，欢迎提 Issue 反馈。
 
 ## 项目介绍
 
@@ -76,7 +76,7 @@ https://datawhalechina.github.io/agentic-robotics/
 | **收尾 闭环与证据** | | |
 | [第 13 章 闭环：递归自我改进与证据](docs/theory/chapter-13.md) | 选择改进对象、改进记录、人机分工、递归自我改进（RSI）的含义与边界 | 已完成 |
 | **动手部分** | | |
-| [仿真实验](docs/simulation/index.md) | 在仿真环境中从零搭建 Harness（已发布实验 1–4） | 进行中 |
+| [仿真实验](docs/simulation/index.md) | 在仿真环境中从零搭建 Harness（已发布实验 1–5） | 进行中 |
 | 真机实战 | 在真机上完成任务并持续改进 | 建设中 |
 
 各章核心问题与小节提纲详见[理论目录](docs/theory/index.md)。

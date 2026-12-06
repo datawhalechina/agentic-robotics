@@ -8,13 +8,17 @@ text 是一句话的文字，call 是下一次调用（没有时为 None），fi
 实验 4 起循环多做三件事。调用被受理以后，用工具上的 verify 判断效果，结论写进结果的 achieved。
 连续失败的调用到了 max_failures 次，以 budget 结束。做决定的一方说任务完成时，先按任务给的 confirm 确认，
 不成立就不结束，这一轮的结果是一次没有被受理的 finish。
-这是完整版，实验 3 和实验 4 讲的是这里的全部内容。
+
+实验 5 起循环支持维护状态。每次调用结束后，循环调用机器人侧的 remember 更新状态，
+并将发生变动的条目记入执行记录；交给 decide 的输入改由 select 整理（传入指令、观测、历史、状态与经验）。
+这是完整版，实验 3 到实验 5 讲的是这里的全部内容。
 """
 from harness.gate import check
 
 
 def run(instruction, tools, decide, observe, now, record, rules=(),
-        max_turns=60, max_time=120.0, cancelled=None, max_failures=3, confirm=None):
+        max_turns=60, max_time=120.0, cancelled=None, max_failures=3, confirm=None,
+        select=None, state=None, remember=None, experience=()):
     """运行一个回合，返回结束的原因 reason 和附带的一句话 text。"""
     steps, turns, start = [], 0, now()
     failures = 0   # 连续失败的调用数
@@ -33,7 +37,10 @@ def run(instruction, tools, decide, observe, now, record, rules=(),
             return finish(record, "budget", f"连续 {max_failures} 次调用失败")
         turns += 1
         try:
-            decision = decide({"instruction": instruction, "observation": observation, "steps": steps}, tools)
+            if select:   # 由 select 整理本轮输入
+                decision = decide(select(instruction, observation, steps, state, experience), tools)
+            else:        # 未提供 select 时，传入指令、观测与全部历史
+                decision = decide({"instruction": instruction, "observation": observation, "steps": steps}, tools)
         except Exception as error:
             return finish(record, "error", f"做决定时出错：{error}")
         record.add("decision", observation=observation, observed=round(observed, 3), **decision)
@@ -54,6 +61,12 @@ def run(instruction, tools, decide, observe, now, record, rules=(),
         record.add("tool_call", **call, result=result, observation=after)
         steps.append({"call": call, "result": result})
         failures = failures + 1 if failed(result) else 0
+        if remember:   # 根据本次调用结果更新状态，并将变动条目写入执行记录
+            before = dict(state.facts)
+            remember(state, call, result, after, now())
+            changed = [fact for name, fact in state.facts.items() if fact != before.get(name)]
+            if changed:
+                record.add("state", changed=changed)
 
 
 def execute(tools, call, observation, rules):

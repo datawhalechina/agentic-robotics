@@ -4,6 +4,7 @@
 每一行都有类型 type，第一行以外的各行还有时间 time。实验 1 的一行是一个动作，类型是 action。
 实验 2 起一行是一次工具调用，类型是 tool_call。实验 3 起另有两种行：decision 是一个决定，finish 是结束的原因。
 实验 4 起另有一种行：confirm 是结束之前的确认，写明结论和依据。
+实验 5 起另有一种行：state 是一次调用以后状态里改动了的条目。
 这是完整版。实验 1 讲的是其中的 Record，这里另有打印记录的 show。
 查看一份记录（在某个实验的目录里）：python ../harness/record.py out/seed-3/record.jsonl
 """
@@ -52,6 +53,10 @@ def show(path):
         if kind == "confirm":
             verdict = {True: "成立", False: "不成立", None: "判断不了"}[line["achieved"]]
             print(f"{time:6.2f} s  确认  {verdict}  {line['reason']}")
+            continue
+        if kind == "state":
+            for fact in line["changed"]:
+                print(f"          状态 {json.dumps(fact, ensure_ascii=False)}")
             continue
         number = f"{line.pop('id')}  " if "id" in line else ""
         if "within" in line:   # 不是做决定的一方发出的调用，标出是谁发出的

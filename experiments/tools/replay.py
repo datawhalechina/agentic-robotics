@@ -27,6 +27,10 @@ robot = importlib.import_module("robots." + start["robot"]).connect(world)
 tools = importlib.import_module("robots." + start["robot"] + ".tools").tools(robot)
 
 view, show = world.view(close=True)
+world.model.vis.quality.shadowsize = max(world.model.vis.quality.shadowsize, 8192)
+world.model.vis.headlight.ambient[:] = 0.46
+world.model.vis.headlight.diffuse[:] = 0.40
+world.model.light_diffuse[:] *= 0.45
 frames, steps = [], 0
 with mujoco.Renderer(world.model, 360, 480) as renderer:
     def grab():

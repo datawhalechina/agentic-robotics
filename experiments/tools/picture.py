@@ -18,8 +18,14 @@ folder = Path(sys.argv[1])
 run = json.loads((folder / "run.json").read_text())
 world = importlib.import_module("tasks." + run["task"]).World(run["seed"])
 world.load(folder / "final_state.npy")
+world.model.vis.quality.shadowsize = max(world.model.vis.quality.shadowsize, 8192)
+world.model.vis.headlight.ambient[:] = 0.46
+world.model.vis.headlight.diffuse[:] = 0.40
+world.model.light_diffuse[:] *= 0.45
+world.model.vis.global_.offwidth = max(world.model.vis.global_.offwidth, 1280)
+world.model.vis.global_.offheight = max(world.model.vis.global_.offheight, 960)
 view, show = world.view()
-with mujoco.Renderer(world.model, 480, 640) as renderer:
+with mujoco.Renderer(world.model, 960, 1280) as renderer:
     renderer.update_scene(world.data, camera=view, scene_option=show)
-    Image.fromarray(renderer.render()).save(folder / "final.png")
+    Image.fromarray(renderer.render()).resize((640, 480), Image.Resampling.LANCZOS).save(folder / "final.png")
 print(folder / "final.png")

@@ -15,13 +15,13 @@
 
 <p align="center"><img src="./figs/index/map-overview.svg" alt="机器人智能体的系统结构" width="860" style="width:860px"></p>
 
-图 1 机器人智能体的系统结构。卡片编号对应引入该模块的实验，绿色对勾表示实验 1 到实验 7 已装齐的部分，右侧虚线框表示留给第 8 章的技能修订。执行记录留在智能体内，独立评分器在智能体之外判定任务成败。
+图 1 机器人智能体的系统结构。卡片编号对应引入该模块的实验，绿色对勾表示实验 1 到实验 7 已装齐的部分，右侧虚线框表示留给第 8 章的技能修订。执行记录留在智能体内，独立评分器在智能体之外判定任务是否成功。
 
 **当前进度：实验 1 到实验 7 的页面与代码已完成（实验 3 到实验 7 另配数据附录），实验 8 及以后待补充。**
 
 | 阶段 | 实验 | 对应理论章 | 大模型密钥 | 先看到什么问题 | 怎么解决 |
 |---|---|---|---|---|---|
-| 起步 | [实验 1](./experiment-01.md) | [第 1 章 导论](../theory/chapter-01.md) | 不需要 | 脚本跑完动作就打印“完成”，不管红色积木有没有叠上，失败后也查不出错在哪一步 | 独立运行评分器判定成败，并逐行记录动作与观测以回溯原因 |
+| 起步 | [实验 1](./experiment-01.md) | [第 1 章 导论](../theory/chapter-01.md) | 不需要 | 脚本跑完动作就打印“完成”，不管红色积木有没有叠上，失败后也查不出错在哪一步 | 用独立评分器核验任务是否成功，并逐行记录动作与观测以回溯原因 |
 | 搭建执行 Harness | [实验 2](./experiment-02.md) | [第 2 章 能力接口与门控](../theory/chapter-02.md) | 不需要 | 传入错误坐标或闭合夹爪下降时，机械臂照常执行并撞上桌垫或积木 | 写明每个工具的参数范围与前提，在执行前拦截不合规的调用 |
 | 搭建执行 Harness | [实验 3](./experiment-03.md) | [第 3 章 编排](../theory/chapter-03.md) | 可选（可重放） | 脚本按固定顺序发出指令，从不读取返回结果，夹爪受阻时也不会换方向 | 改为按返回结果推进的循环，支持换用大模型并加上预算与取消 |
 | 搭建执行 Harness | [实验 4](./experiment-04.md) | [第 4 章 监控与恢复](../theory/chapter-04.md) | 可选（可重放） | 积木滑落时程序或大模型仍报告完成，遇到动作迟迟不到位也会一直等待 | 每次动作后核查效果、结束前再次确认，并为移动加上时限与有限次重试 |
@@ -67,21 +67,21 @@ python3.12 -m venv .venv
 
 ## 代码组织
 
-`experiments/` 目录分两层组织：各实验目录（`01/`–`07/`）存放本实验新讲的 Harness 代码（前五个实验为便于通读的精简版，实验 6 和实验 7 与完整版一致），以及对应的运行脚本、分析工具和预录记录。完整版 Harness 放在 `harness/` 里，供后续实验直接调用。
+[`experiments/`](https://github.com/datawhalechina/agentic-robotics/tree/main/experiments) 目录分两层组织：各实验目录（`01/`–`07/`）存放本实验新讲的 Harness 代码（前五个实验为便于通读的精简版，实验 6 和实验 7 与完整版一致），以及对应的运行脚本、分析工具和预录记录。完整版 Harness 放在 `harness/` 里，供后续实验直接调用。
 
 | 路径 | 说明 |
 |---|---|
-| `01/`–`07/` | 各实验的独立目录，包含本实验新讲的 Harness 代码、运行与分析脚本及预录记录 |
-| `run.py` | 通用运行脚本，按名称加载机器人和任务（实验 6 第四步直接调用，实验 7 由 `07/run.py` 封装调用） |
-| `harness/` | 完整版 Harness，汇聚前面各实验的代码供后续实验调用 |
-| `skills/` | 共用技能库，每条技能一个子目录，实验 7 起使用 |
-| `robots/` | SO-101 仿真机械臂的动作与观测接口、工具与门控前提，以及下层控制程序 |
-| `tasks/` | 任务定义与代码编排流程，包含叠积木、传送带和不同高度三个任务 |
-| `grader/` | 独立运行的评分器 |
-| `tools/` | 截图、重放动画、技能入库检查等辅助脚本 |
-| `dev/` | 核对页面命令、代码切片、输出与图片是否一致的检查脚本 |
+| [`01/`](https://github.com/datawhalechina/agentic-robotics/tree/main/experiments/01)–[`07/`](https://github.com/datawhalechina/agentic-robotics/tree/main/experiments/07) | 各实验的独立目录，包含本实验新讲的 Harness 代码、运行与分析脚本及预录记录 |
+| [`run.py`](https://github.com/datawhalechina/agentic-robotics/blob/main/experiments/run.py) | 通用运行脚本，按名称加载机器人和任务（实验 6 第四步直接调用，实验 7 由 [`07/run.py`](https://github.com/datawhalechina/agentic-robotics/blob/main/experiments/07/run.py) 封装调用） |
+| [`harness/`](https://github.com/datawhalechina/agentic-robotics/tree/main/experiments/harness) | 完整版 Harness，汇聚前面各实验的代码供后续实验调用 |
+| [`skills/`](https://github.com/datawhalechina/agentic-robotics/tree/main/experiments/skills) | 共用技能库，每条技能一个子目录，实验 7 起使用 |
+| [`robots/`](https://github.com/datawhalechina/agentic-robotics/tree/main/experiments/robots) | SO-101 仿真机械臂的动作与观测接口、工具与门控前提，以及下层控制程序 |
+| [`tasks/`](https://github.com/datawhalechina/agentic-robotics/tree/main/experiments/tasks) | 任务定义与代码编排流程，包含叠积木、传送带和不同高度三个任务 |
+| [`grader/`](https://github.com/datawhalechina/agentic-robotics/tree/main/experiments/grader) | 独立运行的评分器 |
+| [`tools/`](https://github.com/datawhalechina/agentic-robotics/tree/main/experiments/tools) | 截图、重放动画、技能入库检查等辅助脚本 |
+| [`dev/`](https://github.com/datawhalechina/agentic-robotics/tree/main/experiments/dev) | 核对页面命令、代码切片、输出与图片是否一致的检查脚本 |
 | `models/` | 下载的机械臂模型文件（本地生成，不进入仓库） |
-| `providers.json`、`.env.example` | 大模型服务配置与密钥文件模板，实验 3 起使用 |
+| [`providers.json`](https://github.com/datawhalechina/agentic-robotics/blob/main/experiments/providers.json)、[`.env.example`](https://github.com/datawhalechina/agentic-robotics/blob/main/experiments/.env.example) | 大模型服务配置与密钥文件模板，实验 3 起使用 |
 
 ## 运行环境、重放与校验说明
 

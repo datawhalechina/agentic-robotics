@@ -2,3 +2,5 @@ models/
 out/
 .venv/
 __pycache__/
+skills/*/records/
+07/copy/

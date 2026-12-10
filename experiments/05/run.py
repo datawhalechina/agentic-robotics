@@ -5,7 +5,8 @@
       python run.py 594 model      由大模型决策（需配置 API 密钥）
 选项：--relocate always            放置前何时重新定位绿色积木：void 为作废时重定位（默认），always 为每次重定位，never 为不重定位
       --near 0.05                  夹爪降至积木高度时，将多少米以内的邻近积木标为作废（默认 0.075 米）
-      --avoid                      按练习 4 中人工总结的经验选择下降抓取方向
+      --centred 0.010              判定红色积木放正时的水平偏差上限（默认 0.013 米）
+      --avoid                      按练习 1 中人工总结的经验选择下降抓取方向
       --recent 3                   传入 decide 的历史仅保留最近 3 步；默认保留全部历史
       --history all                对照用：仅传入指令、观测与全部历史，不附带状态与经验（同实验 4）
       --experience 文件            将指定文件中的经验条目放进每轮输入
@@ -16,6 +17,7 @@
 """
 import argparse
 import json
+import math
 import sys
 from pathlib import Path
 
@@ -39,6 +41,7 @@ parser.add_argument("seed", type=int)
 parser.add_argument("mode", nargs="?", default="code", choices=["code", "model", "replay"])
 parser.add_argument("--relocate", default="void", choices=["void", "always", "never"])
 parser.add_argument("--near", type=float)
+parser.add_argument("--centred", type=float)
 parser.add_argument("--avoid", action="store_true")
 parser.add_argument("--history", default="recent", choices=["recent", "all"])
 parser.add_argument("--recent", type=int)
@@ -52,6 +55,10 @@ world = stack.World(args.seed)
 robot = connect(world)
 if args.near is not None:
     gripper.NEAR = args.near   # 这是机器人这一份里的数，这里只为练习改它
+if args.centred is not None:
+    if not math.isfinite(args.centred) or args.centred < 0:
+        parser.error("--centred 必须为非负有限数")
+    stack_flow.CENTRED = args.centred
 if args.recent is not None:
     view.RECENT = args.recent
 out = HERE / "out" / (f"seed-{args.seed}" if args.mode == "code" else f"{args.mode}-seed-{args.seed}")

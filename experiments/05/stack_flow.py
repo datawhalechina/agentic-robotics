@@ -83,7 +83,7 @@ def stages(state, relocate="void", avoid=False):
 
     relocate 是放下之前什么时候重新定位绿色积木："void" 是它的位置作废了才重新定位，
     "always" 是每次都重新定位，"never" 是不重新定位，后两种作对照用。
-    avoid 为真时按练习 4 里人写的那条经验选下降去抓的方向，这时开头还要定位蓝色积木。
+    avoid 为真时按练习 1 里人写的那条经验选下降去抓的方向，这时开头还要定位蓝色积木。
     """
     found = {}
 
@@ -161,7 +161,7 @@ def stages(state, relocate="void", avoid=False):
 
 
 def ordered(red, state):
-    """按练习 4 里人写的那条经验排下降去抓的方向：旁边有别的积木时，先试闭合方向不朝着它的那个朝向。"""
+    """按练习 1 里人写的那条经验排下降去抓的方向：旁边有别的积木时，先试闭合方向不朝着它的那个朝向。"""
     others = [fact["content"] for fact in state.read() if fact["object"] != "red_block"]
     near = min(others, key=lambda block: math.dist([red["x"], red["y"]], [block["x"], block["y"]]))
     if math.dist([red["x"], red["y"]], [near["x"], near["y"]]) >= NEAR:

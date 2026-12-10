@@ -4,7 +4,9 @@
 这一轮的观测 observation 和前面各轮的调用及结果 steps。输出是一个决定，有 text、call、finish 三项。
 实验 4 起由代码做决定时可以重试：阶段的调用或者完成条件抛出 Retry，就从前面的某个阶段重新做，次数有上限。
 实验 5 起 view 里可以另有状态 state 和经验 experience，steps 可以只是最近的几步，由大模型做决定时它们都写进用户消息。
-这是完整版，实验 3 到实验 5 讲的是这里的全部内容。
+实验 6 起另有一个包装 delayed：每次做决定之前先让时间过去一段，用来在仿真里模拟做决定要花的时间。
+实验 7 起 view 里可以另有技能 skills，由大模型做决定时它也写进用户消息。
+这是完整版，实验 3 到实验 7 讲的是这里的全部内容。
 """
 import json
 
@@ -108,6 +110,7 @@ def compose(view):
     """把输入拼成用户消息：任务的指令，这一轮的观测，前面各轮的调用和结果。"""
     lines = [f"任务：{view['instruction']}", f"现在的观测：{short(view['observation'])}"]
     lines += remembered(view)
+    lines += offered(view)
     if not view["steps"]:
         lines.append("还没有执行过调用。")
     else:
@@ -133,6 +136,18 @@ def remembered(view):
     if view.get("experience"):
         lines.append("以往任务留下的经验，只作参考，以现在的观测为准：")
         lines += [f"- {item['when']}：{item['do']}（出处 {short(item['from'])}）" for item in view["experience"]]
+    return lines
+
+
+def offered(view):
+    """输入里的技能写成的几行文字：各条技能的名称和描述，读过的另有正文。输入里没有这一项时是空的。"""
+    lines = []
+    if view.get("skills"):
+        lines.append("可以用的技能。按描述判断用不用，要用哪一条，先调用 read_skill 读它的正文，读过的正文列在这一条的下面：")
+        for skill in view["skills"]:
+            lines.append(f"- {skill['name']}：{skill['description']}")
+            if "body" in skill:
+                lines.append(skill["body"])
     return lines
 
 
@@ -165,3 +180,17 @@ def by_record(path):
         return {key: line[key] for key in ("text", "call", "finish", "seconds") if key in line}
 
     return decide
+
+
+# ---- 实验 6 起：决策延迟 ----------------------------------------------------------------------------------
+def delayed(decide, wait, seconds):
+    """给 decide 加上决策延迟：每次做决定之前，先让时间过去 seconds 秒。wait 是机器人这一方给的函数。
+
+    循环是在调用 decide 之前取的观测，所以决定作出时，它依据的观测已经是 seconds 秒以前的。
+    这个包装只在仿真里使用：仿真环境在做决定期间本来不推进，而真实的机器人上时间不会停下，不需要它。
+    """
+    def slow(view, tools):
+        wait(seconds)
+        return decide(view, tools)
+
+    return slow

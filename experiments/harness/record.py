@@ -5,6 +5,7 @@
 实验 2 起一行是一次工具调用，类型是 tool_call。实验 3 起另有两种行：decision 是一个决定，finish 是结束的原因。
 实验 4 起另有一种行：confirm 是结束之前的确认，写明结论和依据。
 实验 5 起另有一种行：state 是一次调用以后状态里改动了的条目。
+实验 6 起最后一行可以多一项 halted：结束之前下层停下了没有。
 这是完整版。实验 1 讲的是其中的 Record，这里另有打印记录的 show。
 查看一份记录（在某个实验的目录里）：python ../harness/record.py out/seed-3/record.jsonl
 """
@@ -49,6 +50,8 @@ def show(path):
             continue
         if kind == "finish":
             print(f"{time:6.2f} s  结束  {line['reason']}  {line['text']}")
+            if "halted" in line:   # 实验 6 起：结束之前下层停下了没有
+                print(f"          halted {json.dumps(line['halted'])}")
             continue
         if kind == "confirm":
             verdict = {True: "成立", False: "不成立", None: "判断不了"}[line["achieved"]]

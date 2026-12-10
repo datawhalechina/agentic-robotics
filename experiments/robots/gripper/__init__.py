@@ -5,6 +5,8 @@
 脚本用 connect() 取得机械臂，不直接使用下面的 Arm。实验 2 起用到的工具和前提在同一目录的 tools.py 里。
 长度的单位是米，角度的单位是弧度，时间的单位是秒。
 实验 4 起每个动作可以带一个时限 limit：超过这么多秒动作还没有做完，就让机械臂停在当时的位置，并抛出 TimedOut。
+实验 6 起另有下层用的几项：每个控制周期调用一次的函数 control，朝目标走一个控制周期的 servo() 和竖直升降的 lift()，
+保持姿态的 hold()，读夹指上接触力的 touch()，读闭合方向的 heading()。另有 wait()，让时间过去而不发新的指令。
 """
 import math
 from contextlib import contextmanager
@@ -21,6 +23,7 @@ HALF_GAP = 0.018                    # 夹持点到固定夹指的距离
 SPEED = 0.10                        # 夹持点移动的速度，米每秒
 PAUSE = 0.25                        # 每次移动之后等待的时间
 GRIP_TIME = 0.6                     # 夹爪张开或者闭合所用的时间
+PERIOD = 0.02                       # 控制周期：下层每隔这么久运行一次，也就是每秒 50 次
 
 
 class Unreachable(RuntimeError):
@@ -45,6 +48,11 @@ class Arm:
         self._steps_per_second = round(1 / model.opt.timestep)
         self.after_step = None   # 每走一个时间步调用一次，把过程录成动画时使用
         self._deadline = None    # 正在执行的动作最晚到什么时刻，没有时限时为 None
+        self.control = None      # 每个控制周期调用一次，下层接在这里
+        self._every = round(PERIOD * self._steps_per_second)   # 一个控制周期是几个时间步
+        self._count = 0          # 已经走过的时间步数
+        self._setpoint = None    # servo 用的设定点
+        self._fingers = {self._gripper, model.body("moving_jaw_so101_v1").id}
         # 夹持点：两个夹指之间、离固定夹指 HALF_GAP 的一点，高度和夹指的尖端相同
         probe = self._probe
         probe.qpos[5] = 0.22
@@ -129,6 +137,64 @@ class Arm:
             self._wait(PAUSE)
         return "ok"
 
+    # ---- 实验 6 起：下层用的几样 ------------------------------------------------------------------------
+    def wait(self, seconds):
+        """让时间过去 seconds 秒。这期间不发新的指令，下层照常运行。"""
+        self._wait(seconds)
+
+    def servo(self, target, yaw=None, speed=SPEED):
+        """让夹持点朝 target 走一个控制周期，夹爪保持竖直。每个控制周期调用一次。
+
+        做法是让一个设定点以 speed 朝目标移动，每个周期求一次它的逆解，作为这个周期给五个关节的指令。
+        设定点和 move_gripper 一样绕着底座走：到底座的距离、方向和高度都均匀地变化。设定点到不了时指令不变，返回 False。
+        """
+        point = np.array(self._where(self.data)[0]) if self._setpoint is None else self._setpoint
+        r0, r1 = math.hypot(point[0], point[1]), math.hypot(target[0], target[1])
+        a0, a1 = math.atan2(point[1], point[0]), math.atan2(target[1], target[0])
+        length = abs(a1 - a0) * (r0 + r1) / 2 + abs(r1 - r0) + abs(target[2] - point[2])
+        if length > 1e-9:
+            s = min(1.0, speed * PERIOD / length)
+            r, a = r0 + (r1 - r0) * s, a0 + (a1 - a0) * s
+            point = np.array([r * math.cos(a), r * math.sin(a), point[2] + (target[2] - point[2]) * s])
+        self._probe.qpos[:] = self.data.qpos
+        self._probe.qpos[:5] = self.data.ctrl[:5]   # 从上一个周期的指令算起，逆解不会在两个解之间来回跳
+        try:
+            joints = self._solve(point, yaw)
+        except Unreachable:
+            return False
+        self._setpoint = point
+        self.data.ctrl[:5] = joints
+        return True
+
+    def lift(self, z, speed=SPEED):
+        """让夹持点竖直地朝高度 z 走一个控制周期，水平位置保持在设定点现在的位置。"""
+        point = np.array(self._where(self.data)[0]) if self._setpoint is None else self._setpoint
+        return self.servo([point[0], point[1], z], speed=speed)
+
+    def heading(self):
+        """夹爪闭合的方向和 x 轴的夹角。"""
+        return float(self._where(self.data)[1])
+
+    def hold(self):
+        """保持现在的姿态：把五个关节的指令设成它们现在的角度。夹爪的指令不变。"""
+        self.data.ctrl[:5] = self.data.qpos[:5]
+        self._setpoint = None
+
+    def touch(self):
+        """夹指上的接触力，单位是牛：两个夹指和机械臂以外的物体之间各处接触的法向力之和。
+
+        这台仿真机器人读的是仿真环境对接触的计算结果，真实的机械臂要用夹指上的力传感器或者电机的电流。
+        """
+        model, data, total, force = self.model, self.data, 0.0, np.zeros(6)
+        arm = model.body_rootid[self._gripper]
+        for i in range(data.ncon):
+            first, second = (int(model.geom_bodyid[g]) for g in (data.contact[i].geom1, data.contact[i].geom2))
+            other = second if first in self._fingers else first
+            if (first in self._fingers) != (second in self._fingers) and model.body_rootid[other] != arm:
+                mujoco.mj_contactForce(model, data, i, force)
+                total += abs(float(force[0]))
+        return total
+
     # ---- 内部 ------------------------------------------------------------------------------------------
     def _where(self, data):
         """夹持点的位置，以及闭合方向和 x 轴的夹角。"""
@@ -157,6 +223,9 @@ class Arm:
     def _step(self):
         if self._deadline is not None and self.data.time >= self._deadline:
             raise TimedOut
+        if self.control and self._count % self._every == 0:
+            self.control()
+        self._count += 1
         mujoco.mj_step(self.model, self.data)
         if self.after_step:
             self.after_step()

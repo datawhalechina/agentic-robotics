@@ -11,15 +11,20 @@ text 是一句话的文字，call 是下一次调用（没有时为 None），fi
 
 实验 5 起循环支持维护状态。每次调用结束后，循环调用机器人侧的 remember 更新状态，
 并将发生变动的条目记入执行记录；交给 decide 的输入改由 select 整理（传入指令、观测、历史、状态与经验）。
-这是完整版，实验 3 到实验 5 讲的是这里的全部内容。
+
+实验 6 起循环多两个可选的参数。max_age：做决定用的时间超过它，这个决定依据的观测已经过时，这次调用不执行，
+结果是没有受理，下一轮重新取观测。halt：机器人这一份提供的函数，它让下层停下并确认；
+循环不论以哪种原因结束，都先调用它，下层是否已经停下写进执行记录的最后一行。
+这是完整版，实验 3 到实验 6 讲的是这里的全部内容。
 """
 from harness.gate import check
 
 
 def run(instruction, tools, decide, observe, now, record, rules=(),
         max_turns=60, max_time=120.0, cancelled=None, max_failures=3, confirm=None,
-        select=None, state=None, remember=None, experience=()):
+        select=None, state=None, remember=None, experience=(), max_age=None, halt=None):
     """运行一个回合，返回结束的原因 reason 和附带的一句话 text。"""
+    finish = ending(halt)   # 给了 halt 时，下面各处的 finish 在写最后一行之前先让下层停下
     steps, turns, start = [], 0, now()
     failures = 0   # 连续失败的调用数
     while True:
@@ -55,7 +60,11 @@ def run(instruction, tools, decide, observe, now, record, rules=(),
         if decision["call"] is None:
             continue   # 只有文字，没有调用：已经记下，算一轮，继续
         call = {"id": len(steps) + 1, **decision["call"]}
-        result = execute(tools, call, observation, rules)
+        took = now() - observed   # 从取观测到决定作出用了多久
+        if max_age is not None and took > max_age:   # 决定来迟了：不执行，下一轮重新取观测
+            result = {"accepted": False, "reason": f"做这个决定用了 {took:g} 秒，超过了 {max_age:g} 秒，它依据的观测已经过时"}
+        else:
+            result = execute(tools, call, observation, rules)
         after = observe()
         result = verified(tools, call, result, observation, after)
         record.add("tool_call", **call, result=result, observation=after)
@@ -134,3 +143,16 @@ def finish(record, reason, text):
     """把结束的原因写成执行记录的最后一行。"""
     record.add("finish", reason=reason, text=text)
     return {"reason": reason, "text": text}
+
+
+def ending(halt):
+    """返回写最后一行的函数。没有给 halt 时就是上面的 finish，给了时先调用 halt，把下层是否已经停下也写进这一行。"""
+    if halt is None:
+        return finish
+
+    def halted(record, reason, text):
+        stopped = halt()
+        record.add("finish", reason=reason, text=text, halted=stopped)
+        return {"reason": reason, "text": text, "halted": stopped}
+
+    return halted

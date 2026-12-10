@@ -78,14 +78,14 @@ https://datawhalechina.github.io/agentic-robotics/
 | [第 13 章 闭环：递归自我改进与证据](docs/theory/chapter-13.md) | 选择改进对象、改进记录、人机分工、递归自我改进（RSI）的含义与边界 | 已完成 |
 | **动手部分** | | |
 | [仿真实验](docs/simulation/index.md) | 在仿真环境中从零搭建 Harness（已发布实验 1–7） | 进行中 |
-| [组队学习 Notebook](team-learning/README.md) | 按任务组织的 Jupyter Notebook 动手路线，支持本地与 AUPCloud 运行（已发布 [SO-101 仿真路线](team-learning/01-harness-so101/README.md)） | 进行中 |
+| [组队学习](team-learning/README.md) | 按任务组织的 Jupyter Notebook 动手路线（已发布 [SO-101 仿真路线](team-learning/01-harness-so101/README.md)） | 进行中 |
 | 真机实战 | 在真机上完成任务并持续改进 | 建设中 |
 
 各章核心问题与小节提纲详见[理论目录](docs/theory/index.md)。
 
 ## 如何学习
 
-建议按顺序阅读全部 13 章：第 1 章建立整体框架，第 2 至 6 章从零搭建执行任务的 Harness，第 7、8 章沉淀并持续修订技能，第 9 至 12 章展开评估、训练、数据与仿真场景，第 13 章将执行与改进连成闭环。前几章可以结合对应的[随章仿真实验](docs/simulation/index.md)同步动手验证。如果希望在 Jupyter Notebook 里按任务逐格动手，也可以从[组队学习路线](team-learning/README.md)开始（支持本地与 AMD Learning Cloud 运行，无需显卡）。若跳读后续章节，也可通过文内链接随时回查前置小节。
+建议按顺序阅读全部 13 章：第 1 章建立整体框架，第 2 至 6 章从零搭建执行任务的 Harness，第 7、8 章沉淀并持续修订技能，第 9 至 12 章展开评估、训练、数据与仿真场景，第 13 章将执行与改进连成闭环。前几章可以结合对应的[随章仿真实验](docs/simulation/index.md)同步动手验证。如果希望在 Jupyter Notebook 里按任务逐格动手，也可以从[组队学习路线](team-learning/README.md)开始。若跳读后续章节，也可通过文内链接随时回查前置小节。
 
 正文编排上，每章开头都会点明本章要解决的核心问题，章末附带小结与参考文献。此外，文中的示例数字大多仅作示意；凡经实际运行测得的数据均会特别注明，并附带对应脚本路径。
 

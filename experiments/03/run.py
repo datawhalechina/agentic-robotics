@@ -5,6 +5,7 @@
       python run.py 2 model        由大模型做决定，要用密钥
 选项：--max-turns 10               轮数的预算
       --cancel-at 4                过了第 4 秒就请求取消
+      --directions 1               下降抓取时最多尝试几个方向（默认尝试全部方向）
       --record 文件                重放时改用这一份记录
 执行记录和最后的状态存在 out/ 下面：由代码做决定时是 seed-51，另外两种方式在前面加上 replay- 或者 model-。
 """
@@ -31,8 +32,13 @@ parser.add_argument("seed", type=int)
 parser.add_argument("mode", nargs="?", default="code", choices=["code", "model", "replay"])
 parser.add_argument("--max-turns", type=int, default=60)
 parser.add_argument("--cancel-at", type=float)
+parser.add_argument("--directions", type=int)
 parser.add_argument("--record")
 args = parser.parse_args()
+if args.directions is not None:
+    if args.directions < 1:
+        parser.error("--directions 必须为正整数")
+    stack_flow.TURNS = stack_flow.TURNS[:args.directions]
 
 world = stack.World(args.seed)
 robot = connect(world)

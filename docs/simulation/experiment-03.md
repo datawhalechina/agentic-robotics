@@ -1,131 +1,84 @@
 # 实验 3　编排
 
-对应[第 3 章 编排](../theory/chapter-03.md) · 不需要显卡 · 第四步用到大模型，无密钥时可重放录好的执行记录
+对应[第 3 章 编排](../theory/chapter-03.md) · 不需要显卡 · 第二步与第三步用到大模型，无密钥时可按预录记录离线重放
 
-前两个实验已经为 Harness 加上了执行记录、工具和门控，但脚本中的工具调用依然按固定顺序写死，从不读取任何一次调用的返回结果。以种子 51 为例，夹爪下降抓取时并未到达目标，脚本却仍按夹爪已到位继续执行后续动作，最终没能将红色积木放到绿色积木上。要想让机械臂根据实际执行情况调整后续动作，Harness 就需要一套机制，在运行中动态决定下一步调用什么工具，并判断任务何时结束。[第 3 章](../theory/chapter-03.md)把这项工作称为**编排**（orchestration）。
+前两个实验已经搭好了执行记录、独立评分器，以及 Harness 内的工具和入口门控，但脚本里的工具调用仍按固定步骤预先写好，从不查看返回结果。在实验 2 的种子 51 里，下降抓取红色积木的调用通过了入口门控，但夹爪在半途被挡住而未能到达目标。脚本没有读取返回结果，照旧闭合夹爪，把绿色积木带偏并导致叠放失败。要让系统根据每步的观测与返回结果动态决定下一步，并在合适时机停下来，Harness 需要引入**编排**（orchestration，见[第 3 章](../theory/chapter-03.md)）：用逐轮推进的循环替代固定步骤，并把“推进循环”和“做出决定”拆开，这样既可以由代码做决定，也可以换成大模型。
 
-为此，本实验沿用实验 1 的夹爪机械臂和叠积木任务，为 Harness 实现这套编排机制，核心由一个主循环和一个决策函数组成。主循环每轮先获取观测，再交由决策函数结合当前观测与此前的调用结果决定下一次调用，经门控检查后执行。这个决策函数既可以是一段确定性代码，也可以由大模型驱动，分别对应第 3 章 [3.2 节](../theory/chapter-03.md#sec-3-2)介绍的由代码编排与由大模型编排。接下来，我们先实现由代码编排的循环，为其加上预算和结束原因，最后在不改动循环代码的前提下，将决策函数切换为大模型。这套智能体循环的整体结构见图 1。
+<p align="center"><img src="./figs/experiment-03/opening-orchestration.gif" alt="种子 51 固定步骤脚本与编排循环对照" width="860" style="width:860px"></p>
 
-<a id="fig-1"></a>
+图 1 种子 51 上固定步骤脚本与编排循环的对照，按两倍速播放并在下降抓取红色积木那一步（第 5 次调用）结束时定格。俯视小窗标出了活动夹指压住绿色积木边缘的接触点。左栏的固定步骤脚本不读返回结果，照旧闭合夹爪，把绿色积木带翻后在空处松手；右栏改用编排循环后，程序读取到“未到达目标”的结果，随即控制机械臂先抬起夹爪，重新定位红色积木并将夹爪转过 90°，最终把红色积木放到绿色积木上并通过评分器检验。
 
-<p align="center"><img src="./figs/experiment-03/agent-loop.svg" alt="Harness 智能体循环（Agent Loop）" width="860" style="width:860px"></p>
+本实验在系统里的位置见图 2。底部的“执行记录”、智能体之外的“独立评分器”，以及 Harness 内的“工具和门控”已在前两个实验就位。本实验在 Harness 内部装入“编排”，补上多步循环、预算与取消机制，以及可替换的决策方式。
 
-图 1 Harness 的智能体循环（Agent Loop）。外层循环负责观测、门控执行与记录更新，中间高亮的决策模块可以替换为代码、大模型或预录记录。
+<p align="center"><img src="./figs/experiment-03/map-exp03.svg" alt="实验 3 新增部分在系统中的位置" width="860" style="width:860px"></p>
+
+图 2 实验 3 新增部分在系统中的位置。后续各章沿用同一张全局底图，逐章点亮新装入的模块。
 
 ## 实验目标
 
-本实验包含四个目标，依次在后面的四步中完成：
-
-1. **观察脚本忽略调用结果的后果。** 运行实验 2 的顺序脚本，查看工具明明返回了未到达信号、脚本却仍按固定顺序继续执行所导致的失败。
-2. **引入智能体循环，先由代码编排。** 让循环每轮依据上一次调用的结果决定下一步动作，并由代码按阶段组织流程，在动作未到位等异常出现时能够及时调整。
-3. **为循环加上预算并记录结束原因。** 当预算耗尽或操作者取消时，循环能够安全停止，并将结束原因写入执行记录的最后一行。
-4. **切换为由大模型编排。** 保持循环代码不变，将决策函数替换为大模型，让模型直接根据任务事实、工具定义和每轮观测自主决定下一步调用，并与由代码编排的表现及代价作对比。
+1. 引入编排循环，先由代码决定下一步，根据动作返回结果在受阻时调整方向重试，同时看清靠手写规则穷举意外的局限。
+2. 保持循环代码不变，把决定交给大模型，观察门控的拒绝反馈如何帮助模型修正参数，并统计等待模型响应的耗时。
+3. 在相同的起始场景下让同一个大模型多跑一遍，观察输出不稳定带来的差异，并找出入口门控依然拦不住的新一类失误。
+4. 为循环加上轮次与时间预算、中途取消以及结束原因记录，验证中途停下来的效果，并分清“报告完成”和“任务实际成功”的区别。
 
 ## 准备
 
-本实验沿用[实验总览](./index.md)中配置好的环境，在 `experiments` 目录下激活后进入实验 3 的目录：
+沿用[实验总览](./index.md)配好的环境，在 `experiments` 目录下激活虚拟环境并进入实验 3 的目录：
 
 ```bash
 source .venv/bin/activate
 cd 03
 ```
 
-后续命令均在该目录下执行。目录包含以下文件与子目录：
+后面的命令都在这个目录下执行。目录里包含以下文件与子目录：
 
 ```text
 loop.py          编排循环代码，属于 Harness
-decide.py        决策函数，提供代码编排、大模型编排与记录重放三种实现
+decide.py        三种决策方式的实现（代码、大模型与记录重放），属于 Harness
 chat.py          向大模型发起请求的代码，属于 Harness
-stack_flow.py    叠积木的分阶段流程
+stack_flow.py    叠积木的分阶段流程，以及供大模型参考的任务说明
 run.py           运行单个回合的脚本
-count.py         对多个种子批量运行 run.py 和评分器
-show_input.py    打印传给大模型的内容，第四步使用
-recorded/        预录的由大模型编排的执行记录，第四步使用
+count.py         用多个种子批量运行 run.py 和评分器
+show_input.py    打印传给大模型的内容
+recorded/        预录的大模型执行记录
 ```
 
-目录里的 `loop.py`、`decide.py` 和 `chat.py` 属于 Harness，不绑定特定机器人和具体任务。与夹爪机械臂和叠积木任务相关的部分则放在 `stack_flow.py` 以及上一级目录的 `robots/gripper/tools.py` 中（沿用实验 2 的工具定义与门控前提）。第四步接入大模型时，还会用到上一级目录的 `providers.json` 和 `.env.example`，届时再展开。
+`loop.py`、`decide.py` 和 `chat.py` 属于 Harness，不绑定特定机器人或任务。夹爪机械臂的工具定义与前提条件沿用上一级目录的 [`robots/gripper/tools.py`](https://github.com/datawhalechina/agentic-robotics/blob/main/experiments/robots/gripper/tools.py)。在线调用大模型所需的配置文件留到第二步交代。
 
-## 第一步　不读取结果的脚本
+## 第一步　引入循环，先用代码编排
 
-**目的**：观察脚本忽略工具返回结果会造成什么后果。
+Harness ▸ 编排 ▸ 智能体循环与代码编排（[3.1](../theory/chapter-03.md#sec-3-1)–[3.2 节](../theory/chapter-03.md#sec-3-2)）
 
-**原理**
+**目的**：把固定步骤脚本改成逐轮推进的编排循环，先由代码决定下一步，让机械臂在下降受阻时能抬起并调整方向重试，同时看清靠手写规则处理意外的局限。
 
-这一步直接运行实验 2 的脚本 `run_with_gate.py`。脚本中的每次调用都经由函数 `do` 完成门控检查、执行与结果返回。以下是下降抓取和闭合夹爪的两行代码：
+**看到问题**
 
-```python
-do("move_gripper", x=red["x"], y=red["y"], z=GRASP, yaw=red["yaw"])
-do("set_gripper", state="close")
-```
+在实验 2 的种子 51 里，全部 12 次调用都通过了入口门控，但执行第 5 次调用下降抓取红色积木时，夹爪受阻并返回了 `reached: false`（表示未到达目标，误差 9 mm）。脚本没有读取返回值，继续发出第 6 次调用，闭合的夹爪随即把绿色积木带翻并挪偏了 21 mm。后面再按旧坐标把红色积木放到绿色积木原位时，红色积木直接落空，导致叠放失败。
 
-`do` 返回了下降调用的结果，但脚本并未接收。`move_gripper` 的返回结果包含 `reached` 字段，用来表示夹爪是否到达目标。无论该字段为 `true` 还是 `false`，脚本接下来都会直接闭合夹爪。
+**补上机制**
 
-**操作**
+要让系统在每步动作结束后根据最新状态决定下一步，需要把固定步骤脚本改造成**智能体循环**（即编排循环）：每一轮先读取机器人当前观测，连同任务指令和前面各步的执行历史交给“做决定”模块。如果它判定任务该结束，循环就收尾退出；如果它给出下一次工具调用，就先经入口门控检查再执行，随后重新读取观测，并将本次调用与结果写入执行记录和历史，再进入下一轮（图 3）。只要循环外框固定，中间的“做决定”模块就可以自由换成代码、大模型或预录记录。
 
-在种子 51 上运行该脚本，接着调用评分器判定结果，并打印执行记录。脚本与输出均位于实验 2 目录，因此命令中的路径以 `../02/` 开头：
+<a id="fig-1"></a>
 
-```bash
-python ../02/run_with_gate.py 51
-python ../grader/stack.py ../02/out/seed-51
-python ../harness/record.py ../02/out/seed-51/record.jsonl
-```
+<p align="center"><img src="./figs/experiment-03/loop-turn.svg" alt="完整的一轮编排循环与五种结束路径" width="860" style="width:860px"></p>
 
-**结果**
+图 3 完整的一轮编排循环与五种结束路径。高亮的 `做决定` 模块可替换为代码、大模型或记录，底部来自循环的出口在第四步展开。
 
-```
-完成
-失败：红色积木不在绿色积木上
-……
-  3.83 s  move_gripper(x=0.0998, y=0.1554, z=0.012, yaw=1.8282)
-          返回 {"accepted": true, "reached": false, "position_error": 0.009}
-          观测 {"gripper_position": [0.1013, 0.1606, 0.0192], "gripper_width": 0.0716}
-          blocks {"red": [0.0998, 0.1553, 0.0159], "green": [0.1418, 0.0995, 0.0118], "blue": [0.1559, -0.1326, 0.0159]}
-  4.43 s  set_gripper(state=close)
-          返回 {"accepted": true, "width": 0.033}
-          观测 {"gripper_position": [0.0997, 0.1553, 0.0119], "gripper_width": 0.033}
-          blocks {"red": [0.0992, 0.1572, 0.0169], "green": [0.1489, 0.1168, 0.0159], "blue": [0.1559, -0.1326, 0.0159]}
-……
-```
-
-第一行“完成”来自脚本，第二行“失败”来自评分器。执行记录在此只节选了下降抓取与闭合夹爪两次调用，其余部分用省略号略去。
-
-**说明**
-
-下降抓取时，`move_gripper` 返回的 `reached` 为 `false`，夹爪离目标还差 9 mm。对照图 2 可以看到，一侧夹指压在了绿色积木边缘，把它的 `z` 坐标压低到了 0.0118。脚本忽略了这个结果，照常闭合夹爪，收拢的夹指顺势将绿色积木挤翻。对比两行 `blocks` 里的坐标（`blocks` 由仿真环境附带，记录积木的真实位置，仅供事后分析）可以看到，绿色积木偏移了约 19 mm。后面脚本仍按回合开头定位到的位置放下红色积木，最终没能放到绿色积木上。
-
-<p align="center"><img src="./figs/experiment-01/seed-51.gif" alt="第一步顺序脚本在种子 51 上失败的仿真动画" width="480" style="width:480px"></p>
-
-图 2 种子 51 忽略返回结果时的执行过程（同[实验 1](./experiment-01.md)图 5），按两倍速播放。
-
-种子 51 并非个例。将测试范围扩大到种子 0 到 999 后，1000 个回合里共有 11 个失败，其中 9 个都在下降抓取时返回了 `reached` 为 `false`。不过，出现这一情况的回合一共有 15 个，另外 6 个最终仍然成功。可见 `reached` 为 `false` 是需要响应的异常信号，但不能仅凭它直接判定任务失败。
-
-## 第二步　循环和由代码编排
-
-**目的**：引入编排循环，使每次调用都能依据上一次调用的返回结果动态决定。
-
-**原理**
-
-**智能体循环**
-
-第一步暴露出的核心问题是：顺序脚本把所有调用事先写死成一条直线，执行过程中既不看返回值，也无法根据现场变化改道。要想让机械臂对执行结果做出反应，就必须把调用改成逐轮推进的闭环，每轮只决定并执行一步，把最新结果带入下一轮。这个主循环就是工程实践里常说的**智能体循环**（agent loop），它把第 1 章 [1.1 节](../theory/chapter-01.md#sec-1-1)图 1.2 中的“观察 → 决定 → 行动 → 检查”实现为可执行代码，也是整个 Harness 最核心的运行骨架，后续实验新增的检查、记忆等能力也都会围绕这个循环展开。
-
-为了让智能体循环能够兼容不同的决策方式，这里的实现把“驱动循环运转”与“决定下一步做什么”拆成两部分：外层循环固定不变，具体的决策则交由可替换的函数 `decide` 完成。正如[图 1](#fig-1)所示，每一轮都按同样的节奏推进：先读取机器人当前的观测，再把观测和历史结果交给 `decide` 做出决定。只要决定包含工具调用，就将其送入门控检查并执行，随后更新执行记录与历史列表，接着进入下一轮，直到 `decide` 给出结束信号。
-
-这一主循环实现在本实验目录的 `loop.py` 中，下面是其核心函数 `run` 的主干代码（略去的退出检查留到第三步展开）：
+这套循环写在 [`03/loop.py`](https://github.com/datawhalechina/agentic-robotics/blob/main/experiments/03/loop.py) 的 `run` 函数里。下面节选每轮推进的核心主干，取消和预算检查留到第四步展开。传入的 `observe` 用来读取夹爪位置和宽度，`now` 读取当前时刻，`rules` 是门控前提条件列表。`decide` 返回的决定包含说明文字 `text`、要执行的调用 `call` 以及表示是否结束的 `finish`：
 
 ```python
 def run(instruction, tools, decide, observe, now, record, rules=(),
         max_turns=60, max_time=120.0, cancelled=None):
-    """运行一个回合，返回结束的原因 reason 和附带的一句话 text。"""
     steps, turns, start = [], 0, now()
     while True:
+        # ……（取消检查，后文展开）
         observation, observed = observe(), now()
+        # ……（轮次与时间预算检查，后文展开）
         decision = decide({"instruction": instruction, "observation": observation, "steps": steps}, tools)
         record.add("decision", observation=observation, observed=round(observed, 3), **decision)
         if decision["finish"]:
             return finish(record, decision["finish"], decision["text"])
-        if decision["call"] is None:
-            continue   # 只有文字，没有调用：已经记下，算一轮，继续
         call = {"id": len(steps) + 1, **decision["call"]}
         result = execute(tools, call, observation, rules)
         after = observe()
@@ -133,101 +86,50 @@ def run(instruction, tools, decide, observe, now, record, rules=(),
         steps.append({"call": call, "result": result})
 ```
 
-对照代码可以看到，循环与 `decide` 之间的接口非常简洁。每轮调用 `observe` 取得当前观测后，循环向 `decide` 传入两份信息：第一份是包含任务指令、当前观测以及历史调用与结果 `steps` 的字典，第二份是工具清单 `tools`（供后续由大模型决策时使用）。
+这里的 `execute` 合并了实验 2 的入口门控与工具执行：通过门控并执行完后，结果会附带 `finished: True`；如果工具执行报错，则捕获异常并把 `finished` 设为 `False`，不让整个循环崩溃。
 
-`decide` 返回的决定同样是一个包含三项的字典：`text` 用一句话交代本次决定，`call` 写明下一次调用的工具名称和参数，`finish` 平时为空，准备结束任务时填入 `done`（认为任务已完成）或 `give_up`（放弃）。拿到决定后，循环先将其写入执行记录，再按字段分支处理。若 `finish` 非空，便调用 `finish` 函数记下结束原因并退出（该函数将在第三步细读）。否则，只要决定包含工具调用，循环就会为其分配序号并交由 `execute` 执行，随后再次获取观测，将调用、结果与新观测写入执行记录，并追加到 `steps` 中供下一轮参考。
+第 3 章 [3.1 节](../theory/chapter-03.md#sec-3-1)按**阶段**（带可观测完成条件）和**步骤**（单次工具调用）组织任务。入口脚本 [`03/run.py`](https://github.com/datawhalechina/agentic-robotics/blob/main/experiments/03/run.py) 在默认的 `code` 模式下，用 [`03/decide.py`](https://github.com/datawhalechina/agentic-robotics/blob/main/experiments/03/decide.py) 的 `by_code` 把 [`03/stack_flow.py`](https://github.com/datawhalechina/agentic-robotics/blob/main/experiments/03/stack_flow.py) 的四个阶段封装成决策函数传给 `loop.run`。它每轮取出下一次调用，并在每个阶段结束时核对完成条件。四个阶段依次是：
 
-其中，`execute` 将实验 2 的门控检查与工具执行合并在一起（参数 `rules` 是机器人提供的门控前提函数列表）：
+- **定位**（`locate`）：定位红、绿两块积木，两块都返回坐标即成立。
+- **抓起红色积木**（`pick`）：张开夹爪 → 移到上方 → 下降 → 闭合 → 抬起。夹爪宽度大于 28 mm 且回到搬运高度附近即成立。
+- **放到绿色积木上**（`place`）：移到上方 → 下降 → 张开 → 抬起。夹爪张开且位于先前记下的绿色积木上方即成立（不检查积木实际位置）。
+- **收回**（`retract`）：调用 `rest()` 被受理即成立。
 
-```python
-def execute(tools, call, observation, rules):
-    """执行一次调用：先经过门控，通过了才执行。工具的函数出错时，把错误作为结果返回。"""
-    reason = check(tools, call["name"], call["arguments"], observation, rules)
-    if reason:
-        return {"accepted": False, "reason": reason}
-    tool = {tool.name: tool for tool in tools}[call["name"]]
-    try:
-        return {"accepted": True, "finished": True, **tool.function(**call["arguments"])}
-    except Exception as error:
-        return {"accepted": True, "finished": False, "reason": f"{type(error).__name__}：{error}"}
-```
+实验 1 提到张开的活动夹指从夹持点探出约 54 mm，而种子 51 中两块积木中心仅距 70.5 mm。沿原朝向 `yaw = 1.83 rad` 下降时，活动夹指正好压在绿色积木上，转过 90° 后便转向空旷一侧（图 4）。
 
-调用未通过门控时，返回结果中的 `accepted` 为 `false` 并附带原因，这与实验 2 一致。通过门控后，结果中多了一个 `finished` 字段，用来表示动作是否已经执行完毕。工具函数正常返回时，`finished` 默认为 `true`，但函数也可以在自己的返回值中将其设为 `false` 以表示动作仍在进行（见文末“换一台机器人”一节）。若工具函数抛出异常，`execute` 会捕获异常并将 `finished` 设为 `false`，同时把错误信息写入 `reason`。如此一来，无论一次调用是被门控拒绝、执行出错还是正常完成，`decide` 在下一轮都能读到结构化的结果，循环本身不会因此崩溃中断。
+<p align="center"><img src="./figs/experiment-03/gripper-yaw.svg" alt="种子 51 夹爪朝向与换向避开绿色积木" width="860" style="width:860px"></p>
 
-**由代码编排**
+图 4 种子 51 两次下降的俯视几何对比。左栏沿原朝向下降时，活动夹指压住绿色积木边缘。右栏旋转 90° 并把角度折回 `[-π, π]` 后，活动夹指避开绿色积木。
 
-这个智能体循环本身不规定工具的调用顺序，所有顺序完全由 `decide` 决定。本步先用一段代码实现 `decide`，即第 3 章 [3.2 节](../theory/chapter-03.md#sec-3-2)介绍的由代码编排。为了用代码清晰地组织调用，我们按照 [3.1 节](../theory/chapter-03.md#sec-3-1)的思路，先将任务拆分为若干**阶段**（stage），每个阶段附带一个完成条件，用来判断是否可以进入下一阶段。阶段内的每次工具调用称为一个**步骤**（step），对应循环中 `steps` 所记录的每一项。[3.1 节](../theory/chapter-03.md#sec-3-1)以叠放三块积木为例，而本实验只需将红色积木放到绿色积木上，对应表 1 列出的四个阶段。
-
-表 1 叠积木任务的四个阶段与完成条件
-
-| 阶段 | 对应函数（调用 / 完成条件） | 包含的调用 | 完成条件 |
-|---|---|---|---|
-| 定位 | `locate` / `located` | 定位红色积木和绿色积木 | 两块积木均返回了位置 |
-| 抓起红色积木 | `pick` / `picked` | 张开夹爪、移到红色积木上方、下降、闭合、抬起 | 夹爪宽度大于 28 mm，且回到搬运高度 |
-| 放到绿色积木上 | `place` / `placed` | 移到绿色积木上方、下降、张开、抬起 | 夹爪已张开，且位于绿色积木上方 |
-| 收回 | `retract` / `retracted` | 收回机械臂 | 收回调用被受理 |
-
-在第二阶段的完成条件里，我们借助夹爪宽度判断积木是否夹稳：夹住积木时闭合宽度约为 33 mm，空夹时约为 25 mm。整体来看，这四个完成条件中有两项依赖夹爪观测，另外两项只看调用返回值，均未核查动作后积木的实际位置，这一点将留到实验 4（监控与恢复）补齐。
-
-这四个阶段写在 `stack_flow.py` 的 `stages` 函数中，每项由阶段名称、负责产出调用的 Python 生成器函数，以及检查完成条件的普通函数组成。随后，`decide.py` 中的 `by_code`（意为“由代码做决定”）将它们封装成符合循环接口的 `decide` 函数：每轮把上一次调用的结果送入当前阶段的生成器，取出下一次调用作为本轮决定（`text` 填阶段名称）。一个阶段的调用做完后，`by_code` 会结合当前观测检查该阶段的完成条件，成立则切入下一阶段，不成立或流程主动抛出 `GiveUp` 异常则以 `give_up` 结束，四个阶段全部通过后则返回 `done`。整套流转汇总见图 3。
-
-<p align="center"><img src="./figs/experiment-03/code-stages.svg" alt="代码编排 by_code 串联的四个任务阶段" width="860" style="width:860px"></p>
-
-图 3 `by_code` 串联的四个阶段。每个阶段的调用做完后检查完成条件，成立则进入下一阶段，不成立或流程抛出 `GiveUp` 则以 `give_up` 结束。
-
-有了这张总览图，下面以表 1 中的第二阶段“抓起红色积木”为例，具体看生成器函数 `pick` 和完成条件函数 `picked` 的写法：
+`stack_flow.py` 的 `pick` 正是据此依次尝试 `TURNS` 中的四个方向，全部方向用完时抛出 `GiveUp` 放弃。代码里的搬运高度 `TRAVEL` 为 0.060 m，抓取高度 `GRASP` 为 0.012 m：
 
 ```python
-def pick():
-    red = found["red"]
-    yield "set_gripper", {"state": "open"}
-    for turn in TURNS:
-        yaw = (red["yaw"] + turn + math.pi) % (2 * math.pi) - math.pi
-        above = yield "move_gripper", {"x": red["x"], "y": red["y"], "z": TRAVEL, "yaw": yaw}
-        if not above["accepted"]:
-            continue
-        down = yield "move_gripper", {"x": red["x"], "y": red["y"], "z": GRASP, "yaw": yaw}
-        if down.get("reached"):
-            break
-        # 没有到达：抬起，重新定位，换一个方向再下降
-        yield "move_gripper", {"x": red["x"], "y": red["y"], "z": TRAVEL}
-        red = yield "locate", {"color": "red"}
-        if "x" not in red:
-            raise GiveUp("红色积木定位不到了")
-    else:
-        raise GiveUp(f"换了 {len(TURNS)} 个方向，夹爪都没有下降到红色积木的高度")
-    yield "set_gripper", {"state": "close"}
+TURNS = (0, math.pi / 2, math.pi / 4, -math.pi / 4)        # 下降去抓时依次试的方向，相对积木的朝向
+for turn in TURNS:
+    yaw = (red["yaw"] + turn + math.pi) % (2 * math.pi) - math.pi
+    above = yield "move_gripper", {"x": red["x"], "y": red["y"], "z": TRAVEL, "yaw": yaw}
+    if not above["accepted"]:
+        continue
+    down = yield "move_gripper", {"x": red["x"], "y": red["y"], "z": GRASP, "yaw": yaw}
+    if down.get("reached"):
+        break
     yield "move_gripper", {"x": red["x"], "y": red["y"], "z": TRAVEL}
-
-def picked(observation, result):
-    return observation["gripper_width"] > HELD and observation["gripper_position"][2] > TRAVEL - NEAR
+    red = yield "locate", {"color": "red"}
+    # ……（定位不到红色积木时抛 GiveUp 放弃）
+else:
+    raise GiveUp(f"换了 {len(TURNS)} 个方向，夹爪都没有下降到红色积木的高度")
 ```
 
-代码中的 `found` 是 `stages` 内部共享的字典，定位阶段把两块积木的位置存入其中，供后续阶段读取。`TRAVEL`（0.060 m）和 `GRASP`（0.012 m）沿用前两个实验的搬运与抓取高度，`HELD` 取 28 mm 作为夹住积木的宽度阈值，`NEAR` 取 10 mm 作为高度偏差容限（夹爪低于搬运高度不超过 10 mm 即视为已回到搬运高度）。
+<details>
+<summary><strong>选读</strong>：生成器 <code>yield</code> 如何与循环交接调用和结果</summary>
 
-生成器函数运行到 `yield` 时会交出一次调用（工具名称与参数）并暂停在当前行。待循环执行完毕后，下一轮由 `by_code` 将这次调用的返回结果送回生成器，作为该 `yield` 表达式的值赋给左侧变量（例如 `above` 和 `down`），随后函数继续向下执行直至遇到下一个 `yield`。因此，这段代码的阅读体验与实验 2 的顺序脚本相近，区别在于每次调用之后都能立刻拿到结果并做分支判断。[3.2 节](../theory/chapter-03.md#sec-3-2)提到，由代码编排的程序通常写成状态机，而生成器正是状态机的一种简洁写法：函数暂停在哪一条 `yield`，当前就处在哪一个状态。图 4 以种子 51 的第 5、6 两轮（执行记录见下文）为例，展示了生成器、`by_code` 与主循环之间的接力过程。
+`pick` 写成 Python 生成器函数。执行到 `yield` 时，函数把工具名与参数交给 `by_code` 并暂停在当前行，由外层 `run` 经门控执行。下一轮 `by_code` 用生成器的 `send(result)` 方法把上一次调用的返回字典送回暂停处，赋给左侧变量（如 `down`），函数随即往下判断 `if down.get("reached"):`。这样写既像从上到下执行的普通脚本一样直观，又能在每步后读取反馈，实际上对应第 3 章 [3.2 节](../theory/chapter-03.md#sec-3-2)提到的状态机。
 
-<p align="center"><img src="./figs/experiment-03/yield-handoff.svg" alt="种子 51 第 5、6 轮中生成器与循环的接力过程" width="860" style="width:860px"></p>
+</details>
 
-图 4 生成器 `pick()` 与循环的接力，以种子 51 的第 5、6 两轮为例（执行记录见下文）。`yield` 只交出调用并暂停，机械臂由循环驱动，结果在下一轮由 `by_code` 送回。
+**再运行与查明边界**
 
-在 `pick()` 中，最关键的分支落在下降抓取调用的返回值 `down` 上。若 `reached` 为 `true`，流程跳出 `for` 循环去闭合夹爪。若为 `false`，流程则先将夹爪抬回搬运高度，重新定位红色积木，再换一个方向重新下降。可供尝试的方向列在 `TURNS` 中：先沿积木原朝向，随后依次旋转 90 度、45 度和 −45 度（代码通过取模将旋转后的角度折回 $[-\pi, \pi]$，以符合 `move_gripper` 的参数范围）。如果四个方向都试过仍未到位，流程便抛出 `GiveUp` 异常表示放弃并说明原因。此外，代码还对两类少见情况做了处理：移到积木上方的调用未被门控受理时直接改试下一个方向，重新定位找不到红色积木时则立即放弃。
-
-最后，`run.py` 串联起整个回合：它初始化仿真环境和执行记录，通过 `by_code` 构造出 `decide`，再交给主循环 `run` 执行：
-
-```python
-decide = by_code(stack_flow.stages())
-```
-
-```python
-end = run(stack.INSTRUCTION, gripper_tools(robot), decide, robot.observe, robot.now, record,
-          rules=gripper_rules(robot), max_turns=args.max_turns, cancelled=cancelled)
-print(f"{end['reason']}：{end['text']}")
-```
-
-**操作与结果**
-
-先在种子 51 上运行 `run.py`，接着调用评分器判定结果，并打印执行记录：
+下面用种子 51 运行 `run.py`，调用评分器，再查看执行记录（节选第 5 至 9 次调用和结束行）：
 
 ```bash
 python run.py 51
@@ -239,205 +141,57 @@ python ../harness/record.py out/seed-51/record.jsonl
 done：各个阶段都已完成
 成功：红色积木稳定地放在绿色积木上
 ……
-  3.10 s  决定  抓起红色积木
   3.83 s  5  move_gripper(x=0.0998, y=0.1554, z=0.012, yaw=1.8282)
           返回 {"accepted": true, "finished": true, "reached": false, "position_error": 0.009}
-          ……
   4.56 s  6  move_gripper(x=0.0998, y=0.1554, z=0.06)
-          返回 {"accepted": true, "finished": true, "reached": true, "position_error": 0.0001}
-          ……
   4.56 s  7  locate(color=red)
-          返回 {"accepted": true, "finished": true, "x": 0.0998, "y": 0.1553, "z": 0.0159, "yaw": 1.8285}
-          ……
   4.82 s  8  move_gripper(x=0.0998, y=0.1553, z=0.06, yaw=-2.8839)
           返回 {"accepted": true, "finished": true, "reached": false, "position_error": 0.0056}
-          ……
   5.62 s  9  move_gripper(x=0.0998, y=0.1553, z=0.012, yaw=-2.8839)
           返回 {"accepted": true, "finished": true, "reached": true, "position_error": 0.0001}
-          ……
-  9.57 s  决定  收回
- 11.32 s  16  rest()
-          返回 {"accepted": true, "finished": true}
-          ……
  11.32 s  结束  done  各个阶段都已完成
 ```
 
-前两行分别来自 `run.py` 和评分器。后面的执行记录节选第 5 至 9 次调用和最后一次调用，省略了重复的“决定”行与观测行。图 5 将这一回合的重放动画（可用 `python ../tools/replay.py out/seed-51/record.jsonl` 自行生成）与第一步并排对比。
+> **对照输出想一想**：`move_gripper` 规定误差超过 2 mm 时 `reached` 为 `false`。第 8 次原地转向后误差达 5.6 mm，为什么代码没有让机械臂像第 5 次那样抬起重试，而是直接往下执行了第 9 次下降？
 
-<p align="center"><img src="./figs/experiment-01/seed-51.gif" alt="第一步顺序脚本在种子 51 上撞偏积木" width="360" style="width:360px"> <img src="./figs/experiment-03/seed-51.gif" alt="实验 3 代码编排在种子 51 上换方向抓取并叠放成功" width="360" style="width:360px"></p>
+对照上面的 `pick` 代码，程序对 `above` 只检查了 `accepted`，对 `down` 才核对 `reached`。在代码编排里，程序只会处理预先写进分支的异常，其余情况都会照常往下执行（见第 3 章 [3.2 节](../theory/chapter-03.md#sec-3-2)）。
 
-图 5 种子 51 在第一步与第二步的执行过程对比（均按两倍速播放）。左图为第一步忽略返回结果导致失败，右图为第二步读到未到达后先抬起并旋转 90 度重试，最终成功叠放。
+种子 51 全程共 16 次调用（比实验 2 的脚本多 4 次），绿色积木仅微移 2.3 mm，最终叠放成功。运行 `python count.py 0 100` 时，全部 100 个回合均通过。把样本扩至 0 到 999 共 1000 个回合后，成功数从实验 2 的 989 升至 998，仅剩种子 594 和 968 失败（详表见[实验 3 数据附录](./experiment-03-results.md)）。
 
-接下来用 `count.py` 批量测试种子 0 到 99 共 100 个回合（对每个种子依次运行 `run.py` 和评分器，总耗时约一分钟，运行期间无中间输出）：
+<details>
+<summary><strong>改一个条件</strong>：用 <code>--directions 1</code> 限制只试原朝向，触发主动放弃</summary>
 
-```bash
-python count.py 0 100
-```
-
-```
-种子 0 到 99，共 100 个回合
-工具调用：1212 次，被门控拒绝：0 次
-结束的原因：done 100 个
-评分器判为成功：100
-评分器判为失败的种子：[]
-```
-
-**说明**
-
-**记录格式与单回合恢复**
-
-对比前两个实验，执行记录里新增了两类条目：打印时以“决定”开头的 `decision` 记录每次决策的文字（在代码编排下即阶段名称），位于末尾、以“结束”开头的 `finish` 则记录结束原因（第三步展开）。同时，每条工具调用前都加上了循环分配的序号，而行首时间戳也有明确区分：“决定”行对应本轮获取观测的时刻，调用行对应调用返回的时刻，由此可见第 5 次调用从 3.10 秒开始，至 3.83 秒结束。
-
-第 5 次调用与第一步里下降抓取的调用参数完全相同，同样返回了 `reached` 为 `false`。但这一次流程读到了该结果，放弃直接闭合夹爪，先将夹爪抬回搬运高度（第 6 次调用），重新定位红色积木（第 7 次调用），再把夹爪转过 90 度（第 8 次调用）后重新下降（第 9 次调用），最终顺利到达目标。由于夹爪没有压着绿色积木继续闭合，从记录的 `blocks` 字段可以看到，绿色积木仅被碰动了 2 mm，后续仍可沿用开头定位到的位置放下。整个回合共用 16 次调用，比顺序脚本多 4 次，最终由评分器判为成功。
-
-**代码编排的边界与批量结果**
-
-第 8 次调用返回的 `reached` 同样为 `false`：夹爪原地旋转结束时，距目标位置仍有 5.6 mm。因为流程没有针对这一步编写分支，夹爪便直接接着下降，所幸这一次顺利到达了目标。在由代码编排的方案中，只有预先写了分支的环节才会利用调用结果，正如 [3.2 节](../theory/chapter-03.md#sec-3-2)所说，代码编排只能处理编写代码时预先考虑到的情况。
-
-放到批量测试中看，前 100 个回合全部成功（实验 2 的顺序脚本为 98 个）。若将范围继续扩大到种子 0 到 999，成功数也从 989 个提升至 998 个：此前下降抓取未到达的 15 个回合全部触发了换方向重试，各自用 16 次调用顺利完成，救回了实验 2 中全部 9 个同类失败回合。至于门控统计，全部 12060 次调用无一被拒，原因与实验 2 相同：代码流程发出的参数本身就按工具约束写好。
-
-不过，这 1000 个回合里仍有两个失败（种子 594 和种子 968）。在这两个回合中，每次调用均被受理且到达目标，流程也以 `done` 结束，但评分器判为失败。单靠读取调用返回值和夹爪状态无法发现这类问题，我们将其留到实验 4 解决。
-
-## 第三步　预算和结束的原因
-
-**目的**：确保循环在任务无法完成或收到中断指令时能够安全停止，并为每次结束留下明确原因。
-
-**原理**
-
-第二步展示的循环代码只有一条退出路径，即 `decide` 在决定中填上 `finish`。如果 `decide` 持续给出新调用，循环就会一直运行下去。接入大模型后，这种风险会变得尤为现实：第 3 章 [3.3 节](../theory/chapter-03.md#sec-3-3)指出，大模型可能在无法完成的任务上反复尝试，耗费几十轮却依然停不下来。因此，循环必须设置**预算**（budget）来限制最大轮数和最长运行时间，同时还应允许操作者主动叫停（见 [3.4 节](../theory/chapter-03.md#sec-3-4)）。下面两段代码正是第二步在 `run` 中省略的部分，前一段位于每轮开头，后一段位于获取观测之后、调用 `decide` 之前：
-
-```python
-if cancelled and cancelled():
-    return finish(record, "cancelled", "收到了取消的请求")
-```
-
-```python
-if turns >= max_turns:
-    return finish(record, "budget", f"用完了 {max_turns} 轮的预算")
-if observed - start >= max_time:
-    return finish(record, "budget", f"用完了 {max_time} 秒的预算")
-turns += 1
-```
-
-预算包含轮数和时间两项，默认值分别为 60 轮和 120 秒，远高于正常叠积木回合的消耗（通常为十几轮、十一二秒）。其中，轮数按循环轮次计数，不按实际执行的调用次数计数，因此决定中不含工具调用的轮次同样消耗预算。时间则取自机器人提供的 `now`：由于仿真环境在 `decide` 运行期间不会推进时钟，这里统计的耗时仅包含机械臂运动时间，但到了真机上 `now` 返回真实时钟，时间预算便会自动把决策耗时也算在内。
-
-操作者取消通过传入 `cancelled` 函数实现，当操作者发起取消请求后该函数返回 `true`。因为循环只在每轮开头检查一次 `cancelled`，正在执行中的工具调用不会被中途打断，循环会等当前调用返回后再结束。至于动作执行途中的即时停止，则留到实验 6（分层系统）讨论。[3.4 节](../theory/chapter-03.md#sec-3-4)列出了操作者参与的四种方式，本实验仅实现取消这一项，也不搭建真实的操作者界面：我们用 `run.py` 的 `--cancel-at 4` 选项让 `cancelled` 在仿真时间到达第 4 秒后返回 `true`，以此模拟人工取消。
-
-[3.4 节](../theory/chapter-03.md#sec-3-4)同时要求每次任务结束都必须记录原因。为此，循环通过 `finish` 函数将结束原因写入执行记录的最后一行：
-
-```python
-def finish(record, reason, text):
-    """把结束的原因写成执行记录的最后一行。"""
-    record.add("finish", reason=reason, text=text)
-    return {"reason": reason, "text": text}
-```
-
-结束原因共有五种，其中两种来自 `decide`，三种来自循环，详见表 2，各自对应的触发环节汇总见下文图 6 下方的五条虚线箭头。
-
-表 2 循环结束的五种原因
-
-| `reason` | 含义 | 来源 |
-|---|---|---|
-| `done` | 决策方认为任务已经完成 | `decide` |
-| `give_up` | 决策方判断任务无法完成，主动放弃 | `decide` |
-| `budget` | 轮数或时间预算耗尽 | 循环 |
-| `cancelled` | 操作者请求取消 | 循环 |
-| `error` | 循环无法继续（取不到观测或 `decide` 出错） | 循环 |
-
-这五种原因大体对应 [3.4 节](../theory/chapter-03.md#sec-3-4)讨论的五类结束情形。其中，该节提到的“机器人状态异常”在循环层面表现为每轮开头无法取得观测。此外，`decide` 内部抛出异常（例如第四步中无法连接大模型服务）同样会触发 `error`。以下是第二步在 `run` 中省略的异常处理代码：
-
-```python
-try:
-    observation, observed = observe(), now()
-except Exception as error:
-    return finish(record, "error", f"取不到观测：{error}")
-```
-
-```python
-try:
-    decision = decide({"instruction": instruction, "observation": observation, "steps": steps}, tools)
-except Exception as error:
-    return finish(record, "error", f"做决定时出错：{error}")
-```
-
-将第二步的主循环与第三步新增的预算、取消和异常处理合在一起，就得到了图 6 展示的完整一轮循环：上方为回环与绕行路径，中间为正常执行主线，下方则是五种结束出口。
-
-<a id="fig-6"></a>
-
-<p align="center"><img src="./figs/experiment-03/loop-turn.svg" alt="完整的一轮编排循环与五种结束路径" width="860" style="width:860px"></p>
-
-图 6 完整的一轮循环与五种结束路径。相比[图 1](#fig-1)的主循环，图中补充了门控拒绝与空决定两条上方绕行支路，并在下方标出了五种结束原因及其触发环节。
-
-**操作与结果**
-
-首先将轮数预算下调为 10，在种子 51 上运行 `run.py` 并交由评分器判定：
+把可尝试方向限制为 1 个并重跑种子 51（会覆写 `out/seed-51`）：
 
 ```bash
-python run.py 51 --max-turns 10
+python run.py 51 --directions 1
 python ../grader/stack.py out/seed-51
 ```
 
 ```
-budget：用完了 10 轮的预算
+give_up：抓起红色积木：换了 1 个方向，夹爪都没有下降到红色积木的高度
 失败：红色积木不在绿色积木上
 ```
 
-再以种子 51 运行一次，设置在第 4 秒触发取消请求，并打印执行记录（在此只节选最后一个决定、最后一次调用和结束行）：
+第一次下降未到达目标后，机械臂先抬起并重新定位红色积木。此时唯一允许尝试的方向已经用完，`pick` 随即抛出 `GiveUp`，经 `by_code` 转成放弃决定后，循环便以 `give_up` 结束。
 
-```bash
-python run.py 51 --cancel-at 4
-python ../harness/record.py out/seed-51/record.jsonl
-```
+</details>
 
-```
-cancelled：收到了取消的请求
-……
-  3.83 s  决定  抓起红色积木
-  4.56 s  6  move_gripper(x=0.0998, y=0.1554, z=0.06)
-          返回 {"accepted": true, "finished": true, "reached": true, "position_error": 0.0001}
-          ……
-  4.56 s  结束  cancelled  收到了取消的请求
-```
+## 第二步　不改循环，换大模型编排
 
-最后运行第二步末尾提到的失败案例种子 594，查看循环结束原因与评分器判定：
+Harness ▸ 编排 ▸ 大模型编排与耗时代价（[3.2](../theory/chapter-03.md#sec-3-2)–[3.3 节](../theory/chapter-03.md#sec-3-3)）
 
-```bash
-python run.py 594
-python ../grader/stack.py out/seed-594
-```
+**目的**：保持循环代码不变，只把决策部分换成大模型，观察门控返回的拒绝原因如何帮助模型修正参数，并统计等待大模型响应的耗时。
 
-```
-done：各个阶段都已完成
-失败：红色积木不在绿色积木上
-```
+**看到问题**
 
-**说明**
+代码编排只能处理写程序时预先考虑到的情况，一旦遇到分支里没有写到的意外，机械臂还是只能照常往下执行或直接放弃。要让系统面对这类意外也能灵活调整，可以把决策交给大模型。不过在本实验的设定里，我们既不给模型看预设流程，也不传入现场相机图像，只把纯文本的任务指令和工具说明，连同当前观测与前面各步的执行历史传给大模型。在这种情况下，模型算错参数时门控能不能帮它纠偏？每轮等待模型回复又会带来多大的时间开销？
 
-第一组实验中，预算设为 10 轮后，循环执行完第 10 次调用，并在第 11 轮获取观测后因预算耗尽以 `budget` 结束。此时夹爪刚刚夹住红色积木，尚未抬起。循环停止后不再下发新调用，机械臂便停在最后一次动作结束的位置，夹爪仍夹着积木。
+**补上机制**
 
-第二组实验中，第 6 次调用自 3.83 秒开始，至 4.56 秒结束。取消请求虽然在第 4 秒便已到达，但循环等待该次调用执行返回后，在下一轮开头才检测到取消标志，最终以 `cancelled` 结束。
+换用大模型时，`loop.run` 保持不变，只需在 `run.py` 里把传给循环的决策函数换成 [`03/decide.py`](https://github.com/datawhalechina/agentic-robotics/blob/main/experiments/03/decide.py) 的 `by_model`。每一轮，它把任务指令、当前观测和历史步骤拼成文本，连同工具定义（外加一个用来宣布结束的 `finish` 工具）一起发给大模型，取回模型选定的下一次调用。每次只执行一个工具，拿到反馈后再进入下一轮。发给模型的请求由三部分组成：固定的系统消息（通用规则加上 `stack_flow.py` 里写明积木尺寸与常用高度的 `FACTS`）、每轮重拼的用户消息，以及补齐了前提条件、用法和失败说明的工具定义。[`chat.py`](https://github.com/datawhalechina/agentic-robotics/blob/main/experiments/03/chat.py) 的重试与参数单位拼接细节见[实验 3 数据附录](./experiment-03-results.md)。
 
-第三组实验展示了 `done` 与任务成功之间的区别：种子 594 以 `done` 结束，评分器却判为失败。正如第二步在 1000 个种子上统计的结果，全部 1000 个回合都以 `done` 结束，但其中 998 个成功，种子 594 和 968 失败。正如 [3.4 节](../theory/chapter-03.md#sec-3-4)指出，大模型报告“已完成”不能直接当作任务成功，由代码编排时同样如此。流程返回 `done` 仅代表它自身的完成条件全部满足，任务究竟有没有成功，仍须由循环之外的评分器判定。
-
-## 第四步　由大模型编排
-
-**目的**：将决策函数替换为大模型，在不改动循环代码的前提下完成编排。
-
-**原理**
-
-与代码编排不同，由大模型编排时不预设固定流程：外层循环与[图 1](#fig-1)完全相同，只是将其中高亮的决策模块切换为大模型，由模型每轮依据当前观测与历史调用结果自主决定下一次调用（见第 3 章 [3.2 节](../theory/chapter-03.md#sec-3-2)）。`decide.py` 中的 `by_model` 实现了这样一个决策函数：它每轮把循环传来的信息组装成一次请求发给大模型，再将模型回复解析成循环所需的决定。
-
-请求采用目前通行的对话补全（chat completions）接口格式，每次包含系统消息、用户消息和工具定义三部分。图 7 展示了 `by_model` 在一轮决策中的完整数据流转，下面逐块说明。
-
-<p align="center"><img src="./figs/experiment-03/model-turn.svg" alt="由大模型做决定时一轮请求与回复的流转" width="860" style="width:860px"></p>
-
-图 7 由大模型做决定时的一轮。`by_model` 把循环传来的输入和任务事实拼成一次请求，再把大模型的回复解析成三种决定之一。
-
-**请求的组成**
-
-系统消息每轮保持不变，由两部分拼接而成。开头几句是 Harness 对大模型的通用约定：每次回复只调用一个工具，返回结果中 `accepted` 为 `false` 表示调用未被受理，结束任务时统一调用名为 `finish` 的工具（下文展开）。紧随其后的是与当前任务相关的事实说明。此前由代码编排时，夹爪的几个操作高度直接写在流程代码里。换成大模型后没有预设流程，就必须把这些数值写进文字提供给模型，也就是 `stack_flow.py` 中的 `FACTS`，其中使用的高度与代码流程完全一致。
-
-用户消息由 `compose` 函数拼接而成：
+为了在没有 API 密钥时也能稳定复现，本实验提供了**预录重放**（`by_record`）。`by_record` 按顺序读取预录记录里大模型当时返回的决定，不发起任何网络请求，而编排循环、入口门控和物理仿真仍在本地现场运行。只要起始布局与决定一致，就能复现相同过程。下面是 `decide.py` 里重拼用户消息的 `compose` 与 `by_record`：
 
 ```python
 def compose(view):
@@ -451,27 +205,24 @@ def compose(view):
             call = step["call"]
             lines.append(f"{call['id']}. {call['name']} {short(call['arguments'])} → {short(step['result'])}")
     return "\n".join(lines)
+
+def by_record(path):
+    """按一份执行记录重放：每一轮返回记录里的下一个决定，不调用大模型。"""
+    lines = [json.loads(text) for text in open(path, encoding="utf-8")]
+    decisions = iter([line for line in lines if line["type"] == "decision"])
+
+    def decide(view, tools):
+        line = next(decisions, None)
+        if line is None:
+            raise RuntimeError("记录已到末尾，没有后续决策")
+        return {key: line[key] for key in ("text", "call", "finish", "seconds") if key in line}
+
+    return decide
 ```
 
-这里的 `view` 就是循环传给 `decide` 的输入字典，与第二步 `by_code` 收到的结构完全一致。`compose` 将它格式化为文本，并通过 `short` 将其中的浮点数保留四位小数。需要注意的是，用户消息每轮都会重新拼接，`by_model` 不保留上一轮的对话消息。此外，本实验只向大模型发送这些纯文字与数值，不传入现场的相机图像，模型对桌面的全部了解都来自夹爪观测和 `locate` 等工具的返回结果。
+**再运行与耗时观察**
 
-第三部分工具定义由 `definition` 函数根据实验 2 的 `Tool` 对象生成，包含名称、用途和参数约束。由于 `unit` 并非 JSON Schema 标准关键字，部分大模型服务可能不识别，`definition` 会一并将单位拼进对应参数的描述里。此外，第 2 章 [2.2 节](../theory/chapter-02.md#sec-2-2)介绍的工具契约除了名称、用途和参数，还包括前提、使用和失败三项说明。实验 2 的调用都写在脚本里，尚未用到后三项，而大模型只能通过文字理解工具边界。为此，本实验为上一级目录 `harness/tool.py` 中的 `Tool` 增加了三个可选字段 `requires`、`usage` 和 `failure`，`definition` 会将它们附在工具用途之后。具体到这台夹爪机械臂，我们在 `robots/gripper/tools.py` 中为 `locate` 补充了失败说明，为 `move_gripper` 补齐了全部三项（其中的前提正是实验 2 的两条门控前提）。
-
-除了机器人的工具，`by_model` 还会额外注册一个名为 `finish` 的工具，接收两个参数：`outcome` 填 `done` 或 `give_up`，`report` 为一句话总结。[3.4 节](../theory/chapter-03.md#sec-3-4)提到，编程或文档类智能体通常在模型停止调用工具时自动结束，但在机器人场景下更稳妥的做法是让模型显式调用 `finish`，明确表态任务是已完成还是放弃。一旦模型调用了该工具，`by_model` 便将 `outcome` 写入决定的 `finish` 字段、将 `report` 作为决定文字，循环随之退出。
-
-**回复解析与接口调用**
-
-将大模型的回复转成决定时，`by_model` 还会处理几类常见异常。如果一次回复附带了多个工具调用，函数只取第一个执行，其余忽略并在决定文字中注明，让模型在下一轮看到第一个调用的结果后再重新决策。如果回复只有文字、没有调用任何工具，则返回的决定既不含 `call` 也不含 `finish`，循环记录后直接进入下一轮。这类空轮次同样计入轮数预算，防止模型一直只说不做。类似地，遇到参数不是合法 JSON 或 `finish` 的 `outcome` 取值非法时，`by_model` 也不会下发调用，只在决定文字中注明原因。另外，`by_model` 会在决定字典里附带 `seconds` 字段记录本次请求的耗时，供后续分析使用，循环本身不读取该字段。
-
-真正向大模型发起网络请求的是 `chat.py` 中的 `chat` 函数，仅依赖 Python 标准库，无需安装额外客户端包。服务地址、模型名称、存放密钥的环境变量以及推理参数都配置在上一级目录的 `providers.json` 中（每家服务商占一段，`chat.py` 默认读取第一段，当前配置为 `glm-5.3-flash`）。若网络请求失败，`chat` 最多重试三次，仍失败则抛出异常并让循环以 `error` 结束。若未配置密钥，`chat` 不会发出请求，直接报错并同样触发 `error`。
-
-**用预录记录重放**
-
-考虑到大模型的每次回复都可能存在波动，且部分读者手头暂时没有密钥，`decide.py` 提供了第三种决策实现 `by_record`。它从一份大模型编排留下的执行记录中按顺序读取决定，不发起任何网络请求，但循环、门控与工具执行照常运行。只要种子与决定相同，仿真复现出的执行记录也与原记录完全一致。在后文的 50 种子批量测试中，大模型在种子 51 上两遍均告失败，而在种子 2 上相同输入跑两遍恰好一遍成功、一遍失败，便于集中呈现门控修正、结果波动与斜着搬运三个现象。因此，本步改用种子 2 作示例，`recorded/` 目录里预置了同一天先后录制的 `seed-2.jsonl`（下文称第一份记录）和 `seed-2-again.jsonl`（下文称第二份记录），`run.py` 重放模式和 `show_input.py` 默认读取第一份记录。
-
-**操作与结果**
-
-先运行 `show_input.py`，查看第 1 轮传给大模型的系统消息、用户消息和工具定义示例：
+先运行 [`show_input.py`](https://github.com/datawhalechina/agentic-robotics/blob/main/experiments/03/show_input.py)（默认读取 [`recorded/seed-2.jsonl`](https://github.com/datawhalechina/agentic-robotics/blob/main/experiments/03/recorded/seed-2.jsonl)），查看第 1 轮传给大模型的系统消息、用户消息和 `move_gripper` 的工具定义（节选关键行）：
 
 ```bash
 python show_input.py
@@ -481,56 +232,58 @@ python show_input.py
 == 系统消息
 你控制一台机器人，按任务一步一步调用工具。每次回复只调用一个工具，下一次你会看到它的结果。
 结果里的 accepted 为 false 时，这次调用没有被受理，也没有执行，reason 是原因。
-任务完成时调用 finish，outcome 填 done；确定做不成时也调用 finish，outcome 填 give_up。
-
-已知的事实：
-- 积木是边长 0.032 米的立方体，放在桌垫上时中心的高度是 0.016 米。
-- 抓一块积木：夹爪先张开，移到积木正上方 z = 0.06 米处，yaw 取这块积木的 yaw，再下降到 z = 0.012 米，然后闭合。夹住积木时 width 约为 0.033 米，没有夹住时小于 0.028 米。
-- 夹着积木搬运时 z 不低于 0.06 米。
-- 把夹着的积木放到另一块积木上：移到下面那块积木的正上方，下降到它顶面的高度加 0.014 米，张开夹爪，再抬到 z = 0.075 米。
-- 结束之前先用 rest 把机械臂收回。
+……
+- 把夹着的积木放到另一块积木上：移到下面那块积木的正上方，下降到它顶面的高度加 0.014 米……
 == 用户消息
 任务：把红色的放到绿色的上面
 现在的观测：{"gripper_position": [0.1886, -0.0084, 0.0894], "gripper_width": 0.0716}
 还没有执行过调用。
 == 工具的定义，共 6 个，下面是 move_gripper 的用途和各个参数
-把夹爪移到指定的位置，夹爪保持竖直向下。坐标系以机械臂底座的中心为原点，x 轴指向正前方，z 轴竖直向上，桌垫的表面是 z = 0。返回 reached（是否到达）和 position_error（到目标的距离，单位是米）。
+……
 前提：目标位置要在机械臂够得到的范围以内。夹爪闭合时不能下降到 0.04 米以下。
-使用：位置指两个夹指尖端之间的一点。物体的位置用 locate 取得。这个工具只移动夹爪，张开和闭合用 set_gripper。
-失败：accepted 为 false 时，按 reason 改了再调用。reached 为 false 时夹爪没有到达目标，不能当作已经到位。
-……
-z  {"type": "number", "description": "目标位置的高度，单位是米", "minimum": 0.01, "maximum": 0.1}
-……
 ```
 
-接着按第一份记录重放一个回合，依次运行评分器并打印执行记录（重放模式与后文大模型模式的输出分别保存在 `out/replay-seed-<种子>` 与 `out/model-seed-<种子>`；下文节选第 7 次到第 9 次调用和结束行）：
+> **运行前想一想**：接下来运行大模型重放时，模型在下降放置阶段给出了过低的目标高度，调用被门控拦下，门控返回“夹爪闭合时不能下降到 0.04 米以下，先张开夹爪”。下一轮看到这条拒绝原因后，模型会照着后半句提示张开夹爪，还是原样重发，或是把高度改对？
+
+`glm-5.3-flash`（关闭思考模式）在种子 51 上没有跑通，因此这里改用仓库预录了成功记录的种子 2 运行重放，先看看大模型如何配合门控完成任务。命令默认读取 `recorded/seed-2.jsonl` 并把结果写入 `out/replay-seed-2`。跑完后接着调用评分器，再查看这份记录的第 7 至 9 次调用和结束行：
 
 ```bash
 python run.py 2 replay
 python ../grader/stack.py out/replay-seed-2
-python ../harness/record.py out/replay-seed-2/record.jsonl
+python ../harness/record.py recorded/seed-2.jsonl
 ```
 
 ```
 done：红色积木已抓取并放置到绿色积木上，机械臂已收回。
 成功：红色积木稳定地放在绿色积木上
 ……
-  3.42 s  决定  Red 已被夹住。现在将其移动到绿色积木上方，并降低到其顶面 + 0.014 m = 0.046 m 的位置。  用时 1.5 s
+  3.42 s  决定  Red 已被夹住。现在将其移动到绿色积木上方……0.046 m 的位置。  用时 1.5 s
   5.55 s  7  move_gripper(x=0.1637, y=0.0408, z=0.07)
           返回 {"accepted": true, "finished": true, "reached": true, "position_error": 0.0001}
-          ……
   5.55 s  决定    用时 1.07 s
   5.55 s  8  move_gripper(x=0.1637, y=0.0408, z=0.03, yaw=1.4361)
           返回 {"accepted": false, "reason": "夹爪闭合时不能下降到 0.04 米以下，先张开夹爪"}
-          ……
   5.55 s  决定    用时 1.57 s
   6.04 s  9  move_gripper(x=0.1637, y=0.0408, yaw=1.4361, z=0.046)
-          返回 {"accepted": true, "finished": true, "reached": true, "position_error": 0.0001}
-          ……
   8.94 s  结束  done  红色积木已抓取并放置到绿色积木上，机械臂已收回。
 ```
 
-执行记录中“决定”行末尾标注的用时即大模型该轮决策耗时。部分“决定”行没有附带文字，说明大模型在该轮只返回了工具调用。再用 `show_input.py 9` 查看第 9 轮传给大模型的用户消息末尾：
+第 7 轮的决策说明里，模型明明已经算出放置高度应为 `0.046 m`（绿色积木顶面 `0.032` 加 `0.014`），但到第 8 次实际调用时，它还是算错了参数，发出了 `z = 0.03`（正好相当于把中心高度 `0.016` 当成顶面去加 `0.014`）。入口门控当场拦下这次调用，机械臂停在原地。这条拒绝原因随历史传入第 9 轮后，模型没有盲从提示里的“先张开夹爪”，而是把高度改回 `0.046` 并顺利完成叠放。当前门控只检查了“夹爪闭合且高度低于 0.04 米”，还没有区分空爪闭合和夹着积木两种情况，因此拒绝提示里才带上了“先张开夹爪”。
+
+<a id="live-model"></a>
+
+> **在线调用大模型**：如果手头有 API 密钥，可以把 [`../.env.example`](https://github.com/datawhalechina/agentic-robotics/blob/main/experiments/.env.example) 复制为 `../.env` 并填入密钥，程序默认读取 [`../providers.json`](https://github.com/datawhalechina/agentic-robotics/blob/main/experiments/providers.json) 的第一段配置（即 `glm-5.3-flash`，也可以改换其他兼容 OpenAI 接口的模型）。配好后运行 `python run.py 2 model` 即可在线调用，输出写入 `out/model-seed-2`。
+
+把这一回合全部 13 次模型决策和 12 次工具调用按先后排到同一条时间轴上（图 5），等待大模型回复一共花了 17.2 s，几乎是机械臂运动耗时 8.9 s 的两倍。在仿真里，等待模型回复期间物理时间会暂停，但换成真机，现实世界不会停下来等模型思考，周围的物体和环境都在继续变化（见第 3 章 [3.3 节](../theory/chapter-03.md#sec-3-3)）。
+
+<p align="center"><img src="./figs/experiment-03/turn-times.svg" alt="种子 2 大模型决策与机械臂运动耗时" width="860" style="width:860px"></p>
+
+图 5 种子 2 预录记录的耗时时间轴。前两次定位在仿真里不耗时，用短竖线表示。约 15.5 秒处的红叉对应被门控拒绝的第 8 次调用，机械臂没有移动，因此上方两轮大模型决策紧挨在一起。
+
+<details>
+<summary><strong>改一个条件</strong>：查看第 9 轮发给大模型的用户消息，看看门控拒绝原因如何传给模型</summary>
+
+只改变 `show_input.py` 的轮次参数，打印第 9 轮发给大模型的用户消息（节选开头与末尾两步）：
 
 ```bash
 python show_input.py 9
@@ -538,131 +291,202 @@ python show_input.py 9
 
 ```
 == 用户消息
+任务：把红色的放到绿色的上面
+现在的观测：{"gripper_position": [0.1636, 0.0408, 0.0699], "gripper_width": 0.0322}
+已经执行的调用和结果，共 8 次：
 ……
+7. move_gripper {"x": 0.1637, "y": 0.0408, "z": 0.07} → {"accepted": true, ……}
 8. move_gripper {"x": 0.1637, "y": 0.0408, "z": 0.03, "yaw": 1.4361} → {"accepted": false, "reason": "夹爪闭合时不能下降到 0.04 米以下，先张开夹爪"}
 ```
 
-然后按第二份记录重放同一个种子，运行评分器并将执行记录渲染成动画：
+第 8 次调用被拒后，门控返回的拒绝原因原样附在已执行记录的最后一行。大模型正是看到这条反馈，才在第 9 轮把 `z` 改回 `0.046`。
+
+</details>
+
+## 第三步　大模型编排的盲区与波动
+
+Harness ▸ 编排 ▸ 大模型输出波动与门控盲区（[3.2 节](../theory/chapter-03.md#sec-3-2)）
+
+**目的**：沿用现有代码，在相同的起始布局下重放同一个大模型的另一遍运行记录，观察输出不稳定带来的差异，并找出入口门控依然拦不住的新一类失误。
+
+**看到问题**
+
+第二步里，模型借助门控改对了过低的放置高度，顺利完成了叠放。但如果保持起始布局（种子 2）和模型配置完全不变，甚至把控制采样随机性的 `temperature` 都设为 0，再让同一个模型跑一遍，结果还会一样稳定吗？如果一次调用的参数和前提条件都合规，入口门控还能发现其中的失误吗？
+
+**运行对照与排查**
+
+换用同一模型在种子 2 上另一次运行的预录记录 [`recorded/seed-2-again.jsonl`](https://github.com/datawhalechina/agentic-robotics/blob/main/experiments/03/recorded/seed-2-again.jsonl) 重放一遍，命令会覆写 `out/replay-seed-2`。跑完后接着调用评分器，再查看第 6 至 10 次调用。下面特意保留了记录里附记的 `blocks` 行：它由 `run.py` 直接从仿真环境写入记录，只用来画图和事后排查，并不会放进观测传给大模型（对比第二步 `show_input.py` 的输入即可看出，真机上也没有这类读数）：
 
 ```bash
 python run.py 2 replay --record recorded/seed-2-again.jsonl
 python ../grader/stack.py out/replay-seed-2
-python ../tools/replay.py out/replay-seed-2/record.jsonl
+python ../harness/record.py recorded/seed-2-again.jsonl
 ```
 
 ```
 done：红色积木已成功抓取并放到绿色积木上方，机械臂已收回。
 失败：红色积木不在绿色积木上
-out/replay-seed-2/replay.gif
+……
+  3.42 s  6  locate(color=green)
+          blocks {"red": [0.1536, -0.0814, 0.0158], "green": [0.1637, 0.0408, 0.0159], ……}
+  5.47 s  7  move_gripper(x=0.1637, y=0.0408, z=0.06, yaw=1.9743)
+          blocks {"red": [0.1625, 0.0427, 0.0636], "green": [0.1676, 0.0732, 0.0159], ……}
+  5.47 s  8  move_gripper(x=0.1637, y=0.0408, yaw=1.9743, z=0.03)
+          返回 {"accepted": false, "reason": "夹爪闭合时不能下降到 0.04 米以下，先张开夹爪"}
+  5.86 s  9  move_gripper(x=0.1637, y=0.0408, yaw=1.9743, z=0.046)
+  6.46 s  10  set_gripper(state=open)
+          blocks {"red": [0.1778, 0.0138, 0.0159], "green": [0.1676, 0.0732, 0.0159], ……}
 ```
 
-如果手头有大模型密钥，也可以直接在线运行一个回合。先将上一级目录的 `../.env.example` 复制为 `../.env` 并在等号后填入密钥（若使用其他兼容接口的服务，可参照 `../providers.json` 的格式在最前面新增一段配置），然后运行 `python run.py 2 model`，再用评分器判定 `out/model-seed-2`。运行一个回合大约会向服务商发起十几次请求。
+> **对照输出想一想**：两次运行里，模型同样在第 8 次调用时被门控拦下，又同样在第 9 次把高度改回了 `0.046 m`，但第二遍却被评分器判为失败。对照输出里的 `blocks` 坐标看，真正出错的是哪一次调用？出错之后，为什么模型末尾仍报告完成？
 
-图 8 展示了这两份记录重放后的动画对比，重点留意夹爪夹起红色积木后怎样移向绿色积木。
+顺着记录里的 `blocks` 就能看出问题出在第 7 次调用。第 6 次定位时，绿色积木还在 `[0.1637, 0.0408]`，但第 7 次搬运结束后已经被撞到了 `[0.1676, 0.0732]`，偏离原位约 33 mm。随后模型虽然改对了放置高度，却仍让机械臂在绿色积木原来的位置松开夹爪，红色积木便直接落回桌垫，中心高度只有 `0.0159 m`。因为模型看不到 `blocks`，只能凭第 6 次定位记下的坐标以为绿色积木还在原位，所以末尾依然报告了 `done`。
+
+但第 7 次调用的目标高度明明是 `0.06 m`（60 mm，远高于 32 mm 高的绿色积木），怎么会在搬运途中把它撞偏？把两遍运行第 7 次搬运时红色积木底面的高度轨迹画出来对照（图 6），原因就清楚了。
 
 <a id="fig-8"></a>
 
-<p align="center"><img src="./figs/experiment-03/seed-2.gif" alt="种子 2 大模型编排第一遍：成功越过并叠放" width="360" style="width:360px"> <img src="./figs/experiment-03/seed-2-again.gif" alt="种子 2 大模型编排第二遍：撞偏绿色积木后落回桌垫" width="360" style="width:360px"></p>
+<p align="center"><img src="./figs/experiment-03/carry-height.svg" alt="种子 2 两遍搬运时红色积木高度变化" width="860" style="width:860px"></p>
 
-图 8 由大模型编排的两个回合（均为种子 2）。左图为第一份记录重放，右图为第二份记录重放，均按两倍速播放。
+图 6 两遍运行第 7 次搬运时红色积木底面最低点的高度轨迹，横轴为红色积木中心到绿色积木中心的水平距离。两条轨迹均由逐仿真步重放测得。
 
-为了评估大模型在批量任务上的表现，我们在 50 个种子上各运行了两遍：包括种子 0 到 46（由代码编排时全部成功），以及前文提到的种子 51、594 和 968。两遍测试的输入完全一致，均使用 `providers.json` 中配置的 `glm-5.3-flash` 模型并将 `temperature` 设为 0（测试日期为 2026 年 11 月 27 日）。其中 `temperature` 控制回复的随机程度，设为 0 时输出最为稳定。统计结果汇总见表 3。
+从图 6 可以看出，机械臂夹住红色积木后，模型两次都没有先让夹爪竖直抬起，而是直接命令夹爪斜着移向绿色积木上方。由于 `move_gripper` 沿直线从起点移向终点，高度随水平路程均匀上升，在水平靠近绿色积木时，红色积木还没升到目标高度。第一遍目标高度选了 `0.07 m`，红色积木抵达绿色积木边缘时，底面高出绿色积木顶面 5 mm，刚好越过；第二遍目标高度选了系统消息里写明的搬运下限 `0.06 m`，抵达边缘时底面还低于绿色积木顶面 2 mm，当场撞偏了绿色积木。这次调用的目标参数和当前观测都完全符合入口门控的检查规则，但门控只看起点和终点，不会推演途中轨迹，因此根本拦不住这类半途碰撞。
 
-表 3 大模型编排在 50 个种子上运行两遍的结果统计
+把测试扩大到 50 个种子，用 `glm-5.3-flash`（`temperature = 0`）连跑两遍，分别成功了 37 个和 38 个，而同一批种子上代码编排成功了 48 个。即便每个种子的起始布局和模型配置完全相同，仍有 9 个种子一遍成功、另一遍失败，说明把 `temperature` 设为 0 也不能保证在线大模型每次输出完全一致。这两遍测试加起来共有 25 次失败，全部发生在没先竖直抬起就直接斜着搬运的回合里，而且模型全都报告了 `done`。
 
-| 统计项 | 第一遍 | 第二遍 |
+换用更强、开启思考模式的模型能不能解决问题？在 `glm-5.3-flash` 两遍都失败的种子 51 上，改用开启思考模式的 DeepSeek V4.1 Flash 后，模型确实通过重新定位发现了放偏，并指挥机械臂重新抓取把任务救回，但单回合等待模型回复的时间拉长到了近 6 分钟（完整统计与案例见[实验 3 数据附录](./experiment-03-results.md)）。
+
+## 第四步　加预算、取消和结束原因
+
+Harness ▸ 编排 ▸ 预算、取消与结束原因（[3.3](../theory/chapter-03.md#sec-3-3)–[3.4 节](../theory/chapter-03.md#sec-3-4)）
+
+**目的**：为循环补上轮次与时间预算、中途取消以及结束原因记录，验证循环触达上限或收到取消请求后能按时停下，并分清“报告完成”和“任务实际成功”的区别。
+
+**看到问题**
+
+前三步里，循环什么时候结束完全取决于 `decide` 什么时候主动返回结束。但第三步已经看到，换用思考模型时，单回合等待就会拉长到近 6 分钟；遇上完不成的任务，大模型还可能反复试错一直耗下去；现场出现异常时，操作者也需要中途叫停。因此，不能只等 `decide` 自己宣布结束，循环本身必须加上预算上限和取消出口，并记清每次停下的原因（见第 3 章 [3.3 节](../theory/chapter-03.md#sec-3-3)和 [3.4 节](../theory/chapter-03.md#sec-3-4)）。
+
+**补上机制**
+
+这些退出控制就写在 [`03/loop.py`](https://github.com/datawhalechina/agentic-robotics/blob/main/experiments/03/loop.py) 的同一套 `run` 循环里（第一步展示主干时暂未展开）。每轮开头依次检查取消请求，读取观测，并核对轮次与时间预算，读取失败或超出预算都会立刻退出。拿到决定后，如果模型只回复了文字而没有发出工具调用，也照常计入一轮并进入下一轮。无论哪条路径退出，最后都由 `finish` 把结束原因写入执行记录的最后一行：
+
+```python
+if cancelled and cancelled():
+    return finish(record, "cancelled", "收到了取消的请求")
+try:
+    observation, observed = observe(), now()
+except Exception as error:
+    return finish(record, "error", f"取不到观测：{error}")
+if turns >= max_turns:
+    return finish(record, "budget", f"用完了 {max_turns} 轮的预算")
+if observed - start >= max_time:
+    return finish(record, "budget", f"用完了 {max_time} 秒的预算")
+turns += 1
+# ……（decide 同样包在 try/except 里，出错时返回 error）
+if decision["call"] is None:
+    continue   # 只有文字，没有调用：已经记下，算一轮，继续
+# ……（循环外辅助函数）
+
+def finish(record, reason, text):
+    """把结束的原因写成执行记录的最后一行。"""
+    record.add("finish", reason=reason, text=text)
+    return {"reason": reason, "text": text}
+```
+
+每轮调用 `decide` 前，循环都会先检查 `turns >= max_turns`，通过后再把 `turns` 加 1。在代码编排里，`by_code` 会在同一轮里完成阶段切换，也不会出现只回复文字不调用工具的情况，因此每次工具调用都恰好对应一轮，直到全部阶段结束后才用最后一轮返回 `done`。时间预算默认 120 s，已用时长由 `now()` 测得。仿真时钟在等待 `decide` 期间暂停，只累计机械臂的运动时长。换到真机使用真实时钟时，则会把等待决策的时间一并计入。
+
+取消条件 `cancelled` 由 `--cancel-at` 构造，到达指定时刻后返回 `True`。由于取消检查写在每轮开头，如果取消请求在某个动作执行到一半时到达，循环不会中途打断，而是等当前调用返回并进入下一轮开头检查时才退出（至于如何在动作途中立刻停下机械臂，留到实验 6 讨论）。所有退出路径归为五类结束原因（表 1），对应[图 3](#fig-1)底部的五条虚线出口。
+
+表 1 循环结束的五种原因
+
+| `reason` | 含义 | 来源 |
 |---|---|---|
-| 以 `done` 结束的回合 | 50 | 50 |
-| 评分器判为成功 | 37 | 38 |
-| 评分器判为失败 | 13 | 12 |
-| 被门控拒绝的调用 | 41 次，分布在 38 个回合里 | 43 次，分布在 37 个回合里 |
-| 夹住积木后未先抬起便移向绿色积木的回合 | 45 | 49 |
-| 每个回合的轮数 | 11 到 45，中位数 13 | 11 到 57，中位数 13 |
-| 每次决定用时的中位数 | 1.25 秒 | 1.26 秒 |
+| `done` | 代码或大模型认为任务已完成 | `decide` |
+| `give_up` | 代码或大模型判断做不成而放弃 | `decide` |
+| `budget` | 轮次或时间预算耗尽 | 循环 |
+| `cancelled` | 操作者请求取消 | 循环 |
+| `error` | 取不到观测或 `decide` 抛出异常 | 循环 |
 
-**说明**
+验证轮次预算和中途取消不需要大模型，下面切回第一步的代码编排与种子 51（完整跑完需要 16 次调用、共 17 轮，用时约 11.3 秒，正好用来观察中途停下的效果）。
 
-**门控拦截与模型纠错**
+> **运行前算一算**：代码里 `turns` 从 0 起算，每轮先判断 `turns >= max_turns` 再加 1。在种子 51 上，代码编排的前 10 次调用依次为：1–2 定位红色和绿色积木 → 3 张开夹爪 → 4 移到上方 → 5 首次下降受阻 → 6 抬起 → 7 重新定位红色积木 → 8 旋转 90° → 9 再次下降到位 → 10 闭合夹爪。若用 `--max-turns 10` 把上限设为 10 轮，循环会停在第 9 次还是第 10 次调用之后？预算用完退出时，机械臂会自动收回，还是直接停在当时的状态？
 
-整个切换过程中，循环代码一行未改，替换的只有 `decide`。在第一份记录中，大模型用 13 轮完成了任务：调用的大体顺序遵循系统消息里的事实说明，而先定位哪块积木、每次调用传入什么参数，则由模型在运行中自行决定。
+**再运行与验证**
 
-运行过程中，大模型也会发出违反约束的调用。以第一份记录的第 8 次调用为例，模型要求夹着积木的夹爪下降到 0.03 m。对照事实说明，放置高度应为下方积木顶面（0.032 m）加 0.014 m，即 0.046 m，而 0.03 m 恰好等于 `locate` 返回的中心高度 0.016 m 加 0.014 m。模型虽然在第 7 轮的文字里算对了 0.046 m，实际调用时却把中心高度误当成了顶面高度。门控随即拦下这次调用，机械臂并未动作。拒绝原因写入第 9 轮用户消息后，模型在下一轮把高度修正到了 0.046 m。实验 2 里那六个手写的错误调用只是用来检验门控的测试样例，这里大模型在运行时自己犯下的错误，才是门控真正要防范的对象。
+先用 `--max-turns 10` 运行种子 51 验证手算（会覆写 `out/seed-51`）：
 
-不过，此时夹爪正夹着积木，拒绝原因里附带的“先张开夹爪”并不妥当。现有前提把夹着积木的夹爪也算作闭合，划分还不够细致，本教程暂不调整。
+```bash
+python run.py 51 --max-turns 10
+```
 
-如果按出错类型归类，大模型给出的问题调用可分为三类，其中前两类能被门控拦下，第三类则无法由门控发现。两遍合计 100 个回合的统计见表 4（前两类按调用次数计，第三类按回合数计）。
+```
+budget：用完了 10 轮的预算
+```
 
-表 4 大模型问题调用分类与门控拦截统计（两遍共 100 个回合）
+`turns` 从 0 数到 9 正好跑完第 1 至 10 次调用，进入第 11 轮开头时 `turns` 达到 10，循环随即以 `budget` 退出。运行 `python ../harness/record.py out/seed-51/record.jsonl` 可以看到，记录停在第 10 次 `set_gripper(state=close)`（`6.22 s`，夹爪宽 33 mm）。预算用完退出时，循环不会自动收回机械臂，夹爪直接夹着红色积木停在原地，尚未抬起。
 
-| 类别 | 门控处理 | 数量 |
-|---|---|---|
-| 格式不对：工具名称、参数或取值范围不符合定义 | 拒绝 | 0 次 |
-| 格式正确，但前提不满足 | 拒绝 | 84 次（79 次为夹着积木下降到 0.03 m，5 次为目标超出机械臂可达范围） |
-| 参数和前提均合规，但做法不对 | 发现不了 | 最多见的是夹住积木后未先抬起，共 94 个回合 |
+再用 `--cancel-at 4`（单位为秒，不是第 4 轮）模拟操作者在仿真第 4 秒发出取消请求，命令同样会覆写 `out/seed-51`：
 
-进一步追踪这 79 次因下降到 0.03 m 而被拒绝的调用，在紧接着的下一轮中，模型有 64 次将高度修正到了 0.046 m 左右，6 次改为 0.04 m 或重新定位。但也有 9 次产生了反效果：模型照着拒绝原因里的建议张开了夹爪，当时夹爪正悬在搬运高度上，积木随即掉落。
+```bash
+python run.py 51 --cancel-at 4
+```
 
-**门控看不见的斜向搬运**
+```
+cancelled：收到了取消的请求
+```
 
-第三类问题门控无从察觉，图 8 的两个回合里都有出现。大模型夹住红色积木后，没有先竖直抬起，直接将夹爪斜着移向绿色积木上方。由于这台机械臂的 `move_gripper` 会让高度随水平路程均匀变化，积木离开桌垫后上升缓慢，快抵达绿色积木时才接近目标高度。图 9 对比了这两个回合中红色积木在搬运全程的高度变化：第一份记录设定的目标高度为 0.07 m，红色积木抵达绿色积木边缘时比其顶面高出 5 mm，刚好越过。第二份记录设定的目标高度为 0.06 m，红色积木抵达边缘时反而比绿色积木顶面低 2 mm，直接撞上绿色积木并将其推开 33 mm。随后夹爪在绿色积木原位松开，红色积木落到了桌垫上。
+对照图 7 可以看出，取消请求在第 4.00 s 到达时，第 6 次调用（抬起夹爪，`3.83–4.56 s`）正在执行。循环没有中途打断，等该调用在 `4.56 s` 返回后，才在下一轮开头检测到取消标志并以 `cancelled` 退出。
 
-<p align="center"><img src="./figs/experiment-03/carry-height.svg" alt="种子 2 两遍运行中红色积木的搬运高度变化" width="645" style="width:645px"></p>
+<p align="center"><img src="./figs/experiment-03/cancel-timeline.svg" alt="种子 51 中途取消的退出时间轴" width="860" style="width:860px"></p>
 
-图 9 搬运过程中红色积木最低点的高度变化。两条曲线取自图 8 的两个回合，通过在仿真中重新执行搬运调用并逐时间步采样得到。虚线标出了两块积木在水平方向上开始重叠的位置。
+图 7 种子 51 在 `--cancel-at 4` 下的工具调用时间轴。取消请求落在第 6 次调用（抬起）途中，循环等该调用返回后，在下一轮开头才退出。
 
-系统消息中的事实说明确实要求夹着积木搬运时高度不低于 0.06 m，大模型给出的目标高度也都满足这一要求，但工具说明并未描述夹爪在途中的高度变化规律。结果在全部 100 个回合里，只有 6 个回合先将积木竖直抬起再搬运，且这 6 个全部成功。失败的 25 个回合全都落在其余 94 个斜着搬运的回合中，其中 24 个在结束时将绿色积木推离了原位 9 mm 以上。这个问题将在实验 6（分层系统）和实验 7（技能）中解决：届时抓取和放置各由一段写好的程序承担，不再让大模型逐次拆解单步移动。
+第三步里大模型把积木放空却依然报告 `done`，但这并不是大模型独有的毛病。换成代码编排，运行第一步千回合测试中失败的种子 594 并交给评分器核验：
 
-在这 100 个回合里，即便任务失败，大模型也全部报告了 `done`。正如图 8 右侧所示，红色积木已经掉在桌垫上，模型依然报告任务完成，这正是 [3.4 节](../theory/chapter-03.md#sec-3-4)提到的“模型会在任务未完成时自称完成”。
+```bash
+python run.py 594
+python ../grader/stack.py out/seed-594
+```
 
-**耗时与结果波动**
+```
+done：各个阶段都已完成
+失败：红色积木不在绿色积木上
+```
 
-由大模型编排在耗时和稳定性上也有明显代价。一是耗时。大模型每轮决策耗时通常在一两秒左右，最长一次达到 7 秒。图 10 将第一份记录里的 13 次决策与 12 次工具调用按先后排开：决策累计耗时 17.2 秒，机械臂运动累计 8.9 秒，等待大模型的时间远超运动本身（可对照第 3 章 [3.2 节](../theory/chapter-03.md#sec-3-2)的表 3.1 和图 3.1）。扩大到全部 100 个回合，中位数同样落在决策约 17 秒、运动约 9 秒。正如第三步所说，仿真环境在决策期间暂停推进，等待不影响仿真结果，但在真机上情况完全不同（见 [3.3 节](../theory/chapter-03.md#sec-3-3)）。
+在种子 594 里，第 5 次调用（下降抓取红色积木）虽然返回了 `reached: true`，活动夹指却在途中把绿色积木推偏了 17.4 mm。`place` 阶段的完成条件只检查夹爪有没有在旧坐标上方张开，不核对两块积木的实际位置，因此所有阶段照常跑完，循环以 `done` 退出，评分器却判定失败。可见问题并不只出在大模型身上。只要编排循环只转述 `decide` 返回的 `done`，既不在动作后检查实际效果，也不在结束前独立核实，代码和大模型都会把失败报成完成。循环的结束原因只说明“为什么停下”，并不代表任务实际完成。如何在运行中发现放偏并拦下误报，正是实验 4 要补上的监控与确认。
 
-<p align="center"><img src="./figs/experiment-03/turn-times.svg" alt="种子 2 单回合时间轴：大模型决策与机械臂运动耗时" width="860" style="width:860px"></p>
+至此，编排循环成为 Harness 的核心入口。[`03/run.py`](https://github.com/datawhalechina/agentic-robotics/blob/main/experiments/03/run.py) 传入的参数如下，后续实验 4 到 6 会在同一个 `run(...)` 上依次增加新参数：
 
-图 10 第一份记录的决策耗时与机械臂运动耗时时间轴。决策耗时为实际等待大模型的墙钟时间，运动耗时为仿真时间，图中按发生顺序首尾相接排开。
-
-二是结果不稳定。尽管两遍测试的输入完全相同，50 个种子里却没有任何一个两次发出的调用完全一致，并且有 9 个种子的最终成败发生了翻转（种子 2 就是其中之一）。正因如此，本实验采用预录记录来确保可复现性，读者若接入密钥实际运行，调用顺序和最终结果都可能与正文不同。
-
-**临场应变与更强模型**
-
-把调用顺序留到运行时决定也有独特优势。在第二遍测试的种子 32 中，大模型放下积木后主动重新定位，发现红色积木并未落到绿色积木上，于是自行重新抓取并放置，到第三次才成功叠好。这种“放完检查、失败重做”的做法并未写在系统消息里，完全由模型临场组织出来。该回合一共消耗了 57 轮，距 60 轮的预算上限只差 3 轮，预算稍紧就会触发 `budget` 提前终止。
-
-如果换用推理能力更强的模型，这种临场纠错能力会更加明显。我们保持循环、工具定义和事实说明完全不变，只在 `providers.json` 中将模型替换为开启思考模式的 DeepSeek V4.1 Flash（`deepseek-flash`，`max_tokens` 设为 4096，2026 年 12 月 2 日运行），重新测试前文 `glm-5.3-flash` 两遍均失败的种子 51，结果见图 11。第一次尝试中，夹爪同样在下降未到位后强行闭合、把绿色积木挤偏，导致红色积木掉在桌垫上。但模型随后主动调用 `locate` 检查红色积木，发现它仍停留在桌垫表面，便重新定位了被挤偏的绿色积木。接着，模型再次抓起红色积木，先原地竖直抬升再水平搬运并稳稳叠放上去，最后又调用一次 `locate` 确认红色积木高度达到 0.0477 m，才收回机械臂并报告 `done`。
-
-<p align="center"><img src="./figs/experiment-03/seed-51-deepseek.gif" alt="种子 51 大模型发现放偏后自行重新定位并完成叠放" width="480" style="width:480px"></p>
-
-图 11 在种子 51 上换用开启思考模式的 DeepSeek V4.1 Flash 时的执行过程（按两倍速播放）。模型第一次放偏后主动重新定位并二次抓取成功，全程未编写任何重试流程代码。
-
-不过，思考模式的时间代价也很明显：机械臂实际运动只用了 14.2 秒，模型却运行了 33 轮（其中 6 轮思考耗尽了 `max_tokens` 上限、未输出工具调用，形成空决定），累计等待耗时达 357 秒（近 6 分钟）。若将该模型的思考模式关闭，等待时间可压缩到 19.8 秒，它同样能通过先抬起再重试救回种子 51，但也出现了在放置高度上连续重复发出 5 次相同移动指令的冗余现象。可见，换用更强的模型确实能显著抬高临场应变的上限，但等待延迟与行为抖动始终存在，仍需要后续实验用独立的监控、记忆与下层技能来补齐系统的稳定性。
+```python
+decide = by_code(stack_flow.stages())
+end = run(stack.INSTRUCTION, gripper_tools(robot), decide, robot.observe, robot.now, record,
+          rules=gripper_rules(robot), max_turns=args.max_turns, cancelled=cancelled)
+```
 
 ## 换一台机器人
 
-循环、`decide` 的三种实现以及 `chat` 均不绑定特定机器人和具体任务。换一台机器人时，机器人侧无需新增接口函数，只需参照本实验在工具定义中补齐前提、使用和失败三项说明，再针对新机器人与新任务重写代码编排流程和交给大模型的事实文本即可。实际接入时还需留意表 5 列出的四种情况。
+`loop.py`、`decide.py` 和 `chat.py` 属于 Harness，不绑定特定机器人（重放机制 `by_record` 同样通用，只是单份记录文件绑定原场景）。换机器人或换任务时的三方分工见表 2。至于工具异步返回、与机器人自带功能争抢控制权，以及真机上放宽时间预算等迁移情形，见[实验 3 数据附录](./experiment-03-results.md)。
 
-表 5 换一台机器人时需要留意的四种情况
+表 2 换一台机器人或任务时的三方分工
 
-| 情况 | 例子 | 处理方式 |
+| 归属 | 负责内容 | 换机器人或任务时是否修改 |
 |---|---|---|
-| 工具在请求被受理时立即返回，动作仍在后台进行 | 部分机器人播放动作或语音的接口 | 让工具函数等到动作结束再返回，或在结果中将 `finished` 设为 `false`，交由 `decide` 等待或查询（见第 3 章 [3.3 节](../theory/chapter-03.md#sec-3-3)） |
-| 机器人自带功能也在同时下发指令 | 自动寻球并踢球的内置状态机 | 它不能与编排循环同时指挥机器人（见 [3.4 节](../theory/chapter-03.md#sec-3-4)），控制权交接留到实验 6 讨论 |
-| 发起调用前需要先切换工作模式 | 部分人形机器人需先进入运动控制模式 | 放入连接机器人的 `connect` 函数中完成 |
-| `now` 返回真实时钟 | 真机环境 | 时间预算会自动计入决策耗时，需要相应放宽上限 |
+| Harness（[`loop.py`](https://github.com/datawhalechina/agentic-robotics/blob/main/experiments/03/loop.py)、[`decide.py`](https://github.com/datawhalechina/agentic-robotics/blob/main/experiments/03/decide.py)、[`chat.py`](https://github.com/datawhalechina/agentic-robotics/blob/main/experiments/03/chat.py)） | 编排循环、预算与取消控制、结束原因记录，以及三种决策方式 | 不修改 |
+| 机器人侧（[`robots/gripper/tools.py`](https://github.com/datawhalechina/agentic-robotics/blob/main/experiments/robots/gripper/tools.py) 与机器人连接函数） | 工具定义（含前提条件、用法和失败说明）、门控规则，以及连接时的模式切换 | 换机器人时重新实现 |
+| 任务流程（与具体机器人相关，[`stack_flow.py`](https://github.com/datawhalechina/agentic-robotics/blob/main/experiments/03/stack_flow.py)） | 分阶段代码流程与交给大模型的任务说明 `FACTS` | 换任务或换机器人时重写 |
 
 ## 练习
 
-1. 将 `stack_flow.py` 中的 `TURNS` 改为 `(0,)`，使流程在下降未到达时不再换方向，抬起并重新定位后直接放弃。先运行 `python run.py 51` 查看结束原因，再运行 `python count.py 0 100`。我们在种子 0 到 999 上测得的结果为：成功 983 个，以 `give_up` 结束 15 个。对照第一步末尾的数据，判断这 15 个回合若按实验 2 的顺序脚本执行，会有几个成功。完成后将 `TURNS` 改回原样。
-2. 在 `count.py` 中找到调用 `run.py` 的一行，将列表 `[sys.executable, "run.py", str(seed)]` 改为 `[sys.executable, "run.py", str(seed), "--max-turns", "14"]`，并顺手打印以 `budget` 结束的种子编号，再重新运行 `python count.py 0 100`。哪几个种子以 `budget` 结束？查看它们对应的执行记录，评分器对它们的判定是什么，原因何在？完成后将 `count.py` 改回原样。
-3. 有密钥的读者可任选一个新种子，分别运行由代码编排（`python run.py <种子>`）和由大模型编排（`python run.py <种子> model`）各一个回合，对比两份执行记录中的调用次数与顺序。随后再用大模型在同一个种子上运行第二次，观察结果是否一致。注意第二次运行会覆盖 `out/model-seed-<种子>` 下的记录，建议先查看或另存第一次的执行记录。
+1. 打开 `03/stack_flow.py`，把 `TURNS` 临时改为 `(0,)`（不再换方向），运行 `python count.py 50 60`（约 4 秒），对比全方向时全部成功的结果，观察种子 51 的结束原因发生了什么变化。我们在 0 到 999 共 1000 个回合里测得的结果为成功 983 个、`give_up` 15 个，另有 2 个以 `done` 退出但实际失败（种子 594 和 968）。对照实验 1 和实验 2 的千回合数据（固定步骤脚本成功 989 个），想想这 15 个放弃回合里有多少个本来靠固定步骤脚本也能成功，以及这说明了什么。验证完把 `03/stack_flow.py` 恢复原样。
+2. 用种子 2 运行一次代码编排（`python run.py 2`），把生成的 `out/seed-2/record.jsonl` 与预录的大模型记录 `recorded/seed-2.jsonl` 对照，看看两者在调用次数、抓起后的抬升顺序和耗时结构上有什么差别。手头有密钥的读者可按[第二步在线配置说明](#live-model)配好 `../.env`，任选一个种子连续运行两次 `python run.py <种子> model`，观察两遍的调用顺序与结果是否一致（第二次会覆盖 `out/model-seed-<种子>`，建议先查看或另存第一次记录）。
 
 ## 小结
 
-本实验为 Harness 补齐了编排机制，涵盖智能体循环、预算与结束原因，以及代码编排和大模型编排两种决策方式。
-
-- **智能体循环与安全停机**：外层循环每轮先获取观测，再交由可替换的决策函数 `decide` 决定下一步调用，经门控检查后执行。无论采用哪种决策方式，循环都统一提供轮数与时间预算、操作者取消和结束原因记录，保证任务在异常或超时时能够安全停止。其中 `done` 只表示决策方认为任务已完成，最终成败仍须由循环之外的评分器判定。
-- **由代码编排**：用代码将叠积木拆分为四个阶段并约定各自的完成条件。借助生成器的暂停与恢复机制，流程在读到下降未到达的结果后能够抬起并换方向重试，将 1000 个回合的成功数从 989 个提升至 998 个。
-- **由大模型编排**：保持循环代码不变，将 `decide` 切换为大模型，只需提供工具定义和少量任务事实即可运行，还能在未写重试代码的情况下临场纠错（如种子 32 和换用更强模型后的种子 51）。但代价同样明确：决策等待耗时显著增加，输出存在波动。门控能拦下违反前提的调用，模型随后在多数情况下能自行修正，但门控发现不了参数合规但做法不当的斜向搬运。因此，`glm-5.3-flash` 两遍各 50 个回合中每遍仍有 12 到 13 个失败，且模型全都报告已完成。
+- **智能体循环与可换决策**：编排循环固定负责每轮读取观测并调用 `decide`，经门控执行工具后再写入记录。只需替换 `decide`，就能在代码编排、大模型编排和预录重放之间切换。
+- **代码编排的收益与边界**：分阶段代码借助生成器在每步读取反馈，让机械臂在下降受阻时抬起并调整方向重试，在 1000 个回合里把成功数从 989 提高到 998。但代码只处理预先写好的异常分支，遇到没写进分支的情况仍会照常往下执行。
+- **大模型编排的收益与代价**：大模型凭工具定义与任务说明即可自主组织调用，也能根据门控的拒绝原因把高度从 `0.03 m` 改回 `0.046 m`。但等待模型回复的时间远超机械臂运动耗时，相同起始布局与配置下仍存在输出波动，且入口门控拦不住参数合规却因没先竖直抬起而在半途撞偏积木的失误。
+- **预算、取消与结束原因**：预算、中途取消和异常捕获保证循环能及时停下并记下结束原因，而 `done` 只代表代码或大模型认为已完成，任务最终是否成功仍须由循环之外的评分器判定。
 
 ## 下一个实验
 
-代码编排和大模型编排都会遇到同一种情况：循环以 `done` 结束，评分器却判为失败。在代码编排的种子 594 里，每次移动都到达目标，四个阶段的条件也都满足，但任务还是失败了；换成大模型编排，图 8 右侧的回合里红色积木已经掉在桌垫上，模型依然报告完成。这两个例子说明，只看调用返回值和夹爪自身的状态，并不知道动作有没有达到效果。因此，在[实验 4 监控与恢复](./experiment-04.md)中，Harness 会在每次动作后检查执行效果，并在决策方报告完成时独立核实任务结果。
+在种子 594 的代码编排和种子 2 第二遍的大模型编排里，机械臂都在中途碰偏了绿色积木，红色积木落空后，循环却照常报告了 `done`。要想在动作出错后及时发现并尝试补救，同时在程序或大模型声称完成时再做一次独立核实，光靠编排循环还不够。这些问题留到[实验 4 监控与恢复](./experiment-04.md)处理。

@@ -1,0 +1,13 @@
+{
+  "id": "stack-blocks",
+  "version": "1.0.0",
+  "robots": ["gripper"],
+  "requires": ["locate", "grasp", "query", "rest"],
+  "scope": {
+    "before": ["两块积木都在桌面上，相机看得见", "夹爪里没有夹着东西"],
+    "after": ["上面的积木放在下面那块的顶面上", "机械臂已经收回"],
+    "occupies": ["机械臂和夹爪", "两块积木和它们上方的空间"]
+  },
+  "records": "records/",
+  "from": "实验 6 里由大模型编排的 120 个回合：失败的 6 个回合都出在放下的一段"
+}

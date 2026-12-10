@@ -1,6 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="528" viewBox="0 0 1200 528" role="img" aria-labelledby="title desc">
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="528" viewBox="0 0 1200 528" role="img" aria-labelledby="title">
 <title id="title">检查之后的处理流程</title>
-<desc id="desc">流程从左上角开始，先执行动作，再检查。检查的结果有三种，各占一行。第一行是达到效果，进入下一个步骤，这是通常的路线，用粗线画出。第二行是失败：先重新观测，再判断是否还能恢复、次数是否已经用完，次数的上限是预先规定的；还能恢复时，由大模型选择恢复的办法，可以重试、更换做法、回到已知的状态或者降低目标，然后按选定的办法再执行；不能恢复或者次数用完时，停止并记录原因。第三行是未知：先查询状态或者重新观测，得到了结果就重新判断，仍然不清楚就停止并记录原因，也可以请操作者处理。</desc>
 <defs>
 <marker id="arrow" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="7" markerHeight="7" orient="auto"><path d="M 2 2 L 10 6 L 2 10" fill="none" stroke="#496358" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></marker>
 <marker id="arrow-accent" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="7" markerHeight="7" orient="auto"><path d="M 2 2 L 10 6 L 2 10" fill="none" stroke="#8b6228" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></marker>

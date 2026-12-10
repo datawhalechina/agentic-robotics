@@ -1,6 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="478" viewBox="0 0 1200 478" role="img" aria-labelledby="title desc">
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="478" viewBox="0 0 1200 478" role="img" aria-labelledby="title">
 <title id="title">交出一段动作的两种方式</title>
-<desc id="desc">左右两幅，时间自上而下，粗线表示控制权归谁。左边是作为工具调用：大模型和策略各一条竖线，粗线一直在大模型一侧。大模型调用策略，策略完成一段动作后返回结果，大模型继续决定。右边是任务转移：大模型和机器人自带的功能各一条竖线，粗线开始在大模型一侧，转移以后转到自带的功能一侧，它自己运行，直到结束或被停止，大模型不再逐步决定。</desc>
 <defs>
 <marker id="arrow" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="7" markerHeight="7" orient="auto"><path d="M 2 2 L 10 6 L 2 10" fill="none" stroke="#496358" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></marker>
 <marker id="arrow-accent" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="7" markerHeight="7" orient="auto"><path d="M 2 2 L 10 6 L 2 10" fill="none" stroke="#8b6228" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></marker>

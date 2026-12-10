@@ -1,6 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="780" height="616" viewBox="0 0 780 616" role="img" aria-labelledby="title desc">
+<svg xmlns="http://www.w3.org/2000/svg" width="780" height="616" viewBox="0 0 780 616" role="img" aria-labelledby="title">
 <title id="title">一次工具调用经过的各个部分</title>
-<desc id="desc">从上到下是大模型、Harness 和本体三个部分。大模型标着权重，本体标着硬件。Harness 的框内从上到下是门控、工具和控制程序。大模型给出工具的名称和参数，先到门控。通过门控以后，工具把目标位置交给控制程序，控制程序向本体发出电机指令。本体的传感器读数向上回到控制程序，控制程序把实际到达的位置交给工具，工具把结果返回给大模型。没有通过门控的调用不再向下，原因直接返回给大模型。</desc>
 <defs>
 <marker id="arrow" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="7" markerHeight="7" orient="auto"><path d="M 2 2 L 10 6 L 2 10" fill="none" stroke="#496358" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></marker>
 <marker id="arrow-accent" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="7" markerHeight="7" orient="auto"><path d="M 2 2 L 10 6 L 2 10" fill="none" stroke="#8b6228" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></marker>

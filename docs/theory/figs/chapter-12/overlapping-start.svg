@@ -1,6 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1184" height="636" viewBox="0 0 1184 636" role="img" aria-labelledby="title desc">
+<svg xmlns="http://www.w3.org/2000/svg" width="1184" height="636" viewBox="0 0 1184 636" role="img" aria-labelledby="title">
 <title id="title">能加载、能运行的起始布局不一定可用</title>
-<desc id="desc">同一视角下的两幅仿真画面，场景与图 1.1 相同。左边一幅是加载时的样子，红色积木有一部分嵌在绿色积木里，加载没有报错。右边一幅是运行 0.1 秒以后的样子，两块积木被推开，并排挨着，运行当中没有警告。两幅的左上角各有一个放大的小图，画的是这两块积木。</desc>
 <defs><clipPath id="rounded"><rect width="560" height="434" rx="12"/></clipPath>
 <style>text{font-family:Arial, Helvetica, Noto Sans CJK SC, PingFang SC, Microsoft YaHei, sans-serif;}</style></defs>
 <rect width="1184" height="636" fill="white"/>

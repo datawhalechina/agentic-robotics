@@ -1,6 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="404" viewBox="0 0 1200 404" role="img" aria-labelledby="title desc">
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="404" viewBox="0 0 1200 404" role="img" aria-labelledby="title">
 <title id="title">三种编排方式</title>
-<desc id="desc">三条时间线，从同一个开始执行的时刻出发，各有编号 1 到 8 的八次工具调用。第一条是由代码编排：开始之前已经有一段程序，八次调用一个接一个，最先完成。第二条是由大模型编排：每次调用之前大模型都做一次决定，最晚完成。第三条是大模型每次给出一段：大模型做一次决定，接着执行四次调用，再做一次决定，再执行四次，完成的时间在前两条之间。</desc>
 <defs>
 <marker id="arrow" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="7" markerHeight="7" orient="auto"><path d="M 2 2 L 10 6 L 2 10" fill="none" stroke="#496358" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></marker>
 <marker id="arrow-accent" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="7" markerHeight="7" orient="auto"><path d="M 2 2 L 10 6 L 2 10" fill="none" stroke="#8b6228" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></marker>

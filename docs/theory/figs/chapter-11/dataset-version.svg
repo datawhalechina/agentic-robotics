@@ -1,6 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="400" viewBox="0 0 1200 400" role="img" aria-labelledby="title desc">
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="400" viewBox="0 0 1200 400" role="img" aria-labelledby="title">
 <title id="title">从原始记录到一个数据集版本</title>
-<desc id="desc">一条从左到右的流程，主要的路线用粗箭头画出。起点是原始记录，也就是执行记录，不作改动。第一步是标注，标出成功与否、失败的原因和恢复的片段。第二步是检查，分四个层次。第三步是划分，按起始布局划分。终点是一个数据集版本，带着数据集说明和清单。标注、检查和划分上方各有一条虚线指向处理记录，每一步记下命令、输入、参数和输出。一条虚线从检查指向左下方另外存放的回合，包括不收的和失败的，都标明原因。数据集版本下方是下游的检验，用这份数据训练一个模型并评估。一条虚线从下游的检验回到检查，表示发现问题以后回头检查。</desc>
 <defs>
 <marker id="arrow" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="7" markerHeight="7" orient="auto"><path d="M 2 2 L 10 6 L 2 10" fill="none" stroke="#496358" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></marker>
 <marker id="arrow-accent" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="7" markerHeight="7" orient="auto"><path d="M 2 2 L 10 6 L 2 10" fill="none" stroke="#8b6228" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></marker>

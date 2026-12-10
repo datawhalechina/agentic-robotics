@@ -1,6 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1184" height="636" viewBox="0 0 1184 636" role="img" aria-labelledby="title desc">
+<svg xmlns="http://www.w3.org/2000/svg" width="1184" height="636" viewBox="0 0 1184 636" role="img" aria-labelledby="title">
 <title id="title">同一个起始布局下原来的版本和候选版本的结果</title>
-<desc id="desc">同一视角下的两幅仿真画面，场景与图 1.1 相同，两幅的起始布局相同。左边一幅是原来版本的结果：夹爪已经松开并抬起，红色积木没有留在绿色积木上，滑落在绿色积木旁边的桌垫上，后置条件不成立。右边一幅是候选版本的结果：夹爪同样已经松开并抬起，红色积木留在绿色积木上，后置条件成立。</desc>
 <defs><clipPath id="rounded"><rect width="560" height="434" rx="12"/></clipPath>
 <style>text{font-family:Arial, Helvetica, Noto Sans CJK SC, PingFang SC, Microsoft YaHei, sans-serif;}</style></defs>
 <rect width="1184" height="636" fill="white"/>

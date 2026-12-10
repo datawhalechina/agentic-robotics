@@ -1,6 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="476" viewBox="0 0 1200 476" role="img" aria-labelledby="title desc">
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="476" viewBox="0 0 1200 476" role="img" aria-labelledby="title">
 <title id="title">技能包的内容分阶段放进输入</title>
-<desc id="desc">上面是大模型，下面是 Harness 的浅色大框，技能库保存在框里。框里并排有三个方框，是技能包的三部分内容，各有一个箭头指向大模型，表示放进它的输入。左边是名称和描述，每条技能约 100 个 token，方框后面叠着几个同样的方框，表示技能库里的每一条技能都有这一部分。它用粗箭头指向输入，表示任务开始时就放进输入。中间是正文，建议不超过 5000 个 token，只取选中的那一条技能，大模型选中这条技能以后才放进输入。右边是代码和参考材料，包括脚本和参考文件，也只取选中的那一条技能。它用虚线箭头指向输入，表示用到时才读取，而且代码只有输出进入输入。</desc>
 <defs>
 <marker id="arrow" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="7" markerHeight="7" orient="auto"><path d="M 2 2 L 10 6 L 2 10" fill="none" stroke="#496358" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></marker>
 <marker id="arrow-accent" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="7" markerHeight="7" orient="auto"><path d="M 2 2 L 10 6 L 2 10" fill="none" stroke="#8b6228" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></marker>

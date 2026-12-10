@@ -1,6 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1184" height="636" viewBox="0 0 1184 636" role="img" aria-labelledby="title desc">
+<svg xmlns="http://www.w3.org/2000/svg" width="1184" height="636" viewBox="0 0 1184 636" role="img" aria-labelledby="title">
 <title id="title">夹爪闭合并抬起以后的两种情况</title>
-<desc id="desc">同一视角下的两幅仿真画面，场景与图 1.1 相同。左边一幅，夹爪闭合并抬起，红色积木夹在两指之间，工具返回成功，夹爪的宽度是 32 毫米。右边一幅，夹爪同样闭合并抬起，两指之间是空的，红色积木留在桌垫上，位置偏到了一旁，工具同样返回成功，夹爪的宽度是 0 毫米。</desc>
 <defs><clipPath id="rounded"><rect width="560" height="434" rx="12"/></clipPath>
 <style>text{font-family:Arial, Helvetica, Noto Sans CJK SC, PingFang SC, Microsoft YaHei, sans-serif;}</style></defs>
 <rect width="1184" height="636" fill="white"/>

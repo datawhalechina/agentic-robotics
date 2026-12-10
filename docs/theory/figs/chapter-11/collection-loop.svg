@@ -1,6 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="470" viewBox="0 0 1200 470" role="img" aria-labelledby="title desc">
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="470" viewBox="0 0 1200 470" role="img" aria-labelledby="title">
 <title id="title">智能体采集数据的循环</title>
-<desc id="desc">图分成三个部分。左边是由人预先定好、智能体不能改动的内容：任务表和布局清单，成功判据和评分器，安全限制，重试的上限。中间是一个循环，共四步，用粗箭头连接：安排任务，从任务表和布局清单里选；执行并监视，动作由程序、策略或者人来做；判定成功，由评分器判定；复位，恢复到下一个回合可以开始的状态。循环下方是执行记录，每个回合一份，成功和失败的都保留。右边是人介入的两处：重试用完时接手处理，抽样标注一批回合来核对评分器。图的底部写着：留给评估用的布局不参加采集。</desc>
 <defs>
 <marker id="arrow" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="7" markerHeight="7" orient="auto"><path d="M 2 2 L 10 6 L 2 10" fill="none" stroke="#496358" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></marker>
 <marker id="arrow-accent" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="7" markerHeight="7" orient="auto"><path d="M 2 2 L 10 6 L 2 10" fill="none" stroke="#8b6228" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></marker>

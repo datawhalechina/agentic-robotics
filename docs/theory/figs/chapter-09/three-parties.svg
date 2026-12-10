@@ -1,6 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="430" viewBox="0 0 1200 430" role="img" aria-labelledby="title desc">
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="430" viewBox="0 0 1200 430" role="img" aria-labelledby="title">
 <title id="title">评估时执行者、评分器和参考真值的关系</title>
-<desc id="desc">图的中间是任务环境，里面是物体和机器人的实际状态。左边是执行者，也就是机器人智能体，它和任务环境之间有两个箭头：通过工具发出动作，通过工具取得观测。右边用虚线框出评分器一侧，里面有参考真值和评分器。参考真值包括环境的真实状态和任务的标准答案。评分器可以是程序、模型或者人，它对照参考真值来判定。一个箭头从任务环境指向评分器，标着评分器自己取得的状态。评分器向下给出结果，结果有成功、失败和未知三种。另有两条打了叉的虚线，表示不允许的途径：一条从执行者指向参考真值，标着执行者读不到参考真值，也不能改动评分器；另一条从执行者指向评分器，标着执行者的报告、发布的状态和写下的文件不作为判定的依据。</desc>
 <defs>
 <marker id="arrow" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="7" markerHeight="7" orient="auto"><path d="M 2 2 L 10 6 L 2 10" fill="none" stroke="#496358" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></marker>
 <marker id="arrow-accent" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="7" markerHeight="7" orient="auto"><path d="M 2 2 L 10 6 L 2 10" fill="none" stroke="#8b6228" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></marker>

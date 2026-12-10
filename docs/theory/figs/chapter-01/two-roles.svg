@@ -1,6 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="566" viewBox="0 0 1200 566" role="img" aria-labelledby="title desc">
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="566" viewBox="0 0 1200 566" role="img" aria-labelledby="title">
 <title id="title">智能体的两种角色</title>
-<desc id="desc">左边是执行任务的循环：观察、决定、行动、检查，作用于任务环境，标注为智能体即是机器人。右边是改进的循环：分析失败、修改技能或权重、验证修改，作用于技能和权重，标注为智能体改进机器人。执行记录从左边传到右边，更新后的技能和权重从右边传回左边。评估画在两个循环的上方，分别判断任务是否完成和修改是否有效。</desc>
 <defs>
 <marker id="arrow" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="7" markerHeight="7" orient="auto"><path d="M 2 2 L 10 6 L 2 10" fill="none" stroke="#496358" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></marker>
 <marker id="arrow-accent" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="7" markerHeight="7" orient="auto"><path d="M 2 2 L 10 6 L 2 10" fill="none" stroke="#8b6228" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></marker>

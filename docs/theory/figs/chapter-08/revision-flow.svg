@@ -1,6 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="388" viewBox="0 0 1200 388" role="img" aria-labelledby="title desc">
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="388" viewBox="0 0 1200 388" role="img" aria-labelledby="title">
 <title id="title">一次修订从失败到保留或者放弃的经过</title>
-<desc id="desc">一条从左到右的流程，主要的路线用粗箭头画出。起点是一次失败。第一步从执行记录里找出失败的原因。第二步是整理，得到测试和假设，原来的版本不能通过这条测试。第三步是修改，得到候选版本，改动的范围尽量小。第四步是比较，候选版本和原来的版本在三组任务上比较：原来失败的任务，原来能完成的任务，留出的任务。比较的结果符合规则，就启用新版本，分步启用并继续观察。一条虚线从比较回到测试和假设，表示不符合规则时放弃这个候选版本。另一条虚线从启用新版本回到执行记录，表示出了问题时回滚到原来的版本，再从记录里找原因。图的上方写着两条对整个过程都成立的要求：评估、任务的定义和安全检查不在修订的范围之内；检查的一方和提出修订的一方分开，原来的版本一直留存。</desc>
 <defs>
 <marker id="arrow" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="7" markerHeight="7" orient="auto"><path d="M 2 2 L 10 6 L 2 10" fill="none" stroke="#496358" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></marker>
 <marker id="arrow-accent" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="7" markerHeight="7" orient="auto"><path d="M 2 2 L 10 6 L 2 10" fill="none" stroke="#8b6228" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></marker>

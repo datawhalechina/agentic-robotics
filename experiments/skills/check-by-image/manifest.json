@@ -1,0 +1,13 @@
+{
+  "id": "check-by-image",
+  "version": "1.0.0",
+  "robots": ["gripper"],
+  "requires": ["move_gripper", "get_image"],
+  "scope": {
+    "before": ["积木已经松开", "夹爪可以移开而不碰到积木"],
+    "after": ["得到一个结论：积木留在原处，没有留在原处，或者无法确认"],
+    "occupies": ["机械臂和夹爪", "相机"]
+  },
+  "records": "records/",
+  "from": "第 7 章 7.1 节放置积木的说明里的第 4 步"
+}

@@ -1,6 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="900" height="470" viewBox="0 0 900 470" role="img" aria-labelledby="title desc">
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="470" viewBox="0 0 900 470" role="img" aria-labelledby="title">
 <title id="title">在同一组回合上反复挑选，记下的成绩会虚高</title>
-<desc id="desc">一幅折线图。横轴是轮次，从 0 到 20。纵轴是成功率，从 65% 到 95%。图里有两条线。一条是开发的回合上记下的成绩，从第 0 轮的 76% 上升，前 5 轮升得快，到第 20 轮是 87%，线的两侧有一条浅色的带，表示十次里有八次成绩落入的范围。另一条是测试的回合上的平均成绩，一直是 76%，是一条水平线。图里注明每一轮的候选版本实际的成功率都是 76%。</desc>
 <defs>
 <marker id="arrow" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="7" markerHeight="7" orient="auto"><path d="M 2 2 L 10 6 L 2 10" fill="none" stroke="#496358" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></marker>
 <marker id="arrow-accent" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="7" markerHeight="7" orient="auto"><path d="M 2 2 L 10 6 L 2 10" fill="none" stroke="#8b6228" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></marker>

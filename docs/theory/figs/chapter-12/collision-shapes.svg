@@ -1,6 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="330" viewBox="0 0 1200 330" role="img" aria-labelledby="title desc">
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="330" viewBox="0 0 1200 330" role="img" aria-labelledby="title">
 <title id="title">同一只碗的显示形状和碰撞形状</title>
-<desc id="desc">同一只碗的三幅侧面图，每幅里有一块红色积木。左边一幅是显示用的形状：碗是中空的，画面上积木可以放在碗里。中间一幅是不作处理时碰撞用的形状：仿真软件取碗的凸包，碗口被填平，成了实心的一块，积木只能搁在上面，原来的碗用虚线画出。右边一幅是分解以后碰撞用的形状：碗壁和碗底分成三个凸的部分，积木可以放进碗里。</desc>
 <defs>
 <marker id="arrow" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="7" markerHeight="7" orient="auto"><path d="M 2 2 L 10 6 L 2 10" fill="none" stroke="#496358" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></marker>
 <marker id="arrow-accent" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="7" markerHeight="7" orient="auto"><path d="M 2 2 L 10 6 L 2 10" fill="none" stroke="#8b6228" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></marker>

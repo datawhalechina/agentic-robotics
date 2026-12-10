@@ -1,6 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="848" height="358" viewBox="0 0 848 358" role="img" aria-labelledby="title desc">
+<svg xmlns="http://www.w3.org/2000/svg" width="848" height="358" viewBox="0 0 848 358" role="img" aria-labelledby="title">
 <title id="title">机器人执行任务的循环</title>
-<desc id="desc">观察、决定、行动、检查四个步骤按顺时针方向用箭头连成一圈，每个步骤下面写着它在叠积木任务中的内容。决定这一步用另一种颜色标出，并列出程序、策略、大模型三种做法。</desc>
 <defs>
 <marker id="arrow" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="7" markerHeight="7" orient="auto"><path d="M 2 2 L 10 6 L 2 10" fill="none" stroke="#496358" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></marker>
 <marker id="arrow-accent" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="7" markerHeight="7" orient="auto"><path d="M 2 2 L 10 6 L 2 10" fill="none" stroke="#8b6228" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></marker>

@@ -1,6 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="800" height="792" viewBox="0 0 800 792" role="img" aria-labelledby="title desc">
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="792" viewBox="0 0 800 792" role="img" aria-labelledby="title">
 <title id="title">move_gripper 的坐标系和取值范围</title>
-<desc id="desc">一幅仿真画面，场景与图 1.1 相同：桌垫上有一台机械臂、红绿蓝三块积木和一台朝下拍摄的相机，夹爪张开，停在红色积木的正上方。画面上画出了坐标系：原点在机械臂底座的中心，x 轴指向机械臂的正前方，y 轴指向一侧，z 轴竖直向上。一个长方体的线框表示 move_gripper 的取值范围：x 从 0.10 到 0.35，y 从 −0.20 到 0.20，z 从 0.02 到 0.30，单位是米。夹爪所在的位置标为目标位置，它的坐标是 x 0.215，y −0.085，z 0.08，一条竖直的虚线从它连到桌面。</desc>
 <defs><clipPath id="rounded"><rect width="760" height="688" rx="12"/></clipPath>
 <marker id="axis" viewBox="0 0 12 12" refX="9" refY="6" markerWidth="7" markerHeight="7" orient="auto"><path d="M 2 2 L 10 6 L 2 10" fill="none" stroke="#183c34" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></marker>
 <style>text{font-family:Arial, Helvetica, Noto Sans CJK SC, PingFang SC, Microsoft YaHei, sans-serif;}</style></defs>

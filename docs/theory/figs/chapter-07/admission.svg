@@ -1,6 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="372" viewBox="0 0 1200 372" role="img" aria-labelledby="title desc">
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="372" viewBox="0 0 1200 372" role="img" aria-labelledby="title">
 <title id="title">从一种有效的做法到技能库里的技能</title>
-<desc id="desc">一条从左到右的流程，主要的路线用粗箭头画出。任务结束以后，先有一种有效的做法，它是执行记录里的一段经过。第一步是整理，把做法写成技能包，里面有说明、代码和清单。第二步是检查，一共四层，依次是格式、依赖、试运行和回归，检查和编写不是同一方。检查通过以后，技能进入技能库，状态分机器人记录。一条虚线从四层检查回到技能包，表示没有通过时退回修改。另一条虚线从四层检查指向技能库，表示检查的结果写成验证记录，和技能一起保存。技能库下方有一个箭头指向已验证，表示一个版本在某台机器人上通过验证以后，在这台机器人上记为已验证，在别的机器人上记为试用，不再使用时改为停用。</desc>
 <defs>
 <marker id="arrow" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="7" markerHeight="7" orient="auto"><path d="M 2 2 L 10 6 L 2 10" fill="none" stroke="#496358" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></marker>
 <marker id="arrow-accent" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="7" markerHeight="7" orient="auto"><path d="M 2 2 L 10 6 L 2 10" fill="none" stroke="#8b6228" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></marker>

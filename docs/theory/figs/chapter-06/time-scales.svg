@@ -1,6 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="440" viewBox="0 0 1200 440" role="img" aria-labelledby="title desc">
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="440" viewBox="0 0 1200 440" role="img" aria-labelledby="title">
 <title id="title">大模型做一次决定的时间里各层的运行情况</title>
-<desc id="desc">一条从左到右的时间轴，标着 0 秒到 5 秒，上面有三行。第一行是决策层，也就是大模型：0 秒时取得观测，一条粗线一直延伸到 5 秒，标着大模型做一次决定、决策延迟 5 秒，5 秒时下达指令。第二行是策略层，也就是训练得到的策略：每 1 秒一个方框，每个方框是一个动作块，一个动作块有 50 个动作，供 1 秒使用。第三行是控制层，也就是控制程序：一排密集的短竖线，图上一小格是 10 个控制周期，从 0 秒到 5 秒共 500 个控制周期。</desc>
 <defs>
 <marker id="arrow" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="7" markerHeight="7" orient="auto"><path d="M 2 2 L 10 6 L 2 10" fill="none" stroke="#496358" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></marker>
 <marker id="arrow-accent" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="7" markerHeight="7" orient="auto"><path d="M 2 2 L 10 6 L 2 10" fill="none" stroke="#8b6228" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></marker>

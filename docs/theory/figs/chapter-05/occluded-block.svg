@@ -1,6 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1184" height="729" viewBox="0 0 1184 729" role="img" aria-labelledby="title desc">
+<svg xmlns="http://www.w3.org/2000/svg" width="1184" height="729" viewBox="0 0 1184 729" role="img" aria-labelledby="title">
 <title id="title">红色积木被机械臂挡住之前和之后</title>
-<desc id="desc">两幅画面都是桌子上方的相机拍到的。左边一幅，机械臂不在画面里，红、绿、蓝三块积木都看得见。画面下面是记忆里关于红色积木的一条记录：位置 (0.215, −0.085, 0.016)，来源是观测，时间是刚刚，状况是看得见。右边一幅，机械臂伸到了红色积木的上方，画面里只剩绿色和蓝色两块积木，红色积木被机械臂挡住了。下面的记录里位置没有变，来源仍然是观测，时间变成了 12 秒以前，状况是看不见，被机械臂挡住。</desc>
 <defs><clipPath id="rounded"><rect width="560" height="485" rx="12"/></clipPath>
 <style>text{font-family:Arial, Helvetica, Noto Sans CJK SC, PingFang SC, Microsoft YaHei, sans-serif;}</style></defs>
 <rect width="1184" height="729" fill="white"/>

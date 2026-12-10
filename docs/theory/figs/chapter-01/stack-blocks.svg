@@ -1,6 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1768" height="588" viewBox="0 0 1768 588" role="img" aria-labelledby="title desc">
+<svg xmlns="http://www.w3.org/2000/svg" width="1768" height="588" viewBox="0 0 1768 588" role="img" aria-labelledby="title">
 <title id="title">叠积木任务的三个时刻</title>
-<desc id="desc">同一视角下的三幅仿真画面。桌垫上有一台机械臂、红绿蓝三块积木和一台装在支架上、朝下拍摄的相机。第一幅是夹爪张开，停在红色积木上方，图中标出机械臂、夹爪、相机和积木。第二幅是夹爪夹住红色积木，移到绿色积木上方，一条虚线箭头画出移动的路线。第三幅是夹爪松开并抬起，红色积木留在绿色积木上。</desc>
 <defs><clipPath id="rounded"><rect width="560" height="434" rx="12"/></clipPath>
 <marker id="motion" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="6" markerHeight="6" orient="auto"><path d="M 2 2 L 10 6 L 2 10" fill="none" stroke="#8b6228" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></marker>
 <style>text{font-family:Arial, Helvetica, Noto Sans CJK SC, PingFang SC, Microsoft YaHei, sans-serif;}</style></defs>

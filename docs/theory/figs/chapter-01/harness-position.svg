@@ -1,6 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="900" height="646" viewBox="0 0 900 646" role="img" aria-labelledby="title desc">
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="646" viewBox="0 0 900 646" role="img" aria-labelledby="title">
 <title id="title">Harness 与大模型、本体的关系</title>
-<desc id="desc">从上到下是三个部分：大模型，Harness，本体。大模型在最上面，标着权重。中间的 Harness 是一个大框，标着它的形式是代码和文字，修改后不需要训练。框内第一行是循环中由 Harness 完成的三个步骤：取得观测、执行动作、检查结果，任务没有完成时开始下一轮。取得观测以后，一个箭头把观测送到框外的大模型，另一个箭头把大模型的决定带回框内，接到执行动作。第二行是 Harness 的组成部分和介绍它们的章：第 2 章接口与门控，第 3 章编排，第 4 章监控与恢复，第 5 章记忆，第 6 章分层。框的下面是策略和本体，策略带有权重，包装成工具后供调用，本体是硬件。本体的相机图像和关节位置向上进入 Harness，Harness 的指令向下到达本体。左侧的大括号把三个部分括在一起，标注为智能体。</desc>
 <defs>
 <marker id="arrow" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="7" markerHeight="7" orient="auto"><path d="M 2 2 L 10 6 L 2 10" fill="none" stroke="#496358" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></marker>
 <marker id="arrow-accent" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="7" markerHeight="7" orient="auto"><path d="M 2 2 L 10 6 L 2 10" fill="none" stroke="#8b6228" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></marker>

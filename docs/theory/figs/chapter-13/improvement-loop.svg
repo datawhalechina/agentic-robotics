@@ -1,6 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="480" viewBox="0 0 1200 480" role="img" aria-labelledby="title desc">
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="480" viewBox="0 0 1200 480" role="img" aria-labelledby="title">
 <title id="title">智能体改进机器人的循环</title>
-<desc id="desc">图分成三个部分。左边是由人预先定好、循环不能改动的内容：目标和任务表，评估以及验证和测试的回合，改动计划和保留的规则，安全限制和预算。中间是一个循环，共六步，用粗箭头按顺时针方向连接：执行，留下执行记录；诊断，从记录判断失败的原因；选择对象，五类里选一类；提出候选版本，一次只改一处；验证，用验证的一组回合；保留或者回滚，按事先定好的规则。然后回到执行。循环下方是改进记录，每一轮一份，没有保留的也记。右边是交回给人的三种情况：原因出在评估上，改动在计划之外，轮数用完仍然没有改进。</desc>
 <defs>
 <marker id="arrow" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="7" markerHeight="7" orient="auto"><path d="M 2 2 L 10 6 L 2 10" fill="none" stroke="#496358" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></marker>
 <marker id="arrow-accent" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="7" markerHeight="7" orient="auto"><path d="M 2 2 L 10 6 L 2 10" fill="none" stroke="#8b6228" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></marker>

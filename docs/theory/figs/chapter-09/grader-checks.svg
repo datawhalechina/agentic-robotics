@@ -1,6 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1768" height="594" viewBox="0 0 1768 594" role="img" aria-labelledby="title desc">
+<svg xmlns="http://www.w3.org/2000/svg" width="1768" height="594" viewBox="0 0 1768 594" role="img" aria-labelledby="title">
 <title id="title">用来检验评分器的三种情况</title>
-<desc id="desc">同一视角下的三幅仿真画面，场景与图 1.1 相同。左边一幅，机械臂没有动作，红色积木仍然在桌垫上原来的位置，评分器应当判为失败。中间一幅，夹爪已经松开并抬起，红色积木端正地放在绿色积木上，评分器应当判为成功。右边一幅，夹爪已经松开并抬起，红色积木偏在一边，只有一部分搭在绿色积木上，评分器应当判为失败。中间和右边两幅的左上角各有一个放大的小图，画的是叠在一起的两块积木。</desc>
 <defs><clipPath id="rounded"><rect width="560" height="434" rx="12"/></clipPath>
 <style>text{font-family:Arial, Helvetica, Noto Sans CJK SC, PingFang SC, Microsoft YaHei, sans-serif;}</style></defs>
 <rect width="1768" height="594" fill="white"/>

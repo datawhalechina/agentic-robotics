@@ -1,6 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="566" viewBox="0 0 1200 566" role="img" aria-labelledby="title desc">
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="566" viewBox="0 0 1200 566" role="img" aria-labelledby="title">
 <title id="title">记忆的三种内容</title>
-<desc id="desc">从上到下是大模型、Harness 和本体三个部分，画法与图 1.3 相同。Harness 的框里并排有三个方框。左边是历史，记的是观测、调用和结果，本体的观测每一轮追加进去，属于短期记忆。中间是状态，记的是环境事实和任务进度，用历史里新的内容更新，也属于短期记忆，一条粗箭头从状态指向大模型，表示每一轮都放进输入。右边是经验，是从以往的任务里总结出来的，属于长期记忆，从中选出有关的几条放进大模型的输入。一条虚线从历史指向大模型，表示需要时再查。</desc>
 <defs>
 <marker id="arrow" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="7" markerHeight="7" orient="auto"><path d="M 2 2 L 10 6 L 2 10" fill="none" stroke="#496358" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></marker>
 <marker id="arrow-accent" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="7" markerHeight="7" orient="auto"><path d="M 2 2 L 10 6 L 2 10" fill="none" stroke="#8b6228" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></marker>

@@ -23,8 +23,11 @@ record = Path(sys.argv[1])
 lines = [json.loads(text) for text in record.read_text(encoding="utf-8").splitlines()]
 start = lines[0]
 world = importlib.import_module("tasks." + start["task"]).World(start["seed"])
-robot = importlib.import_module("robots." + start["robot"]).connect(world)
+package = importlib.import_module("robots." + start["robot"])
+robot = package.connect(world)
 tools = importlib.import_module("robots." + start["robot"] + ".tools").tools(robot)
+if (Path(package.__file__).parent / "lower.py").exists():
+    tools = tools + importlib.import_module("robots." + start["robot"] + ".lower").tools(robot)
 
 view, show = world.view(close=True)
 world.model.vis.quality.shadowsize = max(world.model.vis.quality.shadowsize, 8192)
@@ -44,6 +47,10 @@ with mujoco.Renderer(world.model, 360, 480) as renderer:
     for line in lines[1:]:
         if line["type"] == "action":            # 实验 1 的记录，一行是一个动作
             getattr(robot, line["name"])(*line["arguments"])
+        elif line["type"] == "decision":        # 有决策延迟时，按记录推进仿真时间
+            gap = line["time"] - robot.now()
+            if gap > 1e-6:
+                robot.wait(gap)
         elif line["type"] == "tool_call" and line["result"].get("accepted"):    # 实验 2 起是工具调用，只重放执行过的
             try:
                 call(tools, line["name"], line["arguments"])

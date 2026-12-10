@@ -6,6 +6,30 @@
       {
         "text": "总览",
         "link": "/simulation/"
+      },
+      {
+        "text": "实验 1 评分器和执行记录",
+        "link": "/simulation/experiment-01"
+      },
+      {
+        "text": "实验 2 工具和门控",
+        "link": "/simulation/experiment-02"
+      },
+      {
+        "text": "实验 3 编排",
+        "link": "/simulation/experiment-03"
+      },
+      {
+        "text": "实验 4 监控与恢复",
+        "link": "/simulation/experiment-04"
+      },
+      {
+        "text": "实验 5 记忆",
+        "link": "/simulation/experiment-05"
+      },
+      {
+        "text": "实验 6 分层系统",
+        "link": "/simulation/experiment-06"
       }
     ]
   }

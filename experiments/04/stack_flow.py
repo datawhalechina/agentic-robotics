@@ -53,9 +53,9 @@ def look(color):
 
 
 def move(**target):
-    """移动夹爪并返回调用结果。被受理但未达效果时补发一次，两次均未到位则抛出 Retry。"""
+    """移动夹爪并返回调用结果。被受理但未达效果时再调用一次，两次均未到位则抛出 Retry。"""
     result = yield "move_gripper", target
-    if result["accepted"] and not result["achieved"]:   # 目标为绝对坐标，补发一次不会产生副作用
+    if result["accepted"] and not result["achieved"]:   # 目标为绝对坐标，再调用一次不会产生副作用
         result = yield "move_gripper", target
         if not result["achieved"]:
             raise Retry(f"移动了两次都没有到达，{result['reason']}")
@@ -65,7 +65,7 @@ def move(**target):
 def stages(resend=False):
     """四个阶段。每个回合调用一次，定位的结果和要检查的结果记在 found 里，各个阶段共用。
 
-    resend 只在页面的第五步作对照时用：下降去抓没有到达时不换方向，原样再发。
+    resend 只在页面的第四步作对照时用：下降去抓没有到达时不换方向，原样再发。
     """
     found = {}
 

@@ -39,7 +39,7 @@ def run(instruction, tools, decide, observe, now, record, rules=(),
         if decision["finish"]:
             if decision["finish"] == "done" and confirm:
                 refused = unconfirmed(confirm, len(steps) + 1, tools, observe, rules, record)
-                if refused:   # 确认未通过：不结束，当作一次失败调用交回决策方
+                if refused:   # 确认未通过：不结束，当作一次失败调用交回代码或大模型
                     steps.append(refused)
                     failures += 1
                     continue

@@ -5,7 +5,7 @@
 - **在线教程**：<https://datawhalechina.github.io/agentic-robotics/>
 - **开源仓库**：<https://github.com/datawhalechina/agentic-robotics>
 - **云端平台**：AUPCloud（<https://tpe.aupcloud.io/hub/home>）
-- **大模型说明**：Task01–Task02 不需要大模型密钥。Task03–Task06 可用预录记录离线重放，也可接入 AMD 云端大模型额度或自有 OpenAI 兼容 API 密钥（如 DeepSeek、GLM）
+- **大模型说明**：Task01–Task02 不需要大模型密钥。Task03–Task06 可用预录记录离线重放，也可按 [AMD 免费大模型接入指南](./amd-llm-guide.md) 接入 Token Factory，或填入自有 OpenAI 兼容 API 密钥（如 DeepSeek、GLM）
 - **建议节奏**：共 15 天，每天约 1 小时（组队学习的具体开营与打卡截止时间以当期群公告为准）
 
 ---

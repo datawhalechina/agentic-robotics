@@ -1,0 +1,2 @@
+# Preserve the supplied SVG originals byte for byte.
+*.svg -text

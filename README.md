@@ -12,6 +12,16 @@
   <img alt="状态" src="https://img.shields.io/badge/status-Alpha-orange" />
 </p>
 
+<h3 align="center">🤝 合作支持</h3>
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/logo/logo_amd_wht.svg" />
+    <source media="(prefers-color-scheme: light)" srcset="assets/logo/logo_amd.svg" />
+    <img src="assets/logo/logo_amd.svg" width="220" alt="AMD University Program" />
+  </picture>
+</p>
+
 > [!CAUTION]
 > Alpha 内测版：理论部分 13 章已完成，仿真部分已发布实验 1–7，其余实验与真机实战仍在建设中。内容难免疏漏，欢迎提 Issue 反馈。
 

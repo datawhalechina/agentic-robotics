@@ -1,49 +1,69 @@
 # Harness 设计与分层系统（SO-101 仿真）
 
-本路线面向 Datawhale《机器人智能体》（Agentic Robotics）组队学习与自学读者，对应教程第 1–6 章和实验 1–6。以 SO-101 机械臂仿真为例，六个任务从固定桌面叠积木走到移动传送带抓取，逐步搭起连接大模型与机器人的中间程序（Harness）。所有任务都写在 Jupyter Notebook 里，不需要显卡，在 AMD Learning Cloud（AUPCloud）或自己电脑上都能运行。
+在接下来的 15 天里，我们将用一台仿真的 SO-101 机械臂，学习怎样让大模型控制机器人完成任务。
 
-- **在线教程**：<https://datawhalechina.github.io/agentic-robotics/>
-- **开源仓库**：<https://github.com/datawhalechina/agentic-robotics>
-- **云端平台**：AUPCloud（<https://tpe.aupcloud.io/hub/home>）
-- **大模型说明**：Task01–Task02 不需要大模型密钥。Task03–Task06 可用预录记录离线重放，也可按 [AMD 免费大模型接入指南](./amd-llm-guide.md) 接入 Token Factory，或填入自有 OpenAI 兼容 API 密钥（如 DeepSeek、GLM）
-- **建议节奏**：共 15 天，每天约 1 小时（组队学习的具体开营与打卡截止时间以当期群公告为准）
+第一个任务是把红色积木叠到绿色积木上。机械臂抓起红色积木时，夹爪可能会碰偏旁边的绿色积木。这时，原来记下的坐标就不准了。程序怎样才能发现这个变化，让机械臂把红色积木放到正确的位置？
 
----
+我们会从这个问题入手，逐步搭建连接大模型与机器人的 Harness。最后，你会试着让机械臂抓取传送带上的积木，看看当大模型来不及做决定时，机械臂怎样才能跟上移动的目标。
 
-## 开始前：打开第一个 Notebook（二选一）
+本次组队学习共 6 个任务，对应[《机器人智能体》](https://datawhalechina.github.io/agentic-robotics/)的前 6 章和实验 1–6。所有任务都在 Jupyter Notebook 中完成，无需真机或独立显卡。
 
-### 方式一：在 AUPCloud 云端运行（推荐，免装本地环境）
+**没有大模型 API 密钥也可以完成全部 6 个任务。** 前两个任务不调用大模型。从任务 3 开始，你可以重放我们提供的大模型调用记录，观察模型如何根据执行结果调整下一步动作。
 
-1. 登录 <https://tpe.aupcloud.io/hub/home>，点击 **`Launch Server`**。
-2. 在 **Custom Repos** 分类下选择 **`Basic Python Environment`**（CPU 镜像，仅消耗 1 credit/min，不用排 GPU 队）：
-   - **Runtime** 建议选 `60` 分钟（提前关机不扣剩余时间）。
-   - **Git Repository URL** 填入 `https://github.com/datawhalechina/agentic-robotics`（首次启动会自动把仓库下载到个人目录 `/home/jovyan/agentic-robotics`，关机后也会保留。下次重启留空即可）。
-3. 进入 JupyterLab 后，在左侧文件栏打开 [00_setup.ipynb](./00_setup.ipynb)（路径 `team-learning/01-harness-so101/00_setup.ipynb`），按顺序点击运行即可。首次运行会自动调用 [setup_aupcloud.sh](./setup_aupcloud.sh) 安装环境与机械臂模型，约需 2–4 分钟，装好一次后关机重启不会丢。完成后按提示刷新页面，并把右上角内核切换为 **`Agentic Robotics`**。
-4. 每次实验结束后，回到 AUPCloud 主页点击 **`Stop My Server`**，避免闲置扣费。
+如果想直接调用大模型，可以参考 [AMD 免费大模型接入指南](./amd-llm-guide.md) 使用 AMD Token Factory，也可以通过兼容 OpenAI 的接口，用自己的 API 密钥调用 DeepSeek、GLM 等模型。
 
-### 方式二：在自己电脑运行（macOS / Linux）
+## 开始前的准备
 
-实验代码依赖 Python 3.12。本地除了仿真依赖，还需要安装 **`jupyterlab`**（如果用 VS Code 打开 `.ipynb`，装 `ipykernel` 即可）。在仓库根目录下运行：
+选择下面任意一种方式打开 [00_setup.ipynb](./00_setup.ipynb)，运行一次叠积木仿真。
+
+### 在 AUPCloud 上运行（推荐）
+
+1. 登录 [AMD Learning Cloud](https://tpe.aupcloud.io/hub/home)，点击 **Launch Server**。
+2. 在 **Custom Repos** 下选择 **Basic Python Environment**。这套环境使用 CPU，无需申请 GPU。每分钟消耗的额度以启动页面显示为准。
+3. 建议将 **Runtime** 设为 `60` 分钟，在 **Git Repository URL** 中填入 `https://github.com/datawhalechina/agentic-robotics`，然后启动服务器。
+4. 首次启动时，平台会把仓库下载到 `/home/jovyan/agentic-robotics`。进入 JupyterLab 后，在左侧文件栏打开 `agentic-robotics/team-learning/01-harness-so101/00_setup.ipynb`。
+5. 运行第一个代码单元。首次运行时，[安装脚本](./setup_aupcloud.sh)会自动配置环境并下载机械臂模型，约需 2–4 分钟。
+6. 看到“环境准备完成”后，刷新页面，点击右上角的内核名称，选择 **Agentic Robotics**。
+7. **切换内核后，重新运行第一个代码单元。** 看到“环境已就绪”后，依次运行其余代码单元。
+
+每次实验结束后，记得回到 AUPCloud 主页点击 **Stop My Server**，避免服务器闲置时继续扣费。仓库和安装好的环境会保留在个人主目录中。下次启动时，将 **Git Repository URL** 留空，打开 Notebook 并选择 **Agentic Robotics** 内核即可。
+
+### 在自己的电脑上运行（macOS / Linux）
+
+先下载[项目仓库](https://github.com/datawhalechina/agentic-robotics)，在终端进入仓库根目录。确认能看到 `experiments` 和 `team-learning` 两个目录后，用 Python 3.12 创建虚拟环境。
 
 ```bash
 python3.12 -m venv .venv
+```
+
+如果电脑上装了 uv，也可以用 `uv venv --python 3.12 --seed` 代替上面的命令。加上 `--seed` 后，新环境里就有了 pip。
+
+接着激活虚拟环境，安装仿真依赖和 JupyterLab，再打开 `00_setup.ipynb`。
+
+```bash
 source .venv/bin/activate
-pip install -r experiments/requirements.txt jupyterlab
+python -m pip install -r experiments/requirements.txt jupyterlab
 jupyter lab team-learning/01-harness-so101/00_setup.ipynb
 ```
 
-> 如本机未预装 Python 3.12，也可用 `uv venv --python 3.12` 替代第一行。
+如果习惯用 VS Code，可以把安装命令中的 `jupyterlab` 换成 `ipykernel`，跳过最后一条命令，直接在 VS Code 中打开 `00_setup.ipynb`，选择刚创建的 `.venv` 作为内核。
 
----
+从第一个代码单元开始依次运行。首次运行需要联网从 GitHub 下载机械臂模型。
+
+打开 Task01 至 Task06 的 Notebook 时，如果提示找不到 `Agentic Robotics` 内核，请在 JupyterLab 中选择当前虚拟环境对应的 **Python 3** 内核。如果使用 VS Code，请选择仓库根目录下的 `.venv` 环境。
 
 ## 15 天学习安排与打卡要求
 
-| 任务 | 主题 | 对应教程 | 建议周期 | 核心产出与验证要求 |
+当你在 Notebook 里看到机械臂把红色积木叠到绿色积木上的动图，就可以开始 Task01 了。建议每天安排约 1 小时，开营时间和打卡截止时间以当期群公告为准。
+
+| 任务 | 学习内容 | 建议用时 | 学习目标 | 对应教程 |
 | --- | --- | --- | --- | --- |
-| [**准备**](./00_setup.ipynb) | 环境配置与仿真验证 | [实验总览](https://datawhalechina.github.io/agentic-robotics/simulation/) | 开始前 | 在本地或 AUPCloud 跑通一次叠积木仿真，生成过程动图。 |
-| [**Task01**](./task01.ipynb) | 导论、评分标准与执行记录 | [第 1 章](https://datawhalechina.github.io/agentic-robotics/theory/chapter-01.html) / [实验 1](https://datawhalechina.github.io/agentic-robotics/simulation/experiment-01.html) | 2 天 | 提交成功与失败案例的独立评分结果，结合失败日志指出出错步骤，解释脚本打印「完成」时叠放为何仍可能失败。 |
-| [**Task02**](./task02.ipynb) | 能力接口与入口门控 | [第 2 章](https://datawhalechina.github.io/agentic-robotics/theory/chapter-02.html) / [实验 2](https://datawhalechina.github.io/agentic-robotics/simulation/experiment-02.html) | 2 天 | 写清核心工具的参数、单位和取值范围，并列出执行前提，对照门控开关前后的运行记录（参数错误与前提不满足各 1 次），说明门控如何在动作前拦截调用。 |
-| [**Task03**](./task03.ipynb) | 从顺序脚本到反馈编排 | [第 3 章](https://datawhalechina.github.io/agentic-robotics/theory/chapter-03.html) / [实验 3](https://datawhalechina.github.io/agentic-robotics/simulation/experiment-03.html) | 3 天 | 对比同一场景下的顺序脚本与反馈编排并指出关键反馈，附 1 次预算耗尽记录与 1 次预录模型重放记录，说明反馈如何调整动作及循环如何结束。 |
-| [**Task04**](./task04.ipynb) | 监控、结束确认与恢复 | [第 4 章](https://datawhalechina.github.io/agentic-robotics/theory/chapter-04.html) / [实验 4](https://datawhalechina.github.io/agentic-robotics/simulation/experiment-04.html) | 3 天 | 对比同一失败场景关闭与开启重试的日志和评分，说明如何核查动作效果、何时重试或放弃，以及结束前确认的作用，并结合超时记录区分受理、执行结束与效果达成。 |
-| [**Task05**](./task05.ipynb) | 状态记忆、失效与重测 | [第 5 章](https://datawhalechina.github.io/agentic-robotics/theory/chapter-05.html) / [实验 5](https://datawhalechina.github.io/agentic-robotics/simulation/experiment-05.html) | 3 天 | 对比沿用旧坐标与失效后重测的重定位次数、放置次数和评分（并说明为何不必每步重测），指出使旧观测失效的动作，从日志提炼 1 条带适用条件与出处的经验。 |
-| [**Task06**](./task06.ipynb) | 分层系统与完整 Harness | [第 6 章](https://datawhalechina.github.io/agentic-robotics/theory/chapter-06.html) / [实验 6](https://datawhalechina.github.io/agentic-robotics/simulation/experiment-06.html) | 2 天 | 在移动传送带与决策延迟下对比单层（开/关位置有效期）与高频下层的结果和评分，解读上层停顿、迟到决定与中途取消三类异常，并完成完整 Harness 重放与两项消融对照（逐个关闭模块检验作用）。 |
+| [**准备**](./00_setup.ipynb) | 环境配置 | 开始前 | 运行一次叠积木仿真，查看整个过程的动图。 | [实验总览](https://datawhalechina.github.io/agentic-robotics/simulation/) |
+| [**Task01**](./task01.ipynb) | 评分与执行记录 | 2 天 | 用独立评分器检查积木是否叠稳，再从执行记录中找出失败的原因。 | [第 1 章](https://datawhalechina.github.io/agentic-robotics/theory/chapter-01.html) / [实验 1](https://datawhalechina.github.io/agentic-robotics/simulation/experiment-01.html) |
+| [**Task02**](./task02.ipynb) | 工具与门控 | 2 天 | 为工具设置参数范围和使用条件，在机械臂开始移动前拦截不合理的指令。 | [第 2 章](https://datawhalechina.github.io/agentic-robotics/theory/chapter-02.html) / [实验 2](https://datawhalechina.github.io/agentic-robotics/simulation/experiment-02.html) |
+| [**Task03**](./task03.ipynb) | 任务编排 | 3 天 | 让程序或大模型根据上一步的执行结果调整下一步动作，并为尝试次数设定上限。 | [第 3 章](https://datawhalechina.github.io/agentic-robotics/theory/chapter-03.html) / [实验 3](https://datawhalechina.github.io/agentic-robotics/simulation/experiment-03.html) |
+| [**Task04**](./task04.ipynb) | 监控与恢复 | 3 天 | 检查动作是否达到了预期效果。遇到积木滑落或动作超时，判断应该重试还是停止。 | [第 4 章](https://datawhalechina.github.io/agentic-robotics/theory/chapter-04.html) / [实验 4](https://datawhalechina.github.io/agentic-robotics/simulation/experiment-04.html) |
+| [**Task05**](./task05.ipynb) | 记忆 | 3 天 | 判断何时可以沿用积木的旧坐标，何时需要重新测量，再从记录中总结可供下次参考的经验。 | [第 5 章](https://datawhalechina.github.io/agentic-robotics/theory/chapter-05.html) / [实验 5](https://datawhalechina.github.io/agentic-robotics/simulation/experiment-05.html) |
+| [**Task06**](./task06.ipynb) | 分层系统 | 2 天 | 让机械臂跟踪并抓取传送带上的积木。分别关闭下层控制和任务结束前的检查，观察两次实验中各自出现了什么问题。 | [第 6 章](https://datawhalechina.github.io/agentic-robotics/theory/chapter-06.html) / [实验 6](https://datawhalechina.github.io/agentic-robotics/simulation/experiment-06.html) |
+
+每个任务的 Notebook 末尾都附有打卡清单。完成实验后，请按清单整理运行结果、关键日志和自己的分析，提交学习记录。

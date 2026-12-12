@@ -1,6 +1,10 @@
 models/
 out/
 .venv/
+.env
+.env.*
+!.env.example
+!.env.template
 __pycache__/
 skills/*/records/
 07/copy/

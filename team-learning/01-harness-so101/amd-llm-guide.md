@@ -1,81 +1,78 @@
-# 接入 AMD 免费大模型（可选）
+# 获取 AMD Token Factory 的 API 密钥（可选）
 
-本路线的 **Task01–Task02 不需要大模型**，**Task03–Task06 的主线和打卡都可以用预录记录离线跑通**，不配密钥也能完成全部任务。如果想在 Task03 起让真实大模型在线指挥机械臂，可以接入 **AMD Radeon Cloud Token Factory**。基础档每天有免费额度，北京时间 00:00 刷新。
+如果想在线调用大模型，可以使用 AMD Token Factory 提供的免费额度。已有其他服务商的 API 密钥，或打算重放教程提供的调用记录，都可以跳过这篇指南。
 
-> 提醒：使用 AMD 平台页面或接口时，电脑开启代理可能导致页面无响应或连接超时。遇到无法连接的情况，先关闭代理，或将 `developer.amd.com.cn` 设为直连。
+## 获取 API 密钥
 
----
+1. 登录 [AMD AI 开发者计划](https://developer.amd.com.cn/login?returnUrl=)，打开 [Token Factory](https://developer.amd.com.cn/radeon/tokenfactory)。
+2. 在页面上方的“积分兑换”区域查看今天已用的额度和每日上限。使用免费基础档即可，无需开启积分兑换。免费额度每天按北京时间零点重置。
+3. 找到“您的 API 密钥”卡片，点击 **API 密钥** 这一行的“复制”按钮。请保留密钥开头的 `rc-`。上一行的“复制”按钮复制的是接口地址。
 
-## 第一步：获取 `rc-` 开头的 API 密钥
+请妥善保管密钥，不要将它写进 Notebook、发到群里或提交到 Git 仓库。
 
-1. 打开 [AMD AI 开发者计划登录页](https://developer.amd.com.cn/login?returnUrl=)，用手机号、邮箱验证码或微信扫码注册登录（平台限制一人一号）。
-2. 登录后访问 [Token Factory 页面](https://developer.amd.com.cn/radeon/tokenfactory)（或在云控制台顶部导航点击 **TOKEN FACTORY**）。
-   - 如果新账号积分为 0 且页面提示「先兑换任意额度的积分，再创建 API 密钥」，点击右上角头像进入 [账户设置页](https://developer.amd.com.cn/radeon/settings) 就能看到自动生成的 API 密钥，随后刷新 Token Factory 页面就会显示免费额度。如需额外兑换积分，可在中文站把开发者积分兑换为算力券并充进 [积分与用量页](https://developer.amd.com.cn/radeon/activity)（操作细节见 [Token Factory 官方文档](https://amd-aim.github.io/radeon-cloud-docs/guides/token-factory/)）。
-3. 在「您的 API 密钥」卡片里点击 **显示密钥** 并复制以 `rc-` 开头的密钥（不要把密钥发到群里或提交到 Git 仓库）。
-4. 页面上的 **积分兑换** 开关保持关闭就行。实测跑完 13 个完整的叠积木和传送带仿真回合合计只用约 `0.09 pts`，基础免费档（1 pt/天，新用户活动期 5 pts/天）每天够跑上百个回合。
+## 选择模型
 
----
+**同一把密钥可以调用平台上的多个模型，无需逐个申请。** 本教程建议使用 [GLM-5.3-Flash](https://amd-aim.github.io/radeon-cloud-docs/models/glm-5-3-flash/)。
 
-## 第二步：写入配置文件（AUPCloud 与本地通用）
+点击模型卡片，查看弹窗中的 `Model` 字段。配置时请使用这个字段里的名称。
 
-在仓库的 `experiments/` 目录下改两处文件，主程序 `experiments/harness/chat.py` 会直接读取，不需要改代码。
+下表列出了本教程测试过的四个模型。切换模型时，只需修改下方配置中 `"amd"` 的 `model` 和 `settings`。即使使用相同的种子，模型每次给出的动作也可能不同。
 
-### 1. 写入密钥
-
-把 `experiments/.env.example` 复制为 `experiments/.env`（这个文件已被 `.gitignore` 忽略，不会上传到 Git），在末尾加一行：
-
-```bash
-AMD_RC_API_KEY=rc-你的密钥
-```
-
-### 2. 配置首选模型
-
-打开 `experiments/providers.json`，在最前面加一段 `"amd"` 配置（`chat.py` 默认读取第一段）。在 Task03–Task06 真实仿真回合中，**`GLM-5.3-Flash`** 全部通过且最快（单个回合约 25 秒），推荐作为默认配置：
-
-```json
-{
-  "amd": {
-    "url": "https://developer.amd.com.cn/radeon/api/v1/chat/completions",
-    "model": "GLM-5.3-Flash",
-    "key": "AMD_RC_API_KEY",
-    "settings": {"temperature": 0, "max_tokens": 4096, "reasoning_effort": "low"}
-  },
-  "glm": {
-    "url": "https://open.bigmodel.cn/api/paas/v4/chat/completions",
-    "model": "glm-5.3-flash",
-    "key": "GLM_API_KEY",
-    "settings": {"temperature": 0, "max_tokens": 1024, "thinking": {"type": "disabled"}}
-  }
-}
-```
-
-如果想换用平台上的其他免费模型，只改 `model` 和 `settings` 两行即可。以下是四个实测模型的对比（均使用独立评分器核验）：
-
-| 模型（`model` 必填值） | 建议 `settings` | 实测表现（Task03–Task06） |
+| 模型（`model`） | 建议的 `settings` | 仿真实测结果（Task03–Task06） |
 | --- | --- | --- |
-| `GLM-5.3-Flash`（推荐） | `{"temperature": 0, "max_tokens": 4096, "reasoning_effort": "low"}` | Task03 到 Task06 全部通过，单个回合约 25 秒（Task04 种子 16 较复杂，约 2 分钟） |
-| `Qwen4-35B-A3B` | `{"temperature": 0, "max_tokens": 4096, "reasoning_effort": "none"}` | 额度消耗极低（约为上者四分之一），除 Task04 外全部通过 |
-| `DeepSeek-V4.1-Flash` | `{"temperature": 0, "max_tokens": 4096}` | Task03、04 表现稳定，Task05、06 偶发反复查询直至触达轮数上限 |
-| `DeepSeek-V4-Flash` | `{"temperature": 0, "max_tokens": 4096}` | 响应较慢且种子 2 叠放失败，不建议作为默认 |
+| `GLM-5.3-Flash` | `{"temperature": 0, "max_tokens": 4096, "reasoning_effort": "low"}` | 曾通过全部四个任务。另一次复测中，Task03 误报完成，Task04 至 Task06 通过独立评分。 |
+| `Qwen4-35B-A3B` | `{"temperature": 0, "max_tokens": 4096, "reasoning_effort": "none"}` | 除 Task04 外均通过，用量约为 GLM-5.3-Flash 的四分之一。 |
+| `DeepSeek-V4.1-Flash` | `{"temperature": 0, "max_tokens": 4096}` | Task03、Task04 表现稳定。Task05、Task06 有时会反复查询，直到用完允许的调用次数。 |
+| `DeepSeek-V4-Flash` | `{"temperature": 0, "max_tokens": 4096}` | 响应较慢，在种子 2 的叠积木任务中未能完成叠放。 |
 
----
+此前测试的 13 个仿真回合共消耗约 0.09 pts。实际用量取决于模型、输入长度和调用次数，可以在[积分与用量](https://developer.amd.com.cn/radeon/activity)页面查看。
 
-## 第三步：在 Notebook 里试跑真实大模型
+<details>
+<summary>在本教程中配置密钥和模型</summary>
 
-保存上面两个文件后，回到对应 Notebook 运行选做格就能调用真实大模型，不会覆盖主线的预录重放结果：
+在运行 Notebook 的电脑或 AUPCloud 环境中，打开仓库的 `experiments` 目录。
 
-- **Task03（[task03.ipynb](./task03.ipynb)）**：把 `[选做]` 格顶部的 `RUN_LIVE_MODEL = False` 改为 `True` 后运行，程序会让真实大模型在种子 2 上跑一轮叠积木，并打印调用次数和独立评分。
-- **Task04–Task06**：打开各篇文末的 `[选做]` 代码格，取消带 `model` 参数那两行的注释后运行（例如 Task06 的移动传送带任务：`run.py --robot gripper --task belt --seed 3 --latency 1 --decide model`）。
+1. **保存密钥。** 如果还没有 `.env`，将 `.env.example` 复制为 `.env`。如果文件已存在，保留原有内容。在 `.env` 中添加或更新下面这一行，把等号右侧替换为复制的完整密钥。
 
----
+   ```dotenv
+   AMD_RC_API_KEY=rc-你的密钥
+   ```
+
+   如果 JupyterLab 没有显示隐藏文件，可以在终端进入 `experiments` 目录，运行 `ls -a` 查看。使用旧版仓库时，请确认 [Git 忽略规则](../../experiments/.gitignore)中包含 `.env`。
+
+2. **设置默认模型。** 程序默认使用 [providers.json](../../experiments/providers.json) 中的第一家服务商。把下面这段配置插入文件开头的 `{` 之后，保留末尾的逗号和原有配置。`key` 填环境变量名，密钥本身只保存在 `.env` 中。
+
+   ```text
+     "amd": {
+       "url": "https://developer.amd.com.cn/radeon/api/v1/chat/completions",
+       "model": "GLM-5.3-Flash",
+       "key": "AMD_RC_API_KEY",
+       "settings": {"temperature": 0, "max_tokens": 4096, "reasoning_effort": "low"}
+     },
+   ```
+
+</details>
+
+有关可用模型、用量和请求限制的说明，请参阅 [AMD Token Factory 官方文档](https://amd-aim.github.io/radeon-cloud-docs/guides/token-factory/)。
 
 ## 常见问题
 
-1. **报错 `HTTP 404` 或 `model_not_found`**
-   通常是因为照抄了网页模型卡片上的日期后缀（例如把 `DeepSeek-V4.1-Flash` 写成了 `DeepSeek-V4.1-Flash-1017`）。点开模型卡片弹窗，以弹窗里标注的 `Model` 字段为准。
-2. **报错 `没有密钥，环境变量 AMD_RC_API_KEY 是空的`**
-   确认已新建 `experiments/.env`（不要直接改 `.env.example`），密钥等号两侧不要留多余空格或引号，保存文件后重新运行代码格。
-3. **响应很慢，或者模型返回空内容**
-   检查 `settings` 里是否漏写了 `reasoning_effort`。实测 `GLM-5.3-Flash` 漏写或写成 `"none"` 时会进入长思考并把输出长度用完，导致正文为空，必须写 `"low"`。使用 `Qwen4-35B-A3B` 时则写 `"none"` 关闭默认思考。
-4. **报错 `HTTP 429` 或连接超时**
-   `429` 表示触发了每分钟请求上限，等 1 分钟再重跑即可。连接超时请先检查是否开启了电脑代理。
+### 程序提示“没有密钥，环境变量 AMD_RC_API_KEY 是空的”
+
+确认你编辑的是 `experiments/.env`，文件名末尾没有 `.example` 或 `.txt`。密钥不要加引号。程序会优先读取已有的同名环境变量。如果之前设置过这个变量，请检查它的值是否已更新，必要时重新启动 JupyterLab。
+
+### 出现 HTTP 404 或 model_not_found
+
+检查接口地址是否包含 `/radeon/api/v1/chat/completions`，再核对模型卡片中的 `Model` 字段。例如，列表中显示的名称可能是 `DeepSeek-V4.1-Flash-1017`，点开卡片后，`Model` 字段里写的却是 `DeepSeek-V4.1-Flash`。配置时请用后者。
+
+### 响应很慢，或者回复正文为空
+
+先看执行记录中有没有工具调用。模型直接调用工具时，回复正文可以为空。如果既没有正文也没有工具调用，再检查 `max_tokens` 和 `reasoning_effort`。
+
+[GLM-5.3-Flash](https://amd-aim.github.io/radeon-cloud-docs/models/glm-5-3-flash/) 支持 `low`、`medium` 和 `high`，不支持 `none`。本教程建议先用 `low`。[Qwen4-35B-A3B](https://amd-aim.github.io/radeon-cloud-docs/models/qwen4-35b-a3b/) 可以用 `none` 关闭思考。
+
+### 出现 HTTP 429 或连接超时
+
+`429` 可能与请求频率、并发数或每日额度有关。先查看剩余额度。额度用完后，需要等到北京时间次日零点重置。如果仍有额度，暂停其他同时运行的请求，稍后再试。能看到响应头时，按 `Retry-After` 指定的时间等待。详见 [AMD 的请求限制说明](https://amd-aim.github.io/radeon-cloud-docs/api/rate-limits/)。
+
+连接超时时，检查运行 Notebook 的机器能否访问 `developer.amd.com.cn`。如果使用 AUPCloud，请检查云端环境的网络连接。

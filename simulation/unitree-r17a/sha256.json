@@ -1,0 +1,16 @@
+{
+  "meshes/Dex1_base_link.STL": "03f1cb02f94d6b280953f6c5a10da2eab6220ea5c301408d3c4decca66c8cdad",
+  "meshes/Dex1_finger_link_1.STL": "7cd2ff199556e3955547a34c75ed9ea777fb7d704fc98e7318d0f67e4aaedf5a",
+  "meshes/Dex1_finger_link_2.STL": "e8297ce8184c64d34d70cd9d6c7b583fba6a3adae2075523e97fb956ada65eb3",
+  "meshes/Link1.STL": "e766084eb972536eed974f4361028cb51e4b35d0036f152e9bf215c5d62775c0",
+  "meshes/Link2.STL": "d6d9d9aed7c73e837bec198827440533ed5db0fce80e9a7531e9c8b2993720ac",
+  "meshes/Link3.STL": "04870db8eba1cd4ef8f601050586caf63d07e79a053e626438703c453c496778",
+  "meshes/Link4.STL": "c90c7435eadb9cb54a8316666dfbd6eafdbb5fb3e2f32f3f5df3b6757ec06d4c",
+  "meshes/Link5.STL": "4a13ea7e4626827727c0b3a207a8ebd2a6576cde7d52cb14a00317e1b7e2fd00",
+  "meshes/Link6.STL": "10dbf195931d1c2e80672cb5e0572e1fc60925a99b563660833f45a5d04e2c77",
+  "meshes/Link7.STL": "f0b2a96dcb3e7c28f02d404af39c7caceeb6404e8df21c272561c3e08210598d",
+  "meshes/base_link.STL": "75124b266168a63131a737e4d50a497476384d0481a451c4be25bab2568e76ed",
+  "meshes/dex1_col_1.stl": "5edf010f581635fcb4a79fe20cda65a96c95138112ab91d7e79629980f535c92",
+  "meshes/dex1_col_2.stl": "0d791ffb8b438bc4a5fd937eab383db4daa62685a73982e852cc559623036ba9",
+  "scene.xml": "05dfb9a9798adca9cb52eb4559ccf041ec87ae2933822d1a5158db3cc99d088a"
+}

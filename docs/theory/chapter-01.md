@@ -136,6 +136,8 @@ Harness 承担的工作可以分为五个方面。[第 2 章](./chapter-02.md)�
 
 学完本教程，读者应当能够搭建一个机器人智能体，让它完成一个任务，在它失败时找出原因，修改技能或策略，并用证据说明这次修改是否有效。
 
+本章有两项随章实验，任选一项即可。你可以让 [SO-101 叠积木](../simulation/experiment-01.md)，也可以让 [R1-7A 把马克笔放进笔盒](../simulation/unitree-r17a/experiment-01.md)。两项实验都会用独立的评分器检查结果，再从执行记录中查找失败的原因。
+
 ## 参考文献
 
 1. SenseNova Joint Research Team, Cai Z, Cao Z, 等. [Has GPT-6-Astra Achieved Embodied Intelligence?](https://arxiv.org/abs/2610.22471). arXiv:2610.22471, 2026.

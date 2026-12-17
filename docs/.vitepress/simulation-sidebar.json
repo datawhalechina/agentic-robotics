@@ -1,12 +1,12 @@
 [
   {
-    "text": "仿真实验",
+    "text": "随章实验总览",
+    "link": "/simulation/"
+  },
+  {
+    "text": "SO-101 · 叠积木与动态抓取",
     "collapsed": false,
     "items": [
-      {
-        "text": "总览",
-        "link": "/simulation/"
-      },
       {
         "text": "实验准备与运行说明",
         "link": "/simulation/setup"
@@ -38,6 +38,28 @@
       {
         "text": "实验 7 技能",
         "link": "/simulation/experiment-07"
+      }
+    ]
+  },
+  {
+    "text": "R1-7A · 整理马克笔",
+    "collapsed": false,
+    "items": [
+      {
+        "text": "系列首页",
+        "link": "/simulation/unitree-r17a/"
+      },
+      {
+        "text": "实验准备",
+        "link": "/simulation/unitree-r17a/setup"
+      },
+      {
+        "text": "实验 1 评分器和执行记录",
+        "link": "/simulation/unitree-r17a/experiment-01"
+      },
+      {
+        "text": "原子技能与默认参数（选读）",
+        "link": "/simulation/unitree-r17a/skills"
       }
     ]
   }

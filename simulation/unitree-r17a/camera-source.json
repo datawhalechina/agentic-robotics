@@ -1,0 +1,14 @@
+{
+  "repository": "https://github.com/google-deepmind/mujoco_menagerie",
+  "revision": "c78175e250ba36b0c131b8886bdce64eb77bb22a",
+  "directory": "i2rt_yam",
+  "sha256": {
+    "LICENSE": "dc46c3a7dc48221aa783e634d15db0f816ba83ba5cdb77bbaa91525c61c7552f",
+    "assets/linear_4310/d405_wrist_linear_4310.stl": "f01bcd92b447c3a44c1ad9345367628d4157fe4c07b545ccbf9bc4ae81115112"
+  },
+  "bracket": {
+    "source": "https://github.com/unitreerobotics/xr_teleoperate/blob/main/Device.md#523-g1-wrist-realsense-d405",
+    "url": "https://drive.usercontent.google.com/download?id=1YmQHXSf-elHDRNwJMGQlAI7aqd9TGmN5&export=download&confirm=t",
+    "sha256": "72fcb32dab397a27a2fe6681d85cd99651fe48fc5550db22063dffb18d9009de"
+  }
+}

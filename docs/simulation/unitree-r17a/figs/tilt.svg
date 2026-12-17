@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="416" viewBox="0 0 720 416"
+     role="img" aria-labelledby="title">
+  <title id="title">从侧面看笔的倾角（示意）</title>
+  <defs>
+    <style>
+      text { font-family: Arial, Helvetica, "Noto Sans CJK SC", "PingFang SC", "Microsoft YaHei", sans-serif; }
+    </style>
+    <linearGradient id="barrel">
+      <stop stop-color="#dde6ee"/>
+      <stop offset=".18" stop-color="#ffffff"/>
+      <stop offset=".74" stop-color="#ffffff"/>
+      <stop offset="1" stop-color="#dde6ee"/>
+    </linearGradient>
+  </defs>
+  <rect width="720" height="416" fill="#ffffff"/>
+  <rect x="20" y="20" width="680" height="376" rx="14" fill="#f6f3e9"/>
+  <rect x="36" y="36" width="648" height="344" rx="10" fill="#ffffff"/>
+
+  <g transform="translate(220 347)">
+    <path d="M0 0 V-150 A150 150 0 0 1 120 -90 Z" fill="#f6ead5"/>
+
+    <!-- 模型每毫米画 2.8 个单位。笔轴朝向右上方，方向向量为 (0.8, -0.6)。 -->
+    <g transform="matrix(.6 .8 -.8 .6 0 0)" stroke="#396282" stroke-linejoin="round">
+      <path d="M-14 -11.2 V-84 L-21 -88.2 V-420 H21 V-88.2 L14 -84 V-11.2 Z"
+            fill="url(#barrel)" stroke-width="2.4"/>
+      <path d="M-13 0 L-14 -2.24 V-11.2 H14 V-2.24 L13 0 Z
+               M-21 -420 V-428.96 L-20 -431.2 H20 L21 -428.96 V-420 Z"
+            fill="#4780c2" stroke-width="2.4"/>
+      <path d="M-14 -84 H14 L21 -88.2 H-21 Z" fill="#dde6ee" stroke-width="1.6"/>
+      <path d="M-21 -347.2 H21" stroke-width="2.4"/>
+    </g>
+
+    <g fill="none" stroke-linecap="round">
+      <path d="M0 -150 A150 150 0 0 1 120 -90" stroke="#ffffff" stroke-width="9"/>
+      <path d="M0 -150 A150 150 0 0 1 120 -90" stroke="#9a6825" stroke-width="5"/>
+    </g>
+
+    <path d="M0 0 V-42" stroke="#ffffff" stroke-width="8"/>
+    <path d="M-2.5 0 V-268 L-10 -265 L0 -292 L10 -265 L2.5 -268 V0 Z" fill="#2c6a5b"/>
+    <path transform="matrix(.6 .8 -.8 .6 0 0)"
+          d="M-3.5 0 V-407.2 L-11 -404.2 L0 -431.2 L11 -404.2 L3.5 -407.2 V0 Z"
+          fill="#1d3b34" stroke="#ffffff" stroke-width="2" stroke-linejoin="round"/>
+    <circle r="7" stroke="#ffffff" stroke-width="2.5" fill="#1d3b34"/>
+  </g>
+
+  <g fill="#1d3b34">
+    <text x="192" y="94" text-anchor="end" font-size="30" font-weight="600">竖直向上</text>
+    <text x="304" y="177" text-anchor="middle" font-size="32" font-weight="600">倾角</text>
+    <text x="600" y="98" font-size="30" font-weight="400">粗端</text>
+    <text x="188" y="357" text-anchor="end" font-size="30" font-weight="400">细端</text>
+    <path d="M405 208.25 L438 252.25 H492" fill="none" stroke="#496358" stroke-width="2.5"/>
+    <text x="506" y="263" font-size="30" font-weight="600">笔轴方向</text>
+  </g>
+</svg>

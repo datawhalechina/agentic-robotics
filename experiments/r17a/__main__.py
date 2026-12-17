@@ -1,0 +1,78 @@
+"""R1-7A 教学实验。先运行，再看记录，最后独立评分。"""
+import argparse
+from concurrent.futures import ProcessPoolExecutor
+import json
+from pathlib import Path
+import sys
+import tempfile
+
+HERE = Path(__file__).resolve().parent
+SIM = HERE.parents[1] / "simulation/unitree-r17a"
+sys.path[:0] = [str(SIM/"penlab"), str(SIM), str(HERE.parent)]
+from cases import CASES, YAW_OFFSETS_DEG, run_case
+from parameters import DEFAULT, load_config
+
+
+def run(args):
+    chosen = [c for c in CASES if args.chapter == c.chapter]
+    if args.out:
+        root = args.out
+        root.mkdir(parents=True, exist_ok=False)
+    else:
+        (HERE/"out").mkdir(exist_ok=True)
+        root = Path(tempfile.mkdtemp(prefix="course-", dir=HERE/"out"))
+    print(f"本次记录保存在 {root}", flush=True)
+    spec = dict(fixed_grid=True, route=args.route, calibration=args.calibration, seed=args.seed,
+                chapter=args.chapter, delay=0, views=args.views,
+                cases=[f"{c.chapter}/{c.name}" for c in chosen])
+    spec.update(contrast=args.contrast, yaw_offsets_deg=YAW_OFFSETS_DEG[args.contrast])
+    (root/"run.json").write_text(json.dumps(spec, indent=2)+"\n")
+    with ProcessPoolExecutor(max_workers=args.jobs) as pool:
+        tasks = [pool.submit(run_case, root, c, args.seed, args.views,
+                             args.calibration, args.route, args.contrast) for c in chosen]
+        for task in tasks:
+            folder = task.result()
+            data = json.loads((folder/"log.json").read_text())
+            print(folder.relative_to(root), data["lesson"]["instruction"],
+                  [s["status"] for s in data["steps"]], flush=True)
+    print(f"查看记录或评分：{sys.executable} -B {HERE} show {root}（将 show 换成 score 或 verify）")
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    commands = parser.add_subparsers(dest="action", required=True)
+    start = commands.add_parser("run", help="运行实验 1，输出目录不能已存在")
+    start.add_argument("chapter", type=int, choices=(1,), help="实验编号")
+    start.add_argument("--seed", type=int, default=903)
+    start.add_argument("--route", choices=("compact", "baseline"), default="compact",
+                       help="抓放路线。baseline 复现原先的关节插值对照")
+    start.add_argument("--views", type=int, choices=(1, 2), default=2, help="仅控制实验 1 空盒测量视角数")
+    start.add_argument("--contrast", choices=tuple(YAW_OFFSETS_DEG), default="angle",
+                       help="实验 1 默认比较放笔角度。选 center 可比较沿用初始坐标和用照片重新定位笔盒的结果")
+    start.add_argument("--jobs", type=int, choices=range(1, 5), default=1)
+    start.add_argument("--out", type=Path)
+    start.add_argument("--config", type=Path, default=DEFAULT, help="控制端标定文件")
+    for op in ("show", "score", "verify"):
+        command = commands.add_parser(op)
+        command.add_argument("root", type=Path)
+        command.add_argument("--json", action="store_true")
+    args = parser.parse_args()
+    if args.action == "run":
+        if args.seed < 0:
+            parser.error("种子必须非负")
+        if args.out and args.out.exists():
+            parser.error("已存在该路径，请换新目录或省略 --out")
+        try:
+            args.calibration = load_config(args.config)
+        except (ValueError, OSError) as exc:
+            parser.error(str(exc))
+        return run(args)
+    from review import review
+    try:
+        return review(args.root, args.action, args.json)
+    except (ValueError, AssertionError, OSError, KeyError) as exc:
+        parser.error(f"检查记录时出错，{exc}")
+
+
+if __name__ == "__main__":
+    sys.exit(main())

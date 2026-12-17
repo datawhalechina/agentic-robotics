@@ -1,0 +1,17 @@
+{
+  "repository": "https://github.com/robots-hub/simulation-assets.git",
+  "revision": "defd3b1cda9c887be1bd56cafe8ee68f6ac83dad",
+  "sha256": {
+    "simulation_assets/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "simulation_assets/objects/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "simulation_assets/objects/markers.py": "41a2d011548c7ccca37653102f1a834d3aa3ce9d2c46732f93545db9f6ddc640",
+    "simulation_assets/scenes/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "simulation_assets/scenes/marker_sort/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "simulation_assets/scenes/marker_sort/__main__.py": "aeacf3d61689e6eedb7215c7c01a762ea42e44817146c31934760b5997490891",
+    "simulation_assets/scenes/marker_sort/configs/default.json": "d855b9c654a2184bdd09e3d4497d038a262f0354d12db717e4c5f9f795475e00",
+    "simulation_assets/scenes/marker_sort/configs/drops.json": "92d4ea3373e9a00c98fcc753811cc7fb2f6f6f69a0522b8321785bcb6997367f",
+    "simulation_assets/scenes/marker_sort/configs/single.json": "7acf622f030cf31fbde174a35efc90cea593b3b05a94927e0e4de4cb72971ad4",
+    "simulation_assets/scenes/marker_sort/configs/turn15.json": "c169b8ff4574f0ca3403324a62093159ae11066c6a1701e38b986bf5b788e46d",
+    "simulation_assets/scenes/marker_sort/scene.py": "eb2a386ca8e0670ead72f1209be058cdae025dff69503448f8732370de7c617c"
+  }
+}

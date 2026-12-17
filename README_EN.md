@@ -27,7 +27,7 @@
 </p>
 
 > [!NOTE]
-> All 13 chapters and the first seven simulation labs are available. More labs and projects with physical robots are in development.
+> All 13 chapters, SO-101 Labs 1–7 and [R1-7A Lab 1](docs/simulation/unitree-r17a/experiment-01.md) are available in Chinese. More labs and projects with physical robots are in development.
 
 ## About the course
 
@@ -35,7 +35,7 @@
 
 A large language model (LLM) can understand that instruction. But suppose the red block slips out of the gripper as the arm moves across the table. The arm still reaches its destination and opens an empty gripper. How can the model tell what went wrong?
 
-In **Agentic Robotics**, you’ll build a system that can recover from a dropped block and use the experience to improve future attempts.
+In **Agentic Robotics**, you’ll learn how to check a robot’s work and improve its next attempt. You’ll practice by stacking blocks with the SO-101 and putting markers away with the R1-7A.
 
 **During a task**, the agent uses feedback to decide what to do next. A program sends the model a fresh camera image. If the model sees the red block on the table, it can ask the arm to pick it up again. The program checks that the block is within reach, issues the command, and then checks whether the gripper has a secure hold.
 
@@ -47,22 +47,25 @@ You can apply these design principles across models, frameworks, and robot platf
 
 ## Simulation Demos
 
-**SO-101 · How does the arm pick up a block on a moving conveyor belt?**
+### SO-101 · How does the arm pick up a block on a moving conveyor belt?
 
-[<img src="docs/public/demos/so101-belt-en.gif" alt="The left gripper misses the moving block. The right gripper catches it and stacks it on the green one." width="804" />](docs/simulation/experiment-06.md)
+<p align="center">
+  <a href="docs/simulation/experiment-06.md"><img src="docs/public/demos/so101-belt-en.gif" alt="The left gripper misses the moving block. The right gripper catches it and stacks it on the green one." width="560" /></a>
+</p>
 
 The dashed outline on the left shows where the red block started. By the time the gripper closes, the block has moved outside the outline. On the right, the arm adjusts its aim as the block moves and picks it up.
 
-[Try Lab 6 in Chinese](docs/simulation/experiment-06.md) · [View the key frame](docs/public/demos/so101-belt-en.png)
+[SO-101 labs](docs/simulation/index.md#so-101-实验路线) · [Setup](docs/simulation/setup.md) · [Lab 6](docs/simulation/experiment-06.md) (in Chinese)
 
-<details>
-<summary><b>R1-7A · How can we tell if the arm put the marker away correctly?</b></summary>
+### R1-7A · How can we tell if the arm put the marker away correctly?
 
-<img src="docs/public/demos/r17a-marker-en.gif" alt="The marker on the left gets stuck in the grid. The one on the right reaches the bottom of the case." width="804" />
+<p align="center">
+  <a href="docs/simulation/unitree-r17a/experiment-01.md"><img src="docs/public/demos/r17a-marker.gif" alt="The marker catches on a divider in A and reaches the bottom of the case in B." width="560" /></a>
+</p>
 
-The arm’s control program reports “Done” in both runs, but the results are different. On the left, the marker’s square barrel is misaligned with the slot and catches on the grid when the gripper opens. On the right, the marker drops all the way to the bottom of the case.
+The gripper opens in both runs. Look closely at the blue cap. It sits higher on the left (A) than on the right (B). Why did only B pass the placement check? In Lab 1, we’ll compare the two execution logs to find out.
 
-</details>
+[R1-7A series](docs/simulation/unitree-r17a/index.md) · [Setup](docs/simulation/unitree-r17a/setup.md) · [Lab 1](docs/simulation/unitree-r17a/experiment-01.md) (in Chinese)
 
 ## Who this course is for
 
@@ -72,16 +75,16 @@ You should know basic Python and be familiar with how LLMs call tools. No prior 
 
 ## Getting started
 
-You can run the simulations without a physical robot, a dedicated GPU, or an API key. The first two labs run without an LLM. From Lab 3 onward, you can replay recorded model decisions or use your own API key to call a model.
+You can run the simulations without a physical robot, a dedicated GPU, or an API key. R1-7A Lab 1 and the first two SO-101 labs run without an LLM. From SO-101 Lab 3 onward, you can replay recorded model decisions or use your own API key to call a model.
 
-- **Read and experiment.** Start with [Chapter 1](docs/theory/chapter-01.md) and work through the [simulation labs](docs/simulation/index.md) alongside the first seven chapters. In [Lab 1](docs/simulation/experiment-01.md), the script prints "Done" even when the blocks aren’t stacked. Use the independent evaluator to find a failed run, then trace the failure back to a specific step in the log.
+- **Read and experiment.** Start with [Chapter 1](docs/theory/chapter-01.md) and work through the [simulation labs](docs/simulation/index.md) alongside the first seven chapters. For Chapter 1, choose between [stacking blocks with the SO-101](docs/simulation/experiment-01.md) and [putting a marker away with the R1-7A](docs/simulation/unitree-r17a/experiment-01.md). In either lab, use an independent evaluator to check the result, then compare the execution logs to trace a failure back to a specific step.
 - **Start with a Jupyter notebook.** Follow the [SO-101 study guide](team-learning/01-harness-so101/README.md) to run the [setup notebook](team-learning/01-harness-so101/00_setup.ipynb). The six tasks follow Chapters 1–6. You’ll start by stacking blocks on a table and finish by picking up a moving block from a conveyor belt.
 
 ## What you’ll learn
 
 - **Tool calls (Chapter 2).** Expose actions such as moving the arm and closing the gripper as tools. Reject a command if the target lies outside the arm’s reach.
 - **Orchestration and recovery (Chapters 3–4).** Use the outcome of each action to decide what to do next. When a grasp fails or a command times out, work out whether to retry, check the robot’s state, or stop.
-- **Memory and control (Chapters 5–6).** If the gripper bumps a block, can the robot still rely on its last known position? To pick up a block from a conveyor belt, let the model choose the target while a faster control loop tracks it and guides the grasp.
+- **Memory and control (Chapters 5–6).** If the gripper bumps an object, can the robot still rely on its last known position? Once the model selects an object on a moving conveyor belt, how can a faster control loop track it and guide the grasp?
 - **Reusable skills (Chapters 7–8).** Turn a successful approach into a skill and document when it works. When you fix a failure, rerun earlier tests to see whether the change broke anything else.
 - **Evaluation (Chapter 9).** Find cases where the evaluator incorrectly reports success. If one grasp succeeds more often than another, how much of the difference could be due to chance?
 - **Policy training (Chapters 10–12).** Adjusting grip force can be hard to express as a set of rules. Learn how an agent can help collect and curate training data, build simulated environments, and train a robot policy.
@@ -89,13 +92,13 @@ You can run the simulations without a physical robot, a dedicated GPU, or an API
 
 ## Course guide
 
-[Read online](https://datawhalechina.github.io/agentic-robotics/en/) · [Chapter outlines](docs/theory/index.md) · [Simulation setup](docs/simulation/setup.md) · [Study group](team-learning/README.md)
+[Read online](https://datawhalechina.github.io/agentic-robotics/en/) · [Chapter outlines](docs/theory/index.md) · [SO-101 setup](docs/simulation/setup.md) · [R1-7A setup](docs/simulation/unitree-r17a/setup.md) · [Study group](team-learning/README.md)
 
 Each chapter opens with the questions it addresses and ends with a summary and references. Most numerical examples are illustrative. For experimental results, we provide the paths to the scripts used to obtain them.
 
 | Chapter | Topics | Lab |
 | --- | --- | --- |
-| [1. Introduction](docs/theory/chapter-01.md) | Robot agents, the harness, and how to learn from a run | [Checking the stack](docs/simulation/experiment-01.md) |
+| [1. Introduction](docs/theory/chapter-01.md) | Robot agents, the harness, and how to learn from a run | [SO-101 · Stacking blocks](docs/simulation/experiment-01.md) or [R1-7A · Placing a marker](docs/simulation/unitree-r17a/experiment-01.md) |
 | **Part I · Building the harness** | | |
 | [2. Tools and preconditions](docs/theory/chapter-02.md) | Tool interfaces, argument checks, and robot adapters | [Checking commands](docs/simulation/experiment-02.md) |
 | [3. Orchestration](docs/theory/chapter-03.md) | Breaking tasks into steps and handing control between code and an LLM | [Using feedback](docs/simulation/experiment-03.md) |

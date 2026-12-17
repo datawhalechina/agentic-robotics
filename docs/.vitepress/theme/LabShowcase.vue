@@ -15,15 +15,15 @@ const labs = computed(() => en.value ? [
     title: 'How does the arm pick up a block on a moving conveyor belt?',
     body: 'The dashed outline on the left shows where the red block started. By the time the gripper closes, the block has moved outside the outline. On the right, the arm adjusts its aim as the block moves and picks it up.',
     note: 'First 12 s · 2× · 8.2 s loop',
-    still: true, link: '/simulation/experiment-06.html', action: 'Try Lab 6 (Chinese)',
+    link: '/simulation/experiment-06.html', action: 'Try Lab 6 (Chinese)',
     alt: 'The left gripper closes on empty space. The right one catches the red block and stacks it on the green one.'
   }, {
-    name: 'R1-7A', topic: 'Task evaluation', file: 'r17a-marker-en',
+    name: 'R1-7A', topic: 'Task evaluation', file: 'r17a-marker',
     title: 'How can we tell if the arm put the marker away correctly?',
-    body: 'The arm’s control program reports “Done” in both runs, but the results are different. On the left, the marker’s square barrel is misaligned with the slot and catches on the grid when the gripper opens. On the right, the marker drops all the way to the bottom of the case.',
-    note: 'Slow-motion release · 8 s loop',
-    still: false, link: '/demos/r17a-marker-en.gif', action: 'View full-size GIF',
-    alt: 'The marker on the left gets stuck in the grid. The one on the right reaches the bottom of the case.'
+    body: 'The gripper opens in both runs. Look closely at the blue cap. It sits higher on the left (A) than on the right (B). Why did only B pass the placement check? In Lab 1, we’ll compare the two execution logs to find out.',
+    note: 'Slow-motion release · 9 s loop',
+    link: '/simulation/unitree-r17a/experiment-01.html', action: 'Try R1-7A Lab 1 (Chinese)',
+    alt: 'The marker catches on a divider in A and reaches the bottom of the case in B.'
   }
 ] : [
   {
@@ -31,27 +31,22 @@ const labs = computed(() => en.value ? [
     title: '机械臂怎样抓住传送带上的积木？',
     body: '左图中的虚线框标出了红色积木最初的位置。等夹爪合拢时，积木已经移到了框外。右图中，机械臂根据积木的位置不断调整抓取点，顺利抓住了积木。',
     note: '前 12 秒 · 两倍速 · 每轮 8.2 秒',
-    still: true, link: '/simulation/experiment-06.html', action: '动手做实验 6 · 分层系统',
+    link: '/simulation/experiment-06.html', action: '动手做实验 6 · 分层系统',
     alt: '左侧夹爪抓空，右侧夹爪将红色积木叠在绿色积木上'
   }, {
     name: 'R1-7A', topic: '任务判定', file: 'r17a-marker',
     title: '怎样判断机械臂有没有把马克笔放好？',
-    body: '两次实验中，机械臂的控制程序都显示“完成”，实际结果却不一样。左图中，笔杆没有和方孔对齐，松开夹爪后就卡在了格栅上。右图中的笔则顺利落到了盒底。',
-    note: '松爪时慢放 · 每轮 8 秒',
-    still: false, link: '/demos/r17a-marker.gif', action: '查看原图',
-    alt: '左图中的马克笔卡在格栅上，右图中的马克笔落到了盒底'
+    body: '两次放笔时，机械臂都松开了夹爪。仔细看，左图（A）中的蓝色笔帽比右图（B）高出一截。为什么评分器只判定 B 组把笔放好了？在实验 1 中，我们会对照两次放笔的执行记录，找出原因。',
+    note: '松开夹爪时慢放 · 每轮 9 秒',
+    link: '/simulation/unitree-r17a/experiment-01.html', action: '动手做 R1-7A 实验 1',
+    alt: 'A 组的蓝笔卡在隔条上，B 组的蓝笔落到盒底'
   }
 ])
 const lab = computed(() => labs.value[selected.value])
 const dimensions = computed(() => lab.value.name === 'R1-7A'
-  ? { width: 644, height: 300 }
+  ? { width: 700, height: 330 }
   : { width: 804, height: 374 })
-const media = computed(() => withBase('/demos/' + lab.value.file + (motion.value || !lab.value.still ? '.gif' : '.png')))
-// For GIF-only demos the browser can draw the first frame without a separate poster.
-const poster = ref<HTMLCanvasElement>()
-function drawPoster(event: Event) {
-  poster.value?.getContext('2d')?.drawImage(event.target as HTMLImageElement, 0, 0)
-}
+const media = computed(() => withBase('/demos/' + lab.value.file + (motion.value ? '.gif' : '.png')))
 </script>
 
 <template>
@@ -67,8 +62,7 @@ function drawPoster(event: Event) {
     <div class="comparison">
       <figure>
         <a :href="withBase(lab.link)" :aria-label="lab.action">
-          <canvas v-if="!lab.still" v-show="!motion" ref="poster" v-bind="dimensions" role="img" :aria-label="lab.alt" />
-          <img v-show="motion || lab.still" @load="drawPoster" :key="media" :src="media" :alt="lab.alt" v-bind="dimensions" />
+          <img :key="media" :src="media" :alt="lab.alt" v-bind="dimensions" />
         </a>
         <figcaption>
           <button class="toggle" @click="motion = !motion">
@@ -87,7 +81,8 @@ function drawPoster(event: Event) {
         <a :href="withBase(lab.link)">{{ lab.action }} <span aria-hidden="true">→</span></a>
       </div>
     </div>
-    <p class="foot">{{ en ? 'Annotations were added after each run. The final frame reports the independent score for the full trial.' : '图中的标记都是在回放时加上的。动图的最后一帧显示独立评分器对整个回合的判定结果。' }}</p>
+    <p v-if="selected === 0" class="foot">{{ en ? 'Annotations were added after each run. The final frame reports the independent score for the full trial.' : '图中的标记都是在回放时加上的。动图的最后一帧显示独立评分器对整个回合的判定结果。' }}</p>
+    <p v-else class="foot">{{ en ? 'The last frame hides the arm so you can compare the markers. The scorer reports whether each placement passed.' : '最后一帧隐藏了机械臂，方便比较两组笔帽的高度。下方的“placed”是评分器给出的放笔结果。' }}</p>
   </section>
 </template>
 
@@ -104,7 +99,7 @@ function drawPoster(event: Event) {
 .kind,figcaption,.foot {font-size:13px;color:var(--vp-c-text-2);line-height:1.55}
 .comparison {display:grid;grid-template-columns: 1.72fr 1fr;gap:5%;align-items:center}
 figure {margin:0;min-width:0}
-figure img,figure canvas {display:block;border-radius:10px;width:100%;height:auto;border:1px solid var(--vp-c-divider)}
+figure img {display:block;border-radius:10px;width:100%;height:auto;border:1px solid var(--vp-c-divider)}
 figcaption {gap:8px; margin-top:12px;flex-wrap:wrap}
 .toggle {gap:5px;color:var(--vp-c-brand-1);font-weight:600;min-height:32px}
 .copy h2 {font-size:clamp(23px,2.1vw,30px); line-height:1.37;font-weight:680;letter-spacing:-.02em;text-wrap:balance}

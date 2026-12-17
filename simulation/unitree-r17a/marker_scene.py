@@ -1,0 +1,57 @@
+"""把独立的马克笔场景装到 R1-7A 上，配置机械臂初始姿态和腕部相机。"""
+from pathlib import Path
+import xml.etree.ElementTree as ET
+
+import wrist_camera as wrist
+from assets import check, marker_library
+
+marker_library()
+from simulation_assets.scenes.marker_sort import scene
+from simulation_assets.objects.markers import vec
+
+
+# 离桌观察姿态，不改厂商关节或驱动增益。
+HOME = (1.34, 2.29, 2.5, -1.18, -.49, -.41, -1.52, .023, .023)
+
+
+def build(config, wrist_profile=wrist.DEFAULT):
+    directory = check()
+    root = ET.parse(directory / "scene.xml").getroot()
+    for elem in root.findall("include") + root.findall("keyframe"):
+        root.remove(elem)
+    root.find("compiler").set("meshdir", str(directory / "meshes"))
+    for body in root.iter("body"):
+        body.set("gravcomp", "1")
+    root.find(".//site[@name='ee']").set("rgba", "0 0 0 0")
+    for geom in root.findall(".//geom[@material]"):
+        if geom.get("mesh", "").startswith("Dex1_finger"):
+            geom.attrib.pop("material")
+            geom.set("rgba", ".11 .14 .17 1")
+    wrist.attach(root, wrist_profile)
+    for parent, tags in [("worldbody", ("light", "camera", "geom")),
+                         ("asset", ("texture", "material[@name='groundplane']"))]:
+        for tag in tags:
+            for elem in root.find(parent).findall(tag):
+                root.find(parent).remove(elem)
+    root.set("model", "marker_sort")
+    files = scene.populate(root, config, wrist.buffer_size(wrist_profile))
+    if wrist_profile == wrist.D405:
+        import wrist_housing
+        # 机械臂 STL 留在缓存里，相机的分色网格随导出的 scene.xml 一起保存。
+        directory = Path(root.find("compiler").attrib.pop("meshdir"))
+        for mesh in root.findall("asset/mesh[@file]"):
+            mesh.set("file", str(directory / mesh.get("file")))
+        wrist_housing.attach(root, files)
+    # 显式保存 home，方便从导出的 XML 恢复关节角、指距和自由物体位姿。
+    qpos = list(HOME)
+    for body in root.findall("worldbody/body"):
+        if body.find("freejoint") is not None:
+            qpos.extend(map(float, (body.get("pos") + " " + body.get("quat")).split()))
+    ET.SubElement(ET.SubElement(root, "keyframe"), "key", name="home",
+                  qpos=vec(qpos), ctrl=vec(HOME))
+    ET.indent(root)
+    return ET.tostring(root, encoding="unicode"), files
+
+
+def initial(model):
+    return scene.initial(model, key="home")

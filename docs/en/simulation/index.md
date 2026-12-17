@@ -4,7 +4,9 @@ editLink: false
 ---
 # Simulation labs
 
-[中文实验总览](../../simulation/index.md)
+[All seven SO-101 labs and R1-7A Lab 1 (in Chinese)](../../simulation/index.md)
+
+Start Chapter 1 with [SO-101 block stacking](../../simulation/experiment-01.md) or [R1-7A marker placement](../../simulation/unitree-r17a/experiment-01.md). Both labs are in Chinese and run without an API key.
 
 A program controls the arm in both simulations. After each run, an independent evaluator checks whether the arm completed the task. The final frame shows the result.
 
@@ -18,10 +20,8 @@ The dashed outline on the left shows where the red block started. By the time th
 
 ## R1-7A · How can we tell if the arm put the marker away correctly?
 
-<img src="../../public/demos/r17a-marker-en.gif" alt="The marker on the left gets stuck in the grid. The one on the right reaches the bottom of the case." width="804" style="width:804px;max-width:100%;max-height:none;height:auto" />
+<img src="../../public/demos/r17a-marker.gif" alt="The marker catches on a divider in A and reaches the bottom of the case in B." width="700" />
 
-The arm’s control program reports “Done” in both runs, but the results are different. On the left, the marker’s square barrel is misaligned with the slot and catches on the grid when the gripper opens. On the right, the marker drops all the way to the bottom of the case.
+The gripper opens in both runs. Look closely at the blue cap. It sits higher on the left (A) than on the right (B). Why did only B pass the placement check? In Lab 1, we’ll compare the two execution logs to find out.
 
-[View full-size GIF](../../public/demos/r17a-marker-en.gif)
-
-[All seven SO-101 labs](../../simulation/index.md)
+[R1-7A series](../../simulation/unitree-r17a/index.md) · [Setup](../../simulation/unitree-r17a/setup.md) · [Lab 1 · Scoring and execution logs](../../simulation/unitree-r17a/experiment-01.md) (in Chinese)

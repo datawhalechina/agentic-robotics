@@ -1,0 +1,88 @@
+"""Wrist observations in the fixed-fixture workspace. Units are metres and radians."""
+import numpy as np
+
+from skill import pose
+from vision import MOUNT, K, LENS, plane, from_bands
+
+# Measured reference RGB under the work light. No unique serial numbers.
+SWATCH = {"red": (224, 40, 50), "blue": (10, 125, 175), "purple": (89, 58, 130)}
+
+
+def optical(obs, cal):
+    p, r = pose(obs.joints)
+    return p + r @ (MOUNT[:, 3] + [cal.dx, 0, 0]), r @ MOUNT[:, :3]
+
+
+def pixels(points, camera):
+    origin, rotation = camera
+    d = (points-origin) @ rotation
+    x, y = (d[..., :2]/d[..., 2:]).T
+    k1, k2, p1, p2, k3 = LENS["dist"]
+    r = x*x+y*y
+    f = 1+r*(k1+r*(k2+k3*r))
+    uv = np.stack((f*x + 2*p1*x*y+p2*(r+2*x*x),
+                   f*y + 2*p2*x*y+p1*(r+2*y*y)), axis=-1)
+    return uv*K.diagonal()[:2]+K[:2, 2]
+
+
+def centers(cal):
+    c, s = np.cos(cal.yaw), np.sin(cal.yaw)
+    i = np.arange(24)
+    return cal.box + (cal.pitch_mm/1000)*np.column_stack((i%4-1.5, i//4-2.5)) @ [[c, s], [-s, c]]
+
+
+def color_pixels(rgb, color):
+    # Ratios reject neutral plastic and preserve the hue in shadow.
+    ref = np.array(SWATCH[color], float)
+    mx = rgb.max(axis=-1)
+    valid = (mx > 66) & ((mx-rgb.min(axis=-1)) > 43)
+    v, u = np.where(valid)
+    diff = rgb[v, u] / mx[v, u, None] - ref/ref.max()
+    return np.column_stack((u, v))[np.max(abs(diff), axis=1) < .135]
+
+
+def components(uv):
+    # Flood fill only the coarse cells actually touched by coloured pixels.
+    cells = {}
+    for i, pair in enumerate(uv//4):
+        cells.setdefault(tuple(pair), []).append(i)
+    while cells:
+        todo = [next(iter(cells))]
+        indices = []
+        while todo:
+            x, y = todo.pop()
+            if (x, y) not in cells:
+                continue
+            indices.extend(cells.pop((x, y)))
+            todo.extend((x+i, y+j) for i in (-1, 0, 1) for j in (-1, 0, 1))
+        if len(indices) >= 38:
+            yield uv[indices]
+
+
+def candidates(obs, cal):
+    camera = optical(obs, cal)
+    r, g, b = obs.rgb.transpose(2, 0, 1)
+    plastic = (r > 232) & (g > 232) & (b > 225)
+    result = []
+    for color in SWATCH:
+        uv = color_pixels(obs.rgb, color)
+        blobs = [p for p in components(uv) if np.ptp(p, axis=0).max() < 38]
+        for i, p in enumerate(blobs):
+            for q in blobs[:i]:
+                item = from_bands(np.vstack((p, q)), plastic, *camera, [.089, .069])
+                if item is not None and continuous_barrel(item, plastic, camera):
+                    result.append(dict(item, color=color, frame=obs.time, index=len(result)))
+    return result
+
+
+
+def continuous_barrel(item, plastic, camera):
+    """Reject spurious pairings across adjacent markers of the same colour."""
+    c, s = np.cos(item["angle"]), np.sin(item["angle"])
+    # Two narrow stripes on either side of the printed centre line.
+    offsets = np.mgrid[-40:41:4, -4:5:8].reshape(2, -1).T
+    xy = item["xy"] + .001*offsets @ [[c, s], [-s, c]]
+    u, v = np.rint(pixels(np.c_[xy, np.full(len(xy), .015)], camera)).astype(int).T
+    if u.min() < 0 or v.min() < 0 or u.max() >= plastic.shape[1] or v.max() >= plastic.shape[0]:
+        return False
+    return np.mean(plastic[v, u]) > .75

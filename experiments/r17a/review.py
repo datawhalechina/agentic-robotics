@@ -71,7 +71,7 @@ def display(key, log):
     for step in log["steps"]:
         print(" ", step["status"])
         if "contrast" in step:
-            print("  对照", step["contrast"], "规划偏角", step["yaw_offset_deg"], "°")
+            print("  对照", step["contrast"], "绕笔轴的转角（设定值）", step["yaw_offset_deg"], "°")
             if "goal_m" in step:
                 print("  从照片测得的笔盒中心坐标 (m)", step["rim"]["box"], "方向 (rad)", step["rim"]["yaw"])
                 print("  空位目标 (m)", step["goal_m"])
@@ -134,7 +134,7 @@ def contrast(chapter, root, logs, scores):
         if kind is not None:
             offsets = {k: first(k).get("yaw_offset_deg") for k in ("A", "B")}
             require(kind in YAW_OFFSETS_DEG and same_settings(offsets, YAW_OFFSETS_DEG[kind]),
-                    "步骤中的规划偏角不符")
+                    "步骤中记录的转角与设定值不符")
             route = "compact" if log("A")["prior"].get("compact", False) else "baseline"
             details.update(contrast=kind, yaw_offsets_deg=offsets, route=route)
             if kind == "angle":
@@ -230,7 +230,7 @@ def validate_inputs(case, spec, log):
     if case.chapter == 1 and ("contrast" in spec or "yaw_offsets_deg" in spec):
         kind = spec.get("contrast")
         require(isinstance(kind, str) and kind in YAW_OFFSETS_DEG, "实验 1 对照类型缺失或未知")
-        require(same_settings(spec.get("yaw_offsets_deg"), YAW_OFFSETS_DEG[kind]), "实验 1 规划偏角与对照不符")
+        require(same_settings(spec.get("yaw_offsets_deg"), YAW_OFFSETS_DEG[kind]), "实验 1 设定的转角与对照不符")
     public = lesson_inputs(case, spec["views"], spec.get("contrast"))
     require(same_settings(log.get("lesson"), public), "任务或对照设置与清单不符")
     expected = dict(index=spec["seed"], group=case.group, ticket=ticket,

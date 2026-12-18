@@ -8,13 +8,15 @@
 2. 页面上的每一行 Python 代码（除“# ……”省略注释外）都能在这个实验、前面的实验或者共用的代码文件里找到。
 3. 实验目录里的代码（简要版）的每一行，都原样出现在 harness/ 里的同名文件（完整版）里。
    参数表的最后一行例外：后面的实验可以在它后面加参数，完整版里以它开头的一行也算。
-4. 页面用到的图片都在，每个文件不超过 1 MB。
+4. 页面用到的图片都在，教程图片、音视频和首页演示每个文件不超过 1 MB。
 """
 import argparse
 import re
 import subprocess
 import sys
 from pathlib import Path
+
+import check_media
 
 ROOT = Path(__file__).resolve().parents[1]
 SHARED = ["harness", "robots", "tasks", "grader", "tools", "skills"]
@@ -134,8 +136,6 @@ def check_page(folder, page, known, problems):
         image = page.parent / name
         if not image.exists():
             problems.append(f"{label}: 图片不存在：{name}")
-        elif image.stat().st_size > 1_000_000:
-            problems.append(f"{label}: 图片超过 1 MB：{name}")
 
 
 def main():
@@ -144,7 +144,7 @@ def main():
     parser.add_argument("--budget", action="store_true", help="输出 v6 篇幅、代码、命令与输出预算提醒（不阻断）")
     args = parser.parse_args()
 
-    problems, warnings = [], []
+    problems, warnings = check_media.problems(), []
     for folder in sorted(p for p in ROOT.glob("[0-9][0-9]") if p.is_dir()):
         if args.folders and folder.name not in args.folders:
             continue

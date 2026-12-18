@@ -54,8 +54,12 @@
         "link": "/simulation/unitree-r17a/setup"
       },
       {
-        "text": "实验 1 评分器和执行记录",
+        "text": "实验 1 判断笔有没有放好",
         "link": "/simulation/unitree-r17a/experiment-01"
+      },
+      {
+        "text": "实验 2 找空位",
+        "link": "/simulation/unitree-r17a/experiment-02"
       },
       {
         "text": "原子技能与默认参数（选读）",

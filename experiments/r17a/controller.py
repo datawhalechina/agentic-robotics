@@ -44,6 +44,9 @@ def single(prior, slot, mode, views, contrast=None, yaw_offset_deg=0):
 
 
 def lesson(chapter, instruction, mode, delay, prior, views=2, contrast=None, yaw_offset_deg=0):
+    if chapter == 2:
+        from sorting import sort
+        return (yield from sort(prior))
     if chapter != 1:
         raise ValueError("未知实验编号")
     slot = int(re.search(r"(\d+) 号空位", instruction)[1])

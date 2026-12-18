@@ -9,7 +9,7 @@ import tempfile
 HERE = Path(__file__).resolve().parent
 SIM = HERE.parents[1] / "simulation/unitree-r17a"
 sys.path[:0] = [str(SIM/"penlab"), str(SIM), str(HERE.parent)]
-from cases import CASES, YAW_OFFSETS_DEG, run_case
+from cases import CASES, YAW_OFFSETS_DEG, display_instruction, run_case
 from parameters import DEFAULT, load_config
 
 
@@ -25,7 +25,10 @@ def run(args):
     spec = dict(fixed_grid=True, route=args.route, calibration=args.calibration, seed=args.seed,
                 chapter=args.chapter, delay=0, views=args.views,
                 cases=[f"{c.chapter}/{c.name}" for c in chosen])
-    spec.update(contrast=args.contrast, yaw_offsets_deg=YAW_OFFSETS_DEG[args.contrast])
+    if args.chapter == 1:
+        spec.update(contrast=args.contrast, yaw_offsets_deg=YAW_OFFSETS_DEG[args.contrast])
+    if args.chapter == 2:
+        spec["opening_probe"] = "unique_unknown"
     (root/"run.json").write_text(json.dumps(spec, indent=2)+"\n")
     with ProcessPoolExecutor(max_workers=args.jobs) as pool:
         tasks = [pool.submit(run_case, root, c, args.seed, args.views,
@@ -33,7 +36,7 @@ def run(args):
         for task in tasks:
             folder = task.result()
             data = json.loads((folder/"log.json").read_text())
-            print(folder.relative_to(root), data["lesson"]["instruction"],
+            print(folder.relative_to(root), display_instruction(data["lesson"]),
                   [s["status"] for s in data["steps"]], flush=True)
     print(f"查看记录或评分：{sys.executable} -B {HERE} show {root}（将 show 换成 score 或 verify）")
 
@@ -41,8 +44,8 @@ def run(args):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     commands = parser.add_subparsers(dest="action", required=True)
-    start = commands.add_parser("run", help="运行实验 1，输出目录不能已存在")
-    start.add_argument("chapter", type=int, choices=(1,), help="实验编号")
+    start = commands.add_parser("run", help="运行实验 1 或 2，输出目录不能已存在")
+    start.add_argument("chapter", type=int, choices=(1, 2), help="实验编号")
     start.add_argument("--seed", type=int, default=903)
     start.add_argument("--route", choices=("compact", "baseline"), default="compact",
                        help="抓放路线。baseline 复现原先的关节插值对照")

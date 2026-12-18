@@ -1,9 +1,9 @@
 # 随章实验总览
 
-第 1 章有两种任务可选。两项实验都能在自己的电脑上运行，无需真机或大模型。
+第 1 章和第 2 章各有两种任务可选，都能在自己的电脑上运行，无需真机或大模型。
 
 - **SO-101 叠积木**　从[实验准备](setup.md)开始，做[实验 1](experiment-01.md)，检查红色积木有没有叠到绿色积木上。接下来可以按顺序做到实验 7。
-- **R1-7A 整理马克笔**　先看[系列首页](unitree-r17a/index.md)，按[实验准备](unitree-r17a/setup.md)配置环境，再做[实验 1](unitree-r17a/experiment-01.md)，比较两次放笔的评分和执行记录。
+- **R1-7A 整理马克笔**　先看[系列首页](unitree-r17a/index.md)，按[实验准备](unitree-r17a/setup.md)配置环境，再做[实验 1](unitree-r17a/experiment-01.md)，比较两次放笔的评分和执行记录。在[实验 2](unitree-r17a/experiment-02.md)里，看看当程序无法确认空位时，门控怎样拦下抓放请求。
 
 ## SO-101 实验路线
 
@@ -55,4 +55,4 @@ SO-101 的随章实验与[理论教程](../theory/index.md)各章相对应。我
 
 两次放笔时，机械臂都松开了夹爪。仔细看，左图（A）中的蓝色笔帽比右图（B）高出一截。为什么评分器只判定 B 组把笔放好了？在实验 1 中，我们会对照两次放笔的执行记录，找出原因。
 
-[R1-7A 系列首页](unitree-r17a/index.md) · [实验准备](unitree-r17a/setup.md) · [实验 1　评分器和执行记录](unitree-r17a/experiment-01.md)
+[R1-7A 系列首页](unitree-r17a/index.md) · [实验准备](unitree-r17a/setup.md) · [实验 1　判断笔有没有放好](unitree-r17a/experiment-01.md) · [实验 2　找空位](unitree-r17a/experiment-02.md)

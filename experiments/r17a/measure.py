@@ -13,7 +13,7 @@ SIM = HERE.parents[1] / "simulation/unitree-r17a"
 if not all(str(path) in sys.path for path in (SIM/"penlab", SIM, HERE)):
     sys.path[:0] = [str(SIM/"penlab"), str(SIM), str(HERE)]
 from parameters import DEFAULT, load_config, save_config
-from registration import EXTRA, updated, valid
+from registration import CROSS, EXTRA, inventory, updated, valid
 from sight import centers, optical
 from skill import SURVEY, move, pose
 from vision import measure_rim
@@ -49,7 +49,7 @@ def rim_estimate(views, prior):
                 yaw=float(np.mean([f["yaw"] for f in fits])))
 
 
-def scan_box(kind, prior, *, views=2):
+def scan_box(kind, prior, *, views=2, first_name=None):
     """In-episode API. Only the simulator supplies Reading objects via send()."""
     if kind == "empty" and views in (1, 2):
         first = yield move("survey", SURVEY, .023, 1.4, .5, True)
@@ -57,16 +57,25 @@ def scan_box(kind, prior, *, views=2):
         if views == 2:
             photos.append((yield move("rim_side", EXTRA, .023, 1.2, .5, True)))
         return rim_estimate(photos, prior)
-    raise ValueError("empty 支持 1 或 2 个视角")
+    if kind != "dense" or views != 2:
+        raise ValueError("empty 支持 1 或 2 个视角，dense 从 2 个视角开始")
+    first = yield move(first_name or "inventory", SURVEY, .023, 1.6, .5, True)
+    second = yield move("cross", CROSS, .023, 1., .5, True)
+    photos = [first, second]
+    result = inventory(photos, prior)
+    if result["reason"] == "ok" and "empty" not in result["slots"]:
+        photos.append((yield move("extra", EXTRA, .023, 1.2, .5, True)))
+        result = inventory(photos, prior)
+    return result
 
 
 def measure_box(kind="empty", *, seed=903, views=2, out=None, config=DEFAULT, save=None):
     """Run a measurement only. Returned coordinates refer to this scene alone."""
     from cases import CASES, prepare
     from trials import simulate
-    if kind != "empty" or views not in (1, 2):
-        raise ValueError("请选择 empty 单视角或双视角")
-    case = next(c for c in CASES if c.name == "B")
+    if kind not in ("empty", "dense") or views not in ((1, 2) if kind == "empty" else (2,)):
+        raise ValueError("请选择 empty 单/双视角或 dense 双视角")
+    case = next(c for c in CASES if c.name == ("B" if kind == "empty" else "open"))
     parameters = load_config(config)
     if save is not None:
         if views < 2:
@@ -94,6 +103,9 @@ def measure_box(kind="empty", *, seed=903, views=2, out=None, config=DEFAULT, sa
     if result["reason"] == "ok":
         report.update(center_mm=[round(x*1000, 3) for x in result["box"]],
                       yaw_deg=round(float(np.degrees(result["yaw"])), 3))
+        if kind == "dense":
+            for state in ("empty", "occupied", "unknown"):
+                report[state] = [i for i, s in enumerate(result["slots"]) if s == state]
         if save is not None:
             save_config(save, parameters, report)
             report.update(saved=str(save), measured=["box_center_mm", "box_yaw_deg"],
@@ -104,7 +116,7 @@ def measure_box(kind="empty", *, seed=903, views=2, out=None, config=DEFAULT, sa
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("kind", choices=("empty",))
+    parser.add_argument("kind", choices=("empty", "dense"))
     parser.add_argument("--seed", type=int, default=903)
     parser.add_argument("--views", type=int, choices=(1, 2), default=2)
     parser.add_argument("--out", type=Path)

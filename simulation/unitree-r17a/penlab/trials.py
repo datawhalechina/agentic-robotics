@@ -10,6 +10,9 @@ import marker_scene
 import wrist_camera
 from skill import Reading, Turn
 
+CODE = {"blue": "62", "red": "11", "purple": "82"}
+
+
 def scenario(index, group):
     cfg = replace(marker_scene.scene.Scene.preset("single"), seed=index, goal_mm=None)
     rng = np.random.default_rng(index)
@@ -25,10 +28,12 @@ def grids(data):
             for i in range(24)]
 
 
-def simulate(folder, index, group, config, ticket, program, *, capture=False, **metadata):
+def simulate(folder, index, group, config, ticket, program, *, capture=False, cast_shadows=True, **metadata):
     """Run a supplied generator. Its only feedback is a timestamped Reading."""
-    xml, assets = marker_scene.build(config, "d405")
+    xml, assets = marker_scene.build(config, "d405", cover=group == "visual-mask")
     model = mj.MjModel.from_xml_string(xml, assets=assets)
+    if not cast_shadows:
+        model.light_castshadow[:] = False
     data = marker_scene.initial(model)
     log = dict(index=index, group=group, layout=asdict(config), grids=grids(data),
                ticket=ticket, motions=[], **metadata)

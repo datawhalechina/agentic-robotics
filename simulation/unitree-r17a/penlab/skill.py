@@ -1,5 +1,5 @@
 """Generator protocol: send only timestamped joint readings and requested RGB."""
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 
 import mujoco as mj
 import numpy as np
@@ -90,10 +90,11 @@ def plan_pick(estimate, start, opening=OPEN):
             move("carry", carry, CLOSE, .62)]
 
 
-def transfer(obs, estimate, cal, slot, result, *, extension=SLIDE_ALLOWANCE):
+def transfer(obs, estimate, cal, slot, result, *, crowded=False, pause=False,
+             extension=SLIDE_ALLOWANCE):
     """One selected observation and one requested destination. No choice of task order."""
     try:
-        moves = plan_pick(estimate, obs.joints, OPEN)
+        moves = plan_pick(estimate, obs.joints, -.004 if crowded else OPEN)
     except ValueError:
         return dict(result, status="unreachable")
     carry_target = moves[-1].target
@@ -118,7 +119,7 @@ def transfer(obs, estimate, cal, slot, result, *, extension=SLIDE_ALLOWANCE):
         grasp[0] += extension
         grasp[1] = (obs.joints[8]-obs.joints[7])/2
         result.update(offset=grasp.tolist())
-        moves = plan_place(cal, slot, estimate["cap"], grasp)
+        moves = plan_place(cal, slot, estimate["cap"], grasp, crowded)
         if getattr(cal, "compact", False):
             # Keep the original IK branch for alignment and descent. The
             # upright IK solution now only seeds the next solve.
@@ -126,13 +127,15 @@ def transfer(obs, estimate, cal, slot, result, *, extension=SLIDE_ALLOWANCE):
     except ValueError:
         return dict(result, status="place_unreachable")
     for motion in moves:
+        if pause and motion.name == "retreat":
+            motion = replace(motion, settle=motion.settle+2.)
         obs = yield motion
         if motion.name not in ("release", "retreat") and not .013 <= obs.gap <= .017:
             return dict(result, status="slip")
     return dict(result, status="released")
 
 
-def plan_place(cal, slot, sign, offset):
+def plan_place(cal, slot, sign, offset, crowded=False):
     row, col = divmod(slot, 4)
     if not 0 <= row < 6:
         raise ValueError("invalid slot")
@@ -148,6 +151,8 @@ def plan_place(cal, slot, sign, offset):
         return arm.solve(arm.kinematics(), q, center-rotation@offset, rotation)
 
     turn = solve(seed, np.array([-.08, -.24, .24]))
+    if crowded:
+        return over_caps(turn, goal, rotation, offset, sign)
     # In the elbow-up branch J5 can saturate near the high approach.
     # Try a more folded shoulder before rejecting this box pose.
     approach = []
@@ -171,3 +176,25 @@ def plan_place(cal, slot, sign, offset):
             move("above", above, CLOSE, .55), move("near", near, CLOSE, .35),
             move("insert", insert, CLOSE, .35), move("release", insert, OPEN, .35),
             move("retreat", align, OPEN, .85, .8)]
+
+
+def over_caps(turn, goal, rotation, offset, sign):
+    """Clear 156 mm neighbours, unwind over the thin end, release above the caps."""
+    path = [move("turn", turn, CLOSE, 2.2)]
+    q = turn
+    for name, h, angle, duration in [
+        ("align", .246, -18, 1.4), ("mouth", .233, -14, .38),
+        ("guide", .220, -9, .38), ("square", .207, -5, .38),
+        ("above", .195, 0, .38), ("insert", .182, 0, .38),
+    ]:
+        yaw = np.deg2rad(angle if sign > 0 else 0)
+        c, s = np.cos(yaw), np.sin(yaw)
+        r = np.array([[c, -s, 0], [s, c, 0], [0, 0, 1]]) @ rotation
+        p = np.r_[goal, h] - r@offset
+        try:
+            q = arm.solve(arm.kinematics(), q, p, r)
+        except ValueError:
+            q = arm.solve(arm.kinematics(), [1.62, .05, .96, -.46, 2.15, .1, .26], p, r)
+        path.append(move(name, q, CLOSE, duration, .22))
+    return path + [move("release", q, OPEN, .35),
+                   move("retreat", path[1].target[:7], OPEN, .85, .8)]

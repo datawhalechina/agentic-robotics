@@ -4,7 +4,8 @@ import json
 
 import numpy as np
 
-from cases import CASES, YAW_OFFSETS_DEG, lesson_inputs
+from cases import CASES, YAW_OFFSETS_DEG, display_instruction, lesson_inputs
+from diagnostic import describe
 from score import score
 
 
@@ -24,8 +25,46 @@ def public_record(log):
                 motions=log["motions"])
 
 
+def display_search(log):
+    """Summarize only observations, calls and executed motions, without grading."""
+    for step in log["steps"]:
+        print(" ", step["status"])
+        reg = step["registration"]
+        print("  笔盒照片 (s)", *(f"{t:.2f}" for t in reg["times"]))
+        print("  笔盒定位", reg["reason"])
+        if reg["reason"] == "ok":
+            for i, state in enumerate(step["slots"]):
+                if state == "occupied":
+                    continue
+                # Only cells with two candidate views reach the detail comparison.
+                if sum(view[i] == "empty" for view in reg["samples"]) < 2:
+                    detail = "可供比较的照片不足"
+                else:
+                    detail = "细节变化明显" if state == "empty" else "细节变化不明显"
+                print(f"  {i} 号位  {detail} → {state}")
+        for item in step.get("options", []):
+            print(f'  桌面照片 (s) {item["frame"]:.2f}  候选 {item["index"]} {item["color"]}')
+        for call in step["calls"]:
+            args = call["arguments"]
+            print(f'  {call["name"]}(slot={args["slot"]}, candidate={args["candidate"]}, '
+                  f'frame={args["frame"]:.2f})')
+            if call["accepted"]:
+                print(f'    → 获准，执行反馈为 {call["outcome"]}')
+            else:
+                reason = call["reason"]
+                if reason == "没有空孔证据":
+                    reason = f'没有证据表明 {args["slot"]} 号位空着'
+                print(f"    → 拒绝，{reason}")
+    print("  动作", *(m["name"] for m in log["motions"]))
+    for m in log["motions"]:
+        if m["name"] in ("close", "release"):
+            print(f'  {m["time"]:.2f}s {m["name"]}  两指实测间距 {1000*m["gap"]:.1f} mm')
+
+
 def display(key, log):
-    print(key, log["lesson"]["instruction"])
+    print(key, display_instruction(log["lesson"]))
+    if log["lesson"]["chapter"] == 2:
+        return display_search(log)
     if log["lesson"]["chapter"] == 1:
         for m in log["motions"]:
             print(f'  {m["time"]:5.2f}s {m["name"]:10}', *[f"{v:7.3f}" for v in m["target"][:7]])
@@ -43,7 +82,8 @@ def replay(folder, log):
     from controller import lesson
     from evidence import check_program
     from guided import Setup
-    generator = lesson(prior=Setup(**log["prior"]), **log["lesson"])
+    inputs = log["lesson"]
+    generator = lesson(prior=Setup(**log["prior"]), **inputs)
     check_program(folder, log, generator)
     lines = [json.loads(row) for row in (folder/"record.jsonl").read_text().splitlines()]
     require(len(lines) == len(log["motions"])+1, "执行记录行数与动作数不符")
@@ -54,6 +94,14 @@ def replay(folder, log):
         if "control" in m:
             expected["control"] = m["control"]
         require(row == expected, "动作记录与回放不符")
+
+
+def grade(folder, log):
+    result = score(folder)
+    if log["lesson"]["chapter"] == 2:
+        with np.load(folder/"trace.npz") as trace:
+            describe(log, trace["pens"], result)
+    return result
 
 
 def same_photos(root, logs, a, b, count):
@@ -111,6 +159,11 @@ def contrast(chapter, root, logs, scores):
                     bottom=[result(k)["rounds"][0].get("bottom") for k in ("A", "B")],
                     after_desk_s=[None if early else round(result(k)["seconds"]-first(k)["frame"], 2)
                                   for k, early in zip(("A", "B"), stopped)])
+    if chapter == 2:
+        return dict(calls=[c["accepted"] for c in first("open")["calls"]],
+                    slot=result("open")["rounds"][0]["choice"],
+                    masked=first("mask")["status"], no_grasp=all(
+                        m["name"] != "close" for m in log("mask")["motions"]))
 
 
 def meets(chapter, c):
@@ -121,6 +174,9 @@ def meets(chapter, c):
         return (c["same_inputs"] and c["both_released"] and c["aligned"]
                 and (not angle or c["same_goal"])
                 and c["first_change"] == [expected] and c["bottom"] == [False, True])
+    if chapter == 2:
+        return (c["calls"] == [False, True] and c["slot"] == "correct"
+                and c["masked"] == "no_opening" and c["no_grasp"])
 
 
 def review(root, action, machine):
@@ -138,8 +194,10 @@ def review(root, action, machine):
             continue
         if action == "verify":
             validate_inputs(case, spec, log)
+            if case.chapter == 2:
+                require(spec["opening_probe"] == "unique_unknown", "未知的空位测试方式")
             replay(folder, log)
-        result = scores[key] = score(folder)
+        result = scores[key] = grade(folder, log)
         if not machine:
             print(key, "原判据通过" if result["passed"] else "原判据未通过",
                   result["status"], result["seconds"], "s")
@@ -151,7 +209,7 @@ def review(root, action, machine):
             print(json.dumps({k: public_record(v) for k, v in logs.items()}, ensure_ascii=False))
         return 0
     if action == "verify":
-        controls = {"1/A"}
+        controls = {"1/A", "2/mask"}
         for n in sorted({c.chapter for c in selected}):
             details = contrast(n, root, logs, scores)
             expected = all(s["passed"] == (k not in controls) for k, s in scores.items()

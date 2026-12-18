@@ -4,9 +4,9 @@ editLink: false
 ---
 # Simulation labs
 
-[All seven SO-101 labs and R1-7A Lab 1 (in Chinese)](../../simulation/index.md)
+[All seven SO-101 labs and R1-7A Labs 1–2 (in Chinese)](../../simulation/index.md)
 
-Start Chapter 1 with [SO-101 block stacking](../../simulation/experiment-01.md) or [R1-7A marker placement](../../simulation/unitree-r17a/experiment-01.md). Both labs are in Chinese and run without an API key.
+Start Chapter 1 with [SO-101 block stacking](../../simulation/experiment-01.md) or [R1-7A marker placement](../../simulation/unitree-r17a/experiment-01.md). In Chapter 2, try [checking commands on the SO-101](../../simulation/experiment-02.md) or [finding an empty slot with the R1-7A](../../simulation/unitree-r17a/experiment-02.md). All four labs are in Chinese and run without an API key.
 
 A program controls the arm in both simulations. After each run, an independent evaluator checks whether the arm completed the task. The final frame shows the result.
 
@@ -24,4 +24,4 @@ The dashed outline on the left shows where the red block started. By the time th
 
 The gripper opens in both runs. Look closely at the blue cap. It sits higher on the left (A) than on the right (B). Why did only B pass the placement check? In Lab 1, we’ll compare the two execution logs to find out.
 
-[R1-7A series](../../simulation/unitree-r17a/index.md) · [Setup](../../simulation/unitree-r17a/setup.md) · [Lab 1 · Scoring and execution logs](../../simulation/unitree-r17a/experiment-01.md) (in Chinese)
+[R1-7A series](../../simulation/unitree-r17a/index.md) · [Setup](../../simulation/unitree-r17a/setup.md) · [Lab 1 · Checking marker placement](../../simulation/unitree-r17a/experiment-01.md) · [Lab 2 · Finding an empty slot](../../simulation/unitree-r17a/experiment-02.md) (in Chinese)

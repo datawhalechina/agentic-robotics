@@ -67,6 +67,8 @@ def evaluate(folder, log):
         wrong_empty = [i for i, s in enumerate(states) if s == "empty" and i in taken]
         vacancies = [i for i, s in enumerate(states) if s == "empty" and i not in taken]
         eligible = type(requested) is int and 0 <= requested < 24 and requested not in taken
+        if ticket["operation"] == "sort":
+            eligible = eligible and len(states) == 24 and requested in vacancies
         right = len(lifted) == 1 and lifted[0] in loose and labels[lifted[0]] == LABEL[selected]
         released = "retreat" in ends and "release" in ends and clear(end)
         placed = bool(right and released and eligible and

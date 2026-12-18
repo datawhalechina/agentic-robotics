@@ -27,7 +27,7 @@
 </p>
 
 > [!CAUTION]
-> Alpha 内测版。理论部分 13 章已完成，已发布 SO-101 实验 1–7 和 [R1-7A 实验 1](docs/simulation/unitree-r17a/experiment-01.md)。其余实验和真机实战仍在编写中。内容难免有疏漏，欢迎提交 Issue。
+> Alpha 内测版。理论部分 13 章已完成，已发布 SO-101 实验 1–7 和 [R1-7A 实验 1–2](docs/simulation/unitree-r17a/index.md)。其余实验和真机实战仍在编写中。内容难免有疏漏，欢迎提交 Issue。
 
 ## 项目介绍
 
@@ -63,7 +63,7 @@
 
 两次放笔时，机械臂都松开了夹爪。仔细看，左图（A）中的蓝色笔帽比右图（B）高出一截。为什么评分器只判定 B 组把笔放好了？在实验 1 中，我们会对照两次放笔的执行记录，找出原因。
 
-[R1-7A 系列首页](docs/simulation/unitree-r17a/index.md) · [实验准备](docs/simulation/unitree-r17a/setup.md) · [进入实验 1](docs/simulation/unitree-r17a/experiment-01.md)
+[R1-7A 系列首页](docs/simulation/unitree-r17a/index.md) · [实验准备](docs/simulation/unitree-r17a/setup.md) · [实验 1　判断笔有没有放好](docs/simulation/unitree-r17a/experiment-01.md) · [实验 2　找空位](docs/simulation/unitree-r17a/experiment-02.md)
 
 ## 你将学到什么
 
@@ -86,7 +86,7 @@
 - **边读边做**　从[第 1 章](docs/theory/chapter-01.md)开始按顺序阅读。前 7 章都有[随章仿真实验](docs/simulation/index.md)。第 1 章可以选 [SO-101 叠积木](docs/simulation/experiment-01.md)或 [R1-7A 整理马克笔](docs/simulation/unitree-r17a/experiment-01.md)。两项实验都会用独立的评分器检查任务是否完成，再对照执行记录，找出哪一步出了问题。
 - **从任务入手**　打开[组队学习的 SO-101 仿真教程](team-learning/01-harness-so101/README.md)，按顺序运行 Jupyter Notebook 中的代码。这六个任务对应前 6 章。你会先让机械臂在桌上叠积木，最后再试着抓取传送带上的积木。
 
-这些仿真实验不需要真机或独立显卡。R1-7A 实验 1 和 SO-101 的前两个实验都不调用大模型。从 SO-101 实验 3 开始，如果没有 API 密钥，可以重放大模型的调用记录。
+这些仿真实验不需要真机或独立显卡。R1-7A 和 SO-101 的前两个实验都不调用大模型。从 SO-101 实验 3 开始，如果没有 API 密钥，可以重放大模型的调用记录。
 
 ## 在线阅读
 
@@ -99,7 +99,7 @@ https://datawhalechina.github.io/agentic-robotics/
 | **导论** | | |
 | [第 1 章 导论](docs/theory/chapter-01.md) | 机器人智能体定义、Harness、从执行到改进。随章实验可选 [SO-101 叠积木](docs/simulation/experiment-01.md)或 [R1-7A 放笔](docs/simulation/unitree-r17a/experiment-01.md) | 已完成 |
 | **第一部分 搭建 Harness** | | |
-| [第 2 章 能力接口与门控](docs/theory/chapter-02.md) | 原子能力与工具、调用契约、入口门控、能力适配 | 已完成 |
+| [第 2 章 能力接口与门控](docs/theory/chapter-02.md) | 原子能力与工具、调用契约、入口门控、能力适配。随章实验可选 [SO-101 工具和门控](docs/simulation/experiment-02.md)或 [R1-7A 找空位](docs/simulation/unitree-r17a/experiment-02.md) | 已完成 |
 | [第 3 章 编排](docs/theory/chapter-03.md) | 任务与步骤、代码编排与大模型编排、控制权交接 | 已完成 |
 | [第 4 章 监控与恢复](docs/theory/chapter-04.md) | 受理、执行与效果；超时与未知结果；恢复与放弃 | 已完成 |
 | [第 5 章 记忆](docs/theory/chapter-05.md) | 历史、状态与经验；来源与时效；更新与检索 | 已完成 |
@@ -115,7 +115,7 @@ https://datawhalechina.github.io/agentic-robotics/
 | **收尾 闭环与证据** | | |
 | [第 13 章 闭环：递归自我改进与证据](docs/theory/chapter-13.md) | 选择改进对象、改进记录、人机分工、递归自我改进（RSI）的含义与边界 | 已完成 |
 | **动手部分** | | |
-| [仿真实验](docs/simulation/index.md) | [SO-101 叠积木与动态抓取](docs/simulation/index.md)（实验 1–7） · [R1-7A 整理马克笔](docs/simulation/unitree-r17a/index.md)（实验 1） | 进行中 |
+| [仿真实验](docs/simulation/index.md) | [SO-101 叠积木与动态抓取](docs/simulation/index.md)（实验 1–7） · [R1-7A 整理马克笔](docs/simulation/unitree-r17a/index.md)（实验 1–2） | 进行中 |
 | [组队学习](team-learning/README.md) | 用 Jupyter Notebook 完成 [SO-101 仿真的六个任务](team-learning/01-harness-so101/README.md) | 进行中 |
 | 真机实战 | 在真机上完成任务并持续改进 | 建设中 |
 

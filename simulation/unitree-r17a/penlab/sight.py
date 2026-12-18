@@ -31,6 +31,18 @@ def centers(cal):
     return cal.box + (cal.pitch_mm/1000)*np.column_stack((i%4-1.5, i//4-2.5)) @ [[c, s], [-s, c]]
 
 
+def patches(obs, cal):
+    # The central 10 mm of each possible cap at normal seating height.
+    xy = centers(cal)
+    offsets = np.mgrid[-5:6, -5:6].reshape(2, -1).T*.001
+    points = (xy[:, None, :] + offsets).reshape(-1, 2)
+    uv = pixels(np.c_[points, np.full(len(points), cal.standing_mm/1000)], optical(obs, cal))
+    u, v = np.rint(uv).astype(int).T
+    if u.min()<0 or v.min()<0 or u.max()>=1280 or v.max()>=720:
+        return None
+    return obs.rgb[v, u].reshape(24, -1, 3).astype(float)
+
+
 def color_pixels(rgb, color):
     # Ratios reject neutral plastic and preserve the hue in shadow.
     ref = np.array(SWATCH[color], float)
@@ -74,6 +86,26 @@ def candidates(obs, cal):
                     result.append(dict(item, color=color, frame=obs.time, index=len(result)))
     return result
 
+
+
+def occupancy(obs, cal):
+    fields = patches(obs, cal)
+    if fields is None:
+        return ["unknown"]*24
+    result = []
+    for p in fields:
+        median = np.median(p, axis=0)
+        if np.mean(p.max(1) < 10) > .05 or p.mean(axis=1).std() < 5:
+            state = "unknown"
+        elif (np.ptp(median) > 46 or median.max() < 113
+              or np.mean((p.min(1) > 229) & (np.ptp(p, axis=1) < 18)) > .035):
+            state = "occupied"
+        elif median.min() > 115 and median[0] <= median[2]+6 and median[1] <= median[2]+6:
+            state = "empty"
+        else:
+            state = "unknown"
+        result.append(state)
+    return result
 
 
 def continuous_barrel(item, plastic, camera):

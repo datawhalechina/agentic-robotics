@@ -144,6 +144,8 @@ Harness 读到这段输出，找到名为 `move_gripper` 的工具，让机械�
 
 有了这些工具，大模型便可以观察和行动了。不过，每次调用只完成一个动作，而叠积木这样的任务要连续调用很多次才能完成。[下一章](./chapter-03.md)介绍怎样把这些调用组织起来，也就是编排。
 
+本章有两项随章实验，任选一项即可。你可以在 [SO-101 叠积木](../simulation/experiment-02.md)时试着让夹爪降得过低，也可以让 [R1-7A 在笔盒里找空位](../simulation/unitree-r17a/experiment-02.md)。看看机械臂的一连串动作怎样封装成一次工具调用，门控又会在什么情况下拦下请求。
+
 ## 参考文献
 
 1. SenseNova Joint Research Team, Cai Z, Cao Z, 等. [Has GPT-6-Astra Achieved Embodied Intelligence?](https://arxiv.org/abs/2610.22471). arXiv:2610.22471, 2026.

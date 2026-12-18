@@ -7,14 +7,14 @@ from assets import check, marker_library
 
 marker_library()
 from simulation_assets.scenes.marker_sort import scene
-from simulation_assets.objects.markers import vec
+from simulation_assets.objects.markers import vec, visual
 
 
 # 离桌观察姿态，不改厂商关节或驱动增益。
 HOME = (1.34, 2.29, 2.5, -1.18, -.49, -.41, -1.52, .023, .023)
 
 
-def build(config, wrist_profile=wrist.DEFAULT):
+def build(config, wrist_profile=wrist.DEFAULT, *, cover=False):
     directory = check()
     root = ET.parse(directory / "scene.xml").getroot()
     for elem in root.findall("include") + root.findall("keyframe"):
@@ -35,6 +35,13 @@ def build(config, wrist_profile=wrist.DEFAULT):
                 root.find(parent).remove(elem)
     root.set("model", "marker_sort")
     files = scene.populate(root, config, wrist.buffer_size(wrist_profile))
+    if cover:
+        # A visual-only plate on the case, centered 2 mm above the cap plane.
+        (loose,) = config.loose
+        dims = config.dims
+        x, y = dims.slot(loose[0])
+        visual(root.find(".//body[@name='case']"), (x, y, dims.base + dims.length + 2),
+               (10, 10, 1), name="slot_cover", rgba=".5 .5 .5 1")
     if wrist_profile == wrist.D405:
         import wrist_housing
         # 机械臂 STL 留在缓存里，相机的分色网格随导出的 scene.xml 一起保存。

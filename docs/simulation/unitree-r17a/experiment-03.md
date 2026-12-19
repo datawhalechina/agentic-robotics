@@ -1,4 +1,4 @@
-<!-- 由 experiments/r17a-03.ipynb 生成。请修改 Notebook 并重新运行 experiments/dev/export_lab3.py。 -->
+<!-- 由 experiments/r17a/03.ipynb 生成。请修改 Notebook 并重新运行 experiments/dev/export_r17a.py 3。 -->
 
 # 实验 3　编排
 
@@ -11,7 +11,7 @@
 先看看桌面和笔盒的起始布局。
 
 ```python
-from r17a import lab3
+import lab3
 
 lab3.scene()
 ```
@@ -38,7 +38,7 @@ lab3.scene()
 
 为了对比固定流程和大模型编排的差别，我们把同一句指令先后交给固定脚本和大模型处理。这里的固定脚本只识别预先写好的两种句式：收起单支指定颜色的笔（例如“把蓝笔收进笔盒。”），或按指定顺序连续收起三支笔。
 
-想动手试一遍，按[实验准备](setup.md)启用课程环境后，在仓库根目录运行 `python -m jupyterlab`，再从左侧文件栏打开 `experiments/r17a-03.ipynb` 即可按本页顺序分段执行（若自行开 Python 交互环境运行下方代码，需先 `cd experiments`）；如果想直接从终端一次跑完两句指令和对照，运行 `python -B experiments/r17a lab3`。
+想动手试一遍，按[实验准备](setup.md)启用课程环境后，在仓库根目录运行 `python -m jupyterlab`，再从左侧文件栏打开 `experiments/r17a/03.ipynb` 即可按本页顺序分段执行（若自行开 Python 交互环境运行下方代码，需先 `cd experiments/r17a`）；如果想直接从终端一次跑完两句指令和对照，运行 `python -B experiments/r17a lab3`。
 
 本地运行无需配置密钥。我们事先录下了大模型的每次决定、等待时长和 token 用量，运行时程序会按原时长等待，再按录下的决定调用工具，仿真、拍照和识别则在本地实时执行。这一轮完整运行共发起 8 次模型请求（合计约 6,400 tokens），默认离线回放，不产生费用。如果后面切到在线模式，每次发请求前都会先提示预计输入的 token 数。下面的代码先执行固定脚本，再运行大模型，并在大模型完成第 3 次决策（放下第一支笔）后暂停，方便我们先观察这一步发生了什么。
 

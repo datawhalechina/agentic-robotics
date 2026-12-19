@@ -1,4 +1,4 @@
-<!-- 由 experiments/r17a-01.ipynb 生成。请修改 Notebook 并重新运行 experiments/dev/export_r17a.py 1。 -->
+<!-- 由 experiments/r17a/01.ipynb 生成。请修改 Notebook 并重新运行 experiments/dev/export_r17a.py 1。 -->
 
 # 实验 1　判断笔有没有放好
 
@@ -20,12 +20,12 @@
 
 ## 1　放两次笔，看动作反馈
 
-按[实验准备](setup.md)启用课程环境后，在仓库根目录运行 `python -m jupyterlab`，再从左侧文件栏打开 `experiments/r17a-01.ipynb` 即可按本页顺序分段执行（若自行开 Python 交互环境运行下方代码，需先 `cd experiments`）。如果想从终端运行，执行 `python -B experiments/r17a run 1`（`-B` 让 Python 在导入模块时不写入 `.pyc` 缓存文件；终端输出为未折叠原始记录，与本页精简视图排版略有不同）。
+按[实验准备](setup.md)启用课程环境后，在仓库根目录运行 `python -m jupyterlab`，再从左侧文件栏打开 `experiments/r17a/01.ipynb` 即可按本页顺序分段执行（若自行开 Python 交互环境运行下方代码，需先 `cd experiments/r17a`）。如果想从终端运行，执行 `python -B experiments/r17a run 1`（`-B` 让 Python 在导入模块时不写入 `.pyc` 缓存文件；终端输出为未折叠原始记录，与本页精简视图排版略有不同）。
 
 下面的代码会先做 A 组实验，再做 B 组实验，并输出两次放笔的动作反馈。
 
 ```python
-from r17a import lab1
+import lab1
 
 run = lab1.run()
 ```

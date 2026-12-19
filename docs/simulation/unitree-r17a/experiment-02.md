@@ -1,4 +1,4 @@
-<!-- 由 experiments/r17a-02.ipynb 生成。请修改 Notebook 并重新运行 experiments/dev/export_r17a.py 2。 -->
+<!-- 由 experiments/r17a/02.ipynb 生成。请修改 Notebook 并重新运行 experiments/dev/export_r17a.py 2。 -->
 
 # 实验 2　找空位
 
@@ -22,12 +22,12 @@
 
 ## 1　运行仿真，比较两组的反馈
 
-按[实验准备](setup.md#以后新开终端)启用课程环境后，在仓库根目录运行 `python -m jupyterlab`，再从左侧文件栏打开 `experiments/r17a-02.ipynb` 即可按本页顺序分段执行（若自行开 Python 交互环境运行下方代码，需先 `cd experiments`）。如果想从终端运行，执行 `python -B experiments/r17a run 2`（终端输出为未折叠原始记录）。如遇运行报错，参见[实验准备中的故障排查](setup.md#troubleshooting)。
+按[实验准备](setup.md#以后新开终端)启用课程环境后，在仓库根目录运行 `python -m jupyterlab`，再从左侧文件栏打开 `experiments/r17a/02.ipynb` 即可按本页顺序分段执行（若自行开 Python 交互环境运行下方代码，需先 `cd experiments/r17a`）。如果想从终端运行，执行 `python -B experiments/r17a run 2`（终端输出为未折叠原始记录）。如遇运行报错，参见[实验准备中的故障排查](setup.md#troubleshooting)。
 
 先运行两组仿真，看看任务描述后面的反馈有什么不同。
 
 ```python
-from r17a import lab2
+import lab2
 
 run = lab2.run()
 ```

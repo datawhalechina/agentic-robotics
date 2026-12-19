@@ -60,7 +60,7 @@ export MUJOCO_GL=egl
 
 ## 进入实验 1
 
-课程依赖已经包含 JupyterLab。启用课程环境后，在仓库根目录运行以下命令启动 JupyterLab，再从左侧文件栏打开 `experiments/r17a-01.ipynb` 即可按[实验 1　判断笔有没有放好](experiment-01.md)的顺序分段运行（不要先进入 `experiments/` 再启动，否则相对路径下的教学配图无法加载）。
+课程依赖已经包含 JupyterLab。启用课程环境后，在仓库根目录运行以下命令启动 JupyterLab，再从左侧文件栏打开 `experiments/r17a/01.ipynb` 即可按[实验 1　判断笔有没有放好](experiment-01.md)的顺序分段运行（不要先进入 `experiments/` 或 `experiments/r17a/` 再启动，否则相对路径下的教学配图无法加载）。
 
 ```bash
 python -m jupyterlab

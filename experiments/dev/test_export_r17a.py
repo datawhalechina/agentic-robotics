@@ -1,11 +1,29 @@
 """Offline checks for R1-7A labs 1–3 notebooks and Markdown exports."""
 import json
+import re
 import unittest
 
 from export_r17a import LABS, render_lab
 
 
-class ExportAll(unittest.TestCase):
+class ExportR17A(unittest.TestCase):
+    def test_preserve_code_and_split_stream(self):
+        chunks = ["   first ", "line\n\n", "   ```\n", "  last  \n\n"]
+        cell = dict(cell_type="code", execution_count=1, metadata={},
+                    source=["if True:\n", "    print('x')\n\n"],
+                    outputs=[dict(output_type="stream", name="stdout", text=t) for t in chunks])
+        page, assets, transcript = render_lab(3, {"cells": [cell]})
+        self.assertIn("```python\nif True:\n    print('x')\n\n```", page)
+        self.assertEqual(transcript, "".join(chunks))
+        self.assertIn(f"````text\n{transcript}````", page)
+        self.assertFalse(assets)
+
+    def test_reject_incomplete_or_failed_run(self):
+        cell = dict(cell_type="code", source="lab3.scene()", metadata={"r17a_alt": "桌面"})
+        for count, outputs in ((None, []), (1, []), (1, [{"output_type": "error"}])):
+            with self.subTest(count=count, outputs=outputs), self.assertRaises(ValueError):
+                render_lab(3, {"cells": [dict(cell, execution_count=count, outputs=outputs)]})
+
     def test_all_labs_match_saved_pages(self):
         for lab_id, cfg in LABS.items():
             with self.subTest(lab=lab_id):
@@ -13,10 +31,26 @@ class ExportAll(unittest.TestCase):
                 self.assertEqual(page.encode(), cfg["page"].read_bytes())
                 self.assertNotIn("base64,", page)
                 self.assertNotIn("../docs/", page)
+                self.assertNotIn("<details>", page)
                 for path, data in assets.items():
                     self.assertEqual(data, (cfg["page"].parent / path).read_bytes())
                 if cfg["reference"] is not None and cfg["reference"].is_file():
                     self.assertEqual(transcript.encode(), cfg["reference"].read_bytes())
+                if lab_id == 3:
+                    self.assertEqual(sorted(p.suffix for p in assets), [".mp4"] + [".png"] * 3 + [".svg"] * 2)
+                    for i, (path, _) in enumerate(assets.items(), 1):
+                        if path.suffix == ".mp4":
+                            self.assertRegex(
+                                page,
+                                rf'src="\./{re.escape(path.as_posix())}"[^>]*>.*?</video>\n</div>\n\n图 {i}　',
+                            )
+                        else:
+                            self.assertRegex(
+                                page, rf"!\[[^\n\]]+\]\(\./{re.escape(path.as_posix())}\)\n\n图 {i}　"
+                            )
+                    vision_fig = cfg["page"].parent / "figs/experiment-03/box_vision.png"
+                    self.assertEqual(vision_fig.read_bytes(), (cfg["book"].parent / "recordings/box_vision.png").read_bytes())
+                    self.assertRegex(page, r"!\[[^\n\]]+\]\(\./figs/experiment-03/box_vision\.png\)\n\n图 7　")
 
 
 if __name__ == "__main__":

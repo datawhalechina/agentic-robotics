@@ -12,21 +12,21 @@ MEDIA = {".png": "image/png", ".gif": "image/gif", ".svg": "image/svg+xml", ".mp
 
 LABS = {
     1: dict(
-        book=ROOT / "experiments/r17a-01.ipynb",
+        book=ROOT / "experiments/r17a/01.ipynb",
         page=ROOT / "docs/simulation/unitree-r17a/experiment-01.md",
-        header="<!-- 由 experiments/r17a-01.ipynb 生成。请修改 Notebook 并重新运行 experiments/dev/export_r17a.py 1。 -->",
+        header="<!-- 由 experiments/r17a/01.ipynb 生成。请修改 Notebook 并重新运行 experiments/dev/export_r17a.py 1。 -->",
         reference=None,
     ),
     2: dict(
-        book=ROOT / "experiments/r17a-02.ipynb",
+        book=ROOT / "experiments/r17a/02.ipynb",
         page=ROOT / "docs/simulation/unitree-r17a/experiment-02.md",
-        header="<!-- 由 experiments/r17a-02.ipynb 生成。请修改 Notebook 并重新运行 experiments/dev/export_r17a.py 2。 -->",
+        header="<!-- 由 experiments/r17a/02.ipynb 生成。请修改 Notebook 并重新运行 experiments/dev/export_r17a.py 2。 -->",
         reference=None,
     ),
     3: dict(
-        book=ROOT / "experiments/r17a-03.ipynb",
+        book=ROOT / "experiments/r17a/03.ipynb",
         page=ROOT / "docs/simulation/unitree-r17a/experiment-03.md",
-        header="<!-- 由 experiments/r17a-03.ipynb 生成。请修改 Notebook 并重新运行 experiments/dev/export_lab3.py。 -->",
+        header="<!-- 由 experiments/r17a/03.ipynb 生成。请修改 Notebook 并重新运行 experiments/dev/export_r17a.py 3。 -->",
         reference=ROOT / "docs/planning/simulation/unitree-r17a/experiment-03/main.txt",
     ),
 }
@@ -50,8 +50,8 @@ def rewrite_links(text, book, page):
             rel = "./" + rel
         return rel + (sep + frag if sep else "")
 
-    text = re.sub(r"\]\((\.\./docs/[^)]+)\)", lambda m: f"]({resolve_rel(m[1])})", text)
-    text = re.sub(r'src="(\.\./docs/[^"]+)"', lambda m: f'src="{resolve_rel(m[1])}"', text)
+    text = re.sub(r"\]\((\.\.(?:/\.\.)*/docs/[^)]+)\)", lambda m: f"]({resolve_rel(m[1])})", text)
+    text = re.sub(r'src="(\.\.(?:/\.\.)*/docs/[^"]+)"', lambda m: f'src="{resolve_rel(m[1])}"', text)
     return text
 
 

@@ -1,2 +1,3 @@
 -r ../../experiments/requirements.txt
 gmsh==4.15.2
+jupyterlab==4.7.0

@@ -6,18 +6,13 @@
 
 ## 首次准备
 
-请先安装 Python 3.12 和 Git。下面的命令适用于 Bash 或 zsh。
-
-如果还没有[课程代码](https://github.com/datawhalechina/agentic-robotics)，在终端里运行以下命令，下载代码并进入仓库根目录。已有代码的读者直接进入仓库根目录即可。
-
-```bash
-git clone https://github.com/datawhalechina/agentic-robotics.git
-cd agentic-robotics
-```
+从[课程仓库](https://github.com/datawhalechina/agentic-robotics)获取课程代码。
 
 ### 启用课程环境并安装依赖
 
-依次运行以下命令，创建并启用课程环境，再安装实验需要的软件包。如果已经创建过 `experiments/.venv`，可以跳过第一行。
+请先安装 Python 3.12 和 Git。下面的命令适用于 Bash 或 zsh。
+
+在终端里进入仓库根目录，依次运行以下命令，创建并启用课程环境，再安装实验需要的软件包。如果已经创建过 `experiments/.venv`，可以跳过第一行。
 
 ```bash
 python3.12 -m venv experiments/.venv
@@ -63,19 +58,23 @@ export MUJOCO_GL=egl
 
 <a id="先试试实验-1"></a>
 
-## 进入实验
+## 进入实验 1
 
-第一次做实验，请从[实验 1　判断笔有没有放好](experiment-01.md)开始。做完实验 1 后，可以接着做[实验 2　找空位](experiment-02.md)。
+课程依赖已经包含 JupyterLab。启用课程环境后，在仓库根目录运行以下命令启动 JupyterLab，再从左侧文件栏打开 `experiments/r17a-01.ipynb` 即可按[实验 1　判断笔有没有放好](experiment-01.md)的顺序分段运行（不要先进入 `experiments/` 再启动，否则相对路径下的教学配图无法加载）。
 
-在当前终端里运行仿真。程序会把结果打印在终端里，不会自动弹出回放窗口。
+```bash
+python -m jupyterlab
+```
+
+仿真结果会直接打印在 Notebook 单元格或终端里，不会自动弹出实时渲染窗口。如果只想从终端运行，每篇实验的第 1 步也都附有对应的命令行入口。
 
 <a id="troubleshooting"></a>
 
 ## 运行仿真时的故障排查
 
-### 只看到目录路径
+### 运行后暂时没有输出
 
-如果程序还在运行，请再等一会儿。我们在 macOS 上运行实验 2 时，从看到路径到出现第一组反馈等了约 10 秒。
+如果程序仍在运行，请再等一会儿。我们在 macOS 上运行实验 2 时，等待约 10 秒才出现第一组反馈（使用终端命令行时，这期间只看得到首行的记录目录路径）。
 
 ### macOS 报错退出
 
@@ -85,10 +84,10 @@ export MUJOCO_GL=egl
 mujoco.cgl.cgl.CGLError: invalid CoreGraphics connection
 ```
 
-如果看到这条报错，可以换用能访问图形界面的本机终端。进入仓库根目录，重新[启用课程环境](#以后新开终端)，再运行原来的实验命令。
+如果看到这条报错，可以换用能访问图形界面的本机终端。进入仓库根目录，重新[启用课程环境](#以后新开终端)，再启动 JupyterLab 或重新运行实验命令。
 
-### 重新运行后用哪个目录？
+### 重新运行后看哪份记录？
 
-用这次重跑生成的新目录。等各组反馈和末行“查看记录或评分”都出现，再把首行“本次记录保存在”后的完整路径赋给 `run_dir`。路径末尾不用加组名。
+在 Notebook 里重新执行 `run = lab1.run()`（或 `lab2.run()` / `lab3.start(...)`）后，变量会自动指向新生成的记录目录。如果使用终端命令行重跑，等各组反馈和末行提示都出现后，直接运行末行给出的新命令即可。
 
 [返回系列首页](index.md)

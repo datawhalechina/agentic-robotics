@@ -27,7 +27,7 @@
 </p>
 
 > [!NOTE]
-> All 13 chapters, SO-101 Labs 1–7 and [R1-7A Labs 1–2](docs/simulation/unitree-r17a/index.md) are available in Chinese. More labs and projects with physical robots are in development.
+> All 13 chapters, SO-101 Labs 1–7 and [R1-7A Labs 1–3](docs/simulation/unitree-r17a/index.md) are available in Chinese. More labs and projects with physical robots are in development.
 
 ## About the course
 
@@ -55,7 +55,7 @@ You can apply these design principles across models, frameworks, and robot platf
 
 The dashed outline on the left shows where the red block started. By the time the gripper closes, the block has moved outside the outline. On the right, the arm adjusts its aim as the block moves and picks it up.
 
-[SO-101 labs](docs/simulation/index.md#so-101-实验路线) · [Setup](docs/simulation/setup.md) · [Lab 6](docs/simulation/experiment-06.md) (in Chinese)
+[SO-101 labs](docs/simulation/index.md#so-101-实验路线) · [Setup](docs/simulation/setup.md) (in Chinese)
 
 ### R1-7A · How can we tell if the arm put the marker away correctly?
 
@@ -65,7 +65,7 @@ The dashed outline on the left shows where the red block started. By the time th
 
 The gripper opens in both runs. Look closely at the blue cap. It sits higher on the left (A) than on the right (B). Why did only B pass the placement check? In Lab 1, we’ll compare the two execution logs to find out.
 
-[R1-7A series](docs/simulation/unitree-r17a/index.md) · [Setup](docs/simulation/unitree-r17a/setup.md) · [Lab 1 · Checking marker placement](docs/simulation/unitree-r17a/experiment-01.md) · [Lab 2 · Finding an empty slot](docs/simulation/unitree-r17a/experiment-02.md) (in Chinese)
+[R1-7A series](docs/simulation/unitree-r17a/index.md) · [Setup](docs/simulation/unitree-r17a/setup.md) (in Chinese)
 
 ## Who this course is for
 
@@ -75,7 +75,7 @@ You should know basic Python and be familiar with how LLMs call tools. No prior 
 
 ## Getting started
 
-You can run the simulations without a physical robot, a dedicated GPU, or an API key. The first two labs for each arm run without an LLM. From SO-101 Lab 3 onward, you can replay recorded model decisions or use your own API key to call a model.
+You can run the simulations without a physical robot, a dedicated GPU, or an API key. The first two labs for each arm run without an LLM. From Lab 3 onward on either arm, you can replay recorded model decisions or use your own API key to call a model.
 
 - **Read and experiment.** Start with [Chapter 1](docs/theory/chapter-01.md) and work through the [simulation labs](docs/simulation/index.md) alongside the first seven chapters. For Chapter 1, choose between [stacking blocks with the SO-101](docs/simulation/experiment-01.md) and [putting a marker away with the R1-7A](docs/simulation/unitree-r17a/experiment-01.md). In either lab, use an independent evaluator to check the result, then compare the execution logs to trace a failure back to a specific step.
 - **Start with a Jupyter notebook.** Follow the [SO-101 study guide](team-learning/01-harness-so101/README.md) to run the [setup notebook](team-learning/01-harness-so101/00_setup.ipynb). The six tasks follow Chapters 1–6. You’ll start by stacking blocks on a table and finish by picking up a moving block from a conveyor belt.
@@ -101,7 +101,7 @@ Each chapter opens with the questions it addresses and ends with a summary and r
 | [1. Introduction](docs/theory/chapter-01.md) | Robot agents, the harness, and how to learn from a run | [SO-101 · Stacking blocks](docs/simulation/experiment-01.md) or [R1-7A · Placing a marker](docs/simulation/unitree-r17a/experiment-01.md) |
 | **Part I · Building the harness** | | |
 | [2. Tools and preconditions](docs/theory/chapter-02.md) | Tool interfaces, argument checks, and robot adapters | [SO-101 · Checking commands](docs/simulation/experiment-02.md) or [R1-7A · Finding an empty slot](docs/simulation/unitree-r17a/experiment-02.md) |
-| [3. Orchestration](docs/theory/chapter-03.md) | Breaking tasks into steps and handing control between code and an LLM | [Using feedback](docs/simulation/experiment-03.md) |
+| [3. Orchestration](docs/theory/chapter-03.md) | Breaking tasks into steps and handing control between code and an LLM | [SO-101 · Using feedback](docs/simulation/experiment-03.md) or [R1-7A · Orchestration](docs/simulation/unitree-r17a/experiment-03.md) |
 | [4. Monitoring and recovery](docs/theory/chapter-04.md) | Tracking commands from acceptance to completion and checking their effects | [Recovering from failures](docs/simulation/experiment-04.md) |
 | [5. Memory](docs/theory/chapter-05.md) | Execution history, current state, and when to refresh an observation | [Updating block positions](docs/simulation/experiment-05.md) |
 | [6. Hierarchical control](docs/theory/chapter-06.md) | Coordinating planning, policy execution, and low-level control at different rates | [Tracking a moving block](docs/simulation/experiment-06.md) |

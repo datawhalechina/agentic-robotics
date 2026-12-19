@@ -1,0 +1,340 @@
+{
+  "instruction": "红笔我还要用，其余的收起来。",
+  "mode": "live",
+  "turns": [
+    {
+      "reply": {
+        "text": "",
+        "calls": [
+          {
+            "name": "look_box",
+            "arguments": {}
+          }
+        ],
+        "seconds": 1.12,
+        "usage": {
+          "prompt_tokens": 636,
+          "completion_tokens": 6,
+          "total_tokens": 642
+        }
+      },
+      "result": {
+        "empty": [
+          8,
+          16
+        ],
+        "unknown": []
+      },
+      "motions": [
+        0,
+        2
+      ],
+      "times": [
+        0.0,
+        3.6
+      ]
+    },
+    {
+      "reply": {
+        "text": "",
+        "calls": [
+          {
+            "name": "look_desk",
+            "arguments": {}
+          }
+        ],
+        "seconds": 1.13,
+        "usage": {
+          "prompt_tokens": 663,
+          "completion_tokens": 15,
+          "total_tokens": 678
+        }
+      },
+      "result": {
+        "frame": 5.5,
+        "pens": [
+          {
+            "candidate": 0,
+            "color": "blue"
+          },
+          {
+            "candidate": 1,
+            "color": "purple"
+          },
+          {
+            "candidate": 2,
+            "color": "red"
+          }
+        ]
+      },
+      "motions": [
+        2,
+        3
+      ],
+      "times": [
+        3.6,
+        5.5
+      ],
+      "bands": [
+        [
+          [
+            551.46875,
+            238.890625
+          ],
+          [
+            767.8347107438017,
+            78.51239669421487
+          ]
+        ],
+        [
+          [
+            578.0583333333333,
+            300.8833333333333
+          ],
+          [
+            807.0526315789474,
+            189.96842105263158
+          ]
+        ],
+        [
+          [
+            610.7105263157895,
+            376.5921052631579
+          ],
+          [
+            834.3356643356643,
+            280.72727272727275
+          ]
+        ]
+      ]
+    },
+    {
+      "reply": {
+        "text": "红笔留在桌面不动，收起蓝笔和紫笔。先收蓝笔：",
+        "calls": [
+          {
+            "name": "store",
+            "arguments": {
+              "candidate": 0,
+              "frame": 5.5,
+              "slot": 8
+            }
+          }
+        ],
+        "seconds": 1.58,
+        "usage": {
+          "prompt_tokens": 727,
+          "completion_tokens": 50,
+          "total_tokens": 777
+        }
+      },
+      "result": {
+        "status": "released"
+      },
+      "motions": [
+        3,
+        17
+      ],
+      "times": [
+        5.5,
+        22.41
+      ]
+    },
+    {
+      "reply": {
+        "text": "",
+        "calls": [
+          {
+            "name": "look_box",
+            "arguments": {}
+          }
+        ],
+        "seconds": 1.18,
+        "usage": {
+          "prompt_tokens": 765,
+          "completion_tokens": 6,
+          "total_tokens": 771
+        }
+      },
+      "result": {
+        "empty": [
+          16
+        ],
+        "unknown": []
+      },
+      "motions": [
+        17,
+        19
+      ],
+      "times": [
+        22.41,
+        26.01
+      ]
+    },
+    {
+      "reply": {
+        "text": "",
+        "calls": [
+          {
+            "name": "look_desk",
+            "arguments": {}
+          }
+        ],
+        "seconds": 1.71,
+        "usage": {
+          "prompt_tokens": 791,
+          "completion_tokens": 22,
+          "total_tokens": 813
+        }
+      },
+      "result": {
+        "frame": 27.91,
+        "pens": [
+          {
+            "candidate": 0,
+            "color": "purple"
+          },
+          {
+            "candidate": 1,
+            "color": "red"
+          }
+        ]
+      },
+      "motions": [
+        19,
+        20
+      ],
+      "times": [
+        26.01,
+        27.91
+      ],
+      "bands": [
+        [
+          [
+            578.0583333333333,
+            300.8833333333333
+          ],
+          [
+            807.0526315789474,
+            189.96842105263158
+          ]
+        ],
+        [
+          [
+            610.7105263157895,
+            376.5921052631579
+          ],
+          [
+            834.3356643356643,
+            280.72727272727275
+          ]
+        ]
+      ]
+    },
+    {
+      "reply": {
+        "text": "",
+        "calls": [
+          {
+            "name": "store",
+            "arguments": {
+              "candidate": 0,
+              "frame": 27.91,
+              "slot": 16
+            }
+          }
+        ],
+        "seconds": 1.32,
+        "usage": {
+          "prompt_tokens": 843,
+          "completion_tokens": 25,
+          "total_tokens": 868
+        }
+      },
+      "result": {
+        "status": "released"
+      },
+      "motions": [
+        20,
+        34
+      ],
+      "times": [
+        27.91,
+        44.82
+      ]
+    },
+    {
+      "reply": {
+        "text": "",
+        "calls": [
+          {
+            "name": "look_box",
+            "arguments": {}
+          }
+        ],
+        "seconds": 1.31,
+        "usage": {
+          "prompt_tokens": 881,
+          "completion_tokens": 6,
+          "total_tokens": 887
+        }
+      },
+      "result": {
+        "empty": [],
+        "unknown": []
+      },
+      "motions": [
+        34,
+        37
+      ],
+      "times": [
+        44.82,
+        50.12
+      ]
+    },
+    {
+      "reply": {
+        "text": "",
+        "calls": [
+          {
+            "name": "finish",
+            "arguments": {
+              "missing": 0,
+              "report": "已将蓝笔和紫笔收进笔盒（空位8、16），红笔留在桌面上供您使用。"
+            }
+          }
+        ],
+        "seconds": 1.6,
+        "usage": {
+          "prompt_tokens": 905,
+          "completion_tokens": 43,
+          "total_tokens": 948
+        }
+      },
+      "result": {
+        "end": "finish"
+      },
+      "motions": [
+        37,
+        37
+      ],
+      "times": [
+        50.12,
+        50.12
+      ]
+    }
+  ],
+  "model": "glm-5.3-flash",
+  "settings": {
+    "temperature": 0,
+    "max_tokens": 1024,
+    "thinking": {
+      "type": "disabled"
+    }
+  },
+  "end": "finish",
+  "script": {
+    "turns": [],
+    "end": "unsupported"
+  }
+}

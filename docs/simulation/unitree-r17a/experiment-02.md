@@ -1,3 +1,5 @@
+<!-- 由 experiments/r17a-02.ipynb 生成。请修改 Notebook 并重新运行 experiments/dev/export_r17a.py 2。 -->
+
 # 实验 2　找空位
 
 [系列首页](index.md) · [实验准备](setup.md) · [理论第 2 章](../../theory/chapter-02.md) · [原子技能与默认参数（选读）](skills.md)
@@ -20,15 +22,15 @@
 
 ## 1　运行仿真，比较两组的反馈
 
-按[实验准备](setup.md#以后新开终端)启用课程环境后，回到本页，在仓库根目录运行下面的命令即可。
+按[实验准备](setup.md#以后新开终端)启用课程环境后，在仓库根目录运行 `python -m jupyterlab`，再从左侧文件栏打开 `experiments/r17a-02.ipynb` 即可按本页顺序分段执行（若自行开 Python 交互环境运行下方代码，需先 `cd experiments`）。如果想从终端运行，执行 `python -B experiments/r17a run 2`（终端输出为未折叠原始记录）。如遇运行报错，参见[实验准备中的故障排查](setup.md#troubleshooting)。
 
-```bash
-python -B experiments/r17a run 2
+先运行两组仿真，看看任务描述后面的反馈有什么不同。
+
+```python
+from r17a import lab2
+
+run = lab2.run()
 ```
-
-等两组反馈都出现，看看任务描述后面的内容有什么不同。如果等了一会儿仍只看到目录路径，或程序报错退出，参见[实验准备中的故障排查](setup.md#troubleshooting)。
-
-下面是我们运行时看到的两行反馈。
 
 ```text
 2/open 把桌上的笔收进空位。 ['released']
@@ -45,36 +47,22 @@ python -B experiments/r17a run 2
 
 ## 2　对照笔盒照片，查空位在哪里
 
-我们来对照两组的执行记录，看看机械臂什么时候拍了笔盒，程序又从照片里认出了什么。
+我们来对照两组的执行记录，看看机械臂什么时候拍了笔盒，程序又从照片里认出了什么。本次仿真的记录目录已经保存在 `run` 中，先调用 `run.show("box")` 只看两组的笔盒拍照与识别记录（想看完整记录可运行 `run.show("all")`）。
 
-每次运行实验，脚本都会新建一个目录，把两组的记录放在一起。等终端末行出现“查看记录或评分”，往上找“本次记录保存在”这一行，就能看到这个目录的路径。下面是一个例子。
+```python
+run.show("box")
+```
 
 ```text
-本次记录保存在 /home/jovyan/agentic-robotics/experiments/r17a/out/course-5clqc_5v
+2/open  笔盒照片 (s) 2.10 3.60
+        笔盒定位 ok
+        14 号位  细节变化明显 → empty
+2/mask  笔盒照片 (s) 2.10 3.60 5.30
+        笔盒定位 ok
+        14 号位  细节变化不明显 → unknown
 ```
 
-查看记录和评分都要用到这条路径，我们先把它存入变量 `run_dir`。请用你自己终端里的完整路径替换引号里的示例路径。
-
-```bash
-run_dir="/home/jovyan/agentic-robotics/experiments/r17a/out/course-5clqc_5v"
-```
-
-接下来请使用同一个终端，因为新开的终端里没有刚才设置的 `run_dir`。
-
-机械臂给笔盒拍了几张照片？用下面的命令查看两组的执行记录。
-
-```bash
-python -B experiments/r17a show "$run_dir"
-```
-
-先看摘出的两行照片记录。第一行是无遮挡组，第二行是遮挡组。每个时间对应一张照片。
-
-```text
-  笔盒照片 (s) 2.10 3.60
-  笔盒照片 (s) 2.10 3.60 5.30
-```
-
-两组都在 2.10 秒和 3.60 秒拍了照。为什么只有遮挡组在 5.30 秒又拍了一张？
+先看两组的照片记录，每个时间对应一张照片。两组都在 2.10 秒和 3.60 秒拍了照。为什么只有遮挡组在 5.30 秒又拍了一张？
 
 我们另查了遮挡组前两张照片的识别结果。程序已经找到了笔盒，却没能确认哪一格空着。于是机械臂换了个角度再拍一张。
 
@@ -88,50 +76,32 @@ python -B experiments/r17a show "$run_dir"
 
 没看到笔帽，可能是格子空着，也可能是视线被挡住了。程序只比较同一组里相机移动前后拍的照片，看格子里的细节有没有明显变化。换个角度，原先被隔条挡住的地方可能就露出来了。可要是上方有灰色方块，看到的可能仍是方块的表面。
 
-对照两组记录中 14 号位这一行，看看箭头后的判断有什么不同。
-
-无遮挡组
-
-```text
-  笔盒定位 ok
-  14 号位  细节变化明显 → empty
-```
-
-遮挡组
-
-```text
-  笔盒定位 ok
-  14 号位  细节变化不明显 → unknown
-```
-
-两组都成功定位了笔盒（`ok`）。无遮挡组的两张照片里，14 号位的细节变化明显，程序确认这里空着（`empty`）。
-
-遮挡组的前两张照片里，14 号位的细节变化不明显。算上 5.30 秒补拍的那张照片，变化仍不明显，程序还是无法确定这里有没有笔（`unknown`）。
+对照上面记录中 14 号位这一行，看看箭头后的判断有什么不同：无遮挡组的两张照片里，14 号位的细节变化明显，程序确认这里空着（`empty`）；遮挡组的前两张照片里，14 号位的细节变化不明显，算上 5.30 秒补拍的那张照片，变化仍不明显，程序还是无法确定这里有没有笔（`unknown`）。
 
 回到无遮挡组。确认 14 号位空着以后，程序怎样让机械臂把桌上的笔放进去？
 
 ## 3　比较两组的抓放请求
 
-空位找到了，桌上的笔在哪里呢？机械臂用腕部相机拍了桌面。下面从 `show` 里摘出无遮挡组的桌面照片记录和获准的请求。
+空位找到了，桌上的笔在哪里呢？机械臂用腕部相机拍了桌面。下面调用 `run.show("store")`，查看两组的桌面识别记录和发出的抓放请求。
 
-<div class="store-requests">
-
-```text
-  桌面照片 (s) 5.50  候选 0 purple
-  store(slot=14, candidate=0, frame=5.50)
-    → 获准，执行反馈为 released
+```python
+run.show("store")
 ```
 
-</div>
+```text
+2/open  桌面照片 (s) 5.50  候选 0 purple
+        store(slot=0, candidate=0, frame=0.00)
+          → 拒绝，还没有可靠的笔盒定位
+        store(slot=14, candidate=0, frame=5.50)
+          → 获准，执行反馈为 released
+2/mask  桌面照片  未拍摄
+        store(slot=0, candidate=0, frame=0.00)
+          → 拒绝，还没有可靠的笔盒定位
+        store(slot=14, candidate=0, frame=0.00)
+          → 拒绝，没有证据表明 14 号位空着
+```
 
-<style scoped>
-.store-requests pre code { width: 100%; padding: 0 16px; font-size: 13px; white-space: normal; }
-.store-requests .line { display: block; white-space: pre-wrap; word-break: keep-all; overflow-wrap: anywhere; }
-.store-requests .line:nth-last-child(even):not(:first-child) { margin-top: .6em; }
-@media (max-width: 480px) { table th, table td { padding-inline: 6px; } }
-</style>
-
-程序怎么找到“候选 0”的？
+两组脚本在拍笔盒前都会先发一条 `frame=0.00` 的测试请求，用来验证定位完成前门控会拦截抓放。先看无遮挡组，程序怎么找到“候选 0”的？
 
 ![候选 0 是平放在桌上的白杆马克笔，两端露出紫色](./figs/gap-desk.png)
 
@@ -149,20 +119,9 @@ python -B experiments/r17a show "$run_dir"
 
 再看遮挡组。补拍后，程序还是看不清 14 号位。可我们从无遮挡组知道，这一格是空的。要是直接填上 `slot=14`，机械臂会夹起桌上的笔吗？
 
-脚本在拍笔盒前和补拍后各发了一条测试请求。下面摘出第二条请求和反馈。
+脚本在拍笔盒前和补拍后各发了一条测试请求。看上面 `2/mask` 的第二条请求：脚本挑了补拍后唯一看不清的 14 号位来测试，机械臂没拍桌面，程序也没选笔，另外两个参数只是为测试填的。
 
-<div class="store-requests">
-
-```text
-  store(slot=14, candidate=0, frame=0.00)
-    → 拒绝，没有证据表明 14 号位空着
-```
-
-</div>
-
-脚本挑了补拍后唯一看不清的 14 号位来测试。机械臂没拍桌面，程序也没选笔，另外两个参数只是为测试填的。
-
-上面摘出的两条请求都写着 `slot=14`，为什么只有无遮挡组的请求获准了？
+上面两组各自的第二条请求都写着 `slot=14`，为什么只有无遮挡组的请求获准了？
 
 照片随执行记录保存，识别出的笔盒位置和各格状态留在内存里。每次收到 `store` 请求，程序先核对工具名、参数类型和取值范围，再用这些识别结果检查抓放条件，不用重读照片。这就是理论第 2 章讲的**入口门控**。
 
@@ -170,7 +129,20 @@ python -B experiments/r17a show "$run_dir"
 
 ## 4　核对抓放动作和放笔结果
 
-看 `show` 里无遮挡组的“动作”行。一次 `store` 请求获准后，机械臂接连做了好几个动作。比如，先翻转笔（`turn`），让细端朝下，再对准 14 号位（`align`）。
+调用 `run.show("motions")`，查看两组的动作序列以及夹爪开合时的两指实测间距。
+
+```python
+run.show("motions")
+```
+
+```text
+2/open  动作  inventory cross desk approach lower close lift carry turn align mouth guide square above insert release retreat
+        8.84s close   两指实测间距 15.0 mm
+        18.76s release 两指实测间距 69.8 mm
+2/mask  动作  inventory cross extra
+```
+
+一次 `store` 请求获准后，无遮挡组的机械臂接连做了好几个动作。比如，先翻转笔（`turn`），让细端朝下，再对准 14 号位（`align`）。遮挡组则只执行了 `inventory`、`cross`、`extra` 三次笔盒拍照，没有进入后续抓放。
 
 **无遮挡组仿真回放（选看）**
 
@@ -178,20 +150,20 @@ python -B experiments/r17a show "$run_dir"
 <video controls playsinline preload="metadata" width="768" height="712" style="display:block;width:100%;height:auto;height:calc(100cqw * 89 / 96 + 54px);object-fit:contain;object-position:center top;background:#202529;border-radius:8px" src="./figs/gap-replay.mp4" aria-label="无遮挡组仿真回放，从拍完桌面到夹爪抬起">如果无法播放回放，请对照动作记录。</video>
 </div>
 
-程序报告 `released`，夹爪真的张开了吗？下面摘出“动作”行下方的两次测量结果。两指间距由关节读数算出。
+程序报告 `released`，夹爪真的张开了吗？两指间距由关节读数算出。看上面 `2/open` 动作行下方的两次测量：从闭爪 `close`（15.0 mm）到松爪 `release`（69.8 mm），两指间距增大，夹爪确实张开了。图 2 左边的紫笔进了笔盒，细端有没有持续触底？再查评分。
+
+```python
+run.verify()
+```
 
 ```text
-  8.84s close  两指实测间距 15.0 mm
-  18.76s release  两指实测间距 69.8 mm
+组别    结果          slot  bottom  placed  tilt_deg
+2/open  原判据通过    14    True    True    1.599
+2/mask  原判据未通过  None  —      False   —
+核验    confirmed=True  calls=[False, True]  masked=no_opening  no_grasp=True
 ```
 
-从闭爪 `close` 到松爪 `release`，两指间距增大，夹爪确实张开了。图 2 左边的紫笔进了笔盒，细端有没有持续触底？再查评分。
-
-```bash
-python -B experiments/r17a verify "$run_dir"
-```
-
-下表摘自我们的评分结果。
+把评分结果里的关键三项整理成下表。
 
 | 评分项 | 无遮挡组 | 遮挡组 |
 |---|---|---|
@@ -201,7 +173,7 @@ python -B experiments/r17a verify "$run_dir"
 
 无遮挡组的紫笔在 14 号位持续触底，放笔总评也通过了。
 
-遮挡组的 `None` 表示程序没有选定位置。门控拦下了请求，紫笔留在桌上，放笔总评是 `False`。
+遮挡组的 `None` 表示程序没有选定位置。门控拦下了请求，紫笔留在桌上，放笔总评是 `False`。末行 `核验` 汇总了自动检查结果：`confirmed=True` 表示全部对照条件通过，`calls=[False, True]` 对应无遮挡组两条 `store` 请求先拒后准，`no_grasp=True` 确认遮挡组全程没有闭合夹爪。
 
 ## 小结
 
@@ -210,6 +182,8 @@ python -B experiments/r17a verify "$run_dir"
 无遮挡时，程序确认 14 号位空着，机械臂才去拍桌面。程序认出紫笔后，请求把它放进 14 号位。这条 `store` 请求通过了门控检查。接下来，夹起笔、翻转、对准空位、放下笔，都由封装在 `store` 里的抓放技能来安排。
 
 有遮挡时，程序在补拍后仍没能确认 14 号位空着，机械臂就没去拍桌面。实验脚本特意在测试请求里指定了这一格，门控拦下了请求。
+
+这次桌上只有一支笔。下一个实验里，桌面上会有多支笔。我们试着用一句自然语言告诉大模型要收哪支笔，看看它会怎样安排机械臂接下来的动作。
 
 ## 章末思考题（选做）
 

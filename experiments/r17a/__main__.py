@@ -44,6 +44,10 @@ def run(args):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     commands = parser.add_subparsers(dest="action", required=True)
+    lab = commands.add_parser("lab3", help="实验 3 编排，离线回放大模型决策并运行仿真")
+    lab.add_argument("task", nargs="?", choices=("keep", "space", "blue", "order", "green", "timeline"))
+    lab.add_argument("--fast", action="store_true", help="跳过录制的等待时间，仍执行仿真")
+    lab.add_argument("--out", type=Path, help="另存到新目录")
     start = commands.add_parser("run", help="运行实验 1 或 2，输出目录不能已存在")
     start.add_argument("chapter", type=int, choices=(1, 2), help="实验编号")
     start.add_argument("--seed", type=int, default=903)
@@ -60,6 +64,12 @@ def main():
         command.add_argument("root", type=Path)
         command.add_argument("--json", action="store_true")
     args = parser.parse_args()
+    if args.action == "lab3":
+        from lab3 import run_lesson
+        try:
+            return run_lesson(args.task, args.out, not args.fast)
+        except (ValueError, OSError) as exc:
+            parser.error(str(exc))
     if args.action == "run":
         if args.seed < 0:
             parser.error("种子必须非负")

@@ -1,4 +1,5 @@
 """把独立的马克笔场景装到 R1-7A 上，配置机械臂初始姿态和腕部相机。"""
+from dataclasses import replace
 from pathlib import Path
 import xml.etree.ElementTree as ET
 
@@ -34,7 +35,19 @@ def build(config, wrist_profile=wrist.DEFAULT, *, cover=False):
             for elem in root.find(parent).findall(tag):
                 root.find(parent).remove(elem)
     root.set("model", "marker_sort")
-    files = scene.populate(root, config, wrist.buffer_size(wrist_profile))
+    # The asset library assigns each pen a home cell. An extra desk pen has none.
+    capacity = config.dims.rows * config.dims.cols
+    if len(config.pens) == capacity + 1 and config.loose and config.loose[-1][0] == capacity:
+        base = replace(config, pens=config.pens[:-1], loose=config.loose[:-1])
+        files = scene.populate(root, base, wrist.buffer_size(wrist_profile))
+        _, x, y, angle = config.loose[-1]
+        a = scene.radians(angle) / 2
+        q = tuple(v / scene.sqrt(2) for v in (-scene.sin(a), scene.cos(a), scene.sin(a), scene.cos(a)))
+        d = config.dims
+        scene.marker(root.find("worldbody"), root.find("asset"), files, d, f"pen{capacity:02d}",
+                     *config.pens[-1], (x, y, max(d.cap, d.barrel)/2 + .25), q)
+    else:
+        files = scene.populate(root, config, wrist.buffer_size(wrist_profile))
     if cover:
         # A visual-only plate on the case, centered 2 mm above the cap plane.
         (loose,) = config.loose

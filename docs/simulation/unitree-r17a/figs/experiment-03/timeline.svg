@@ -1,0 +1,88 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1200" height="728" viewBox="0 0 1200 728" role="img" aria-labelledby="title">
+<title id="title">两种编排方式的动作和等待时间</title>
+<defs>
+<marker id="arrow-muted" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="14" markerHeight="14" markerUnits="userSpaceOnUse" orient="auto" overflow="visible"><path d="M 2 2 L 10 6 L 2 10" fill="none" stroke="#496358" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></marker><marker id="arrow-accent" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="14" markerHeight="14" markerUnits="userSpaceOnUse" orient="auto" overflow="visible"><path d="M 2 2 L 10 6 L 2 10" fill="none" stroke="#9a6825" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></marker><marker id="arrow-fail" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="14" markerHeight="14" markerUnits="userSpaceOnUse" orient="auto" overflow="visible"><path d="M 2 2 L 10 6 L 2 10" fill="none" stroke="#982648" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></marker><marker id="arrow-pass" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="14" markerHeight="14" markerUnits="userSpaceOnUse" orient="auto" overflow="visible"><path d="M 2 2 L 10 6 L 2 10" fill="none" stroke="#157f6a" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></marker><marker id="arrow-slate" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="14" markerHeight="14" markerUnits="userSpaceOnUse" orient="auto" overflow="visible"><path d="M 2 2 L 10 6 L 2 10" fill="none" stroke="#396282" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></marker><marker id="arrow-ink" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="14" markerHeight="14" markerUnits="userSpaceOnUse" orient="auto" overflow="visible"><path d="M 2 2 L 10 6 L 2 10" fill="none" stroke="#1d3b34" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></marker><marker id="arrow-soft" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="14" markerHeight="14" markerUnits="userSpaceOnUse" orient="auto" overflow="visible"><path d="M 2 2 L 10 6 L 2 10" fill="none" stroke="#6f7f76" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></marker><marker id="arrow-line" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="14" markerHeight="14" markerUnits="userSpaceOnUse" orient="auto" overflow="visible"><path d="M 2 2 L 10 6 L 2 10" fill="none" stroke="#98ada0" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></marker><marker id="arrow-sage" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="14" markerHeight="14" markerUnits="userSpaceOnUse" orient="auto" overflow="visible"><path d="M 2 2 L 10 6 L 2 10" fill="none" stroke="#2c6a5b" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></marker><marker id="arrow-white" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="14" markerHeight="14" markerUnits="userSpaceOnUse" orient="auto" overflow="visible"><path d="M 2 2 L 10 6 L 2 10" fill="none" stroke="#ffffff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></marker><marker id="arrow-halo" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="14" markerHeight="14" markerUnits="userSpaceOnUse" orient="auto" overflow="visible"><path d="M 2 2 L 10 6 L 2 10" fill="none" stroke="#ffffff" stroke-width="5.6" stroke-linecap="round" stroke-linejoin="round"/></marker><style>text{font-family:Arial, Helvetica, Noto Sans CJK SC, PingFang SC, Microsoft YaHei, sans-serif;}</style>
+</defs>
+<rect width="1200" height="728" fill="#ffffff"/>
+<rect x="20" y="20" width="1160" height="688" rx="14" fill="#f6f3e9"/>
+<text x="163" y="484" font-size="20" font-weight="400" fill="#496358" text-anchor="middle">0 s</text>
+<line x1="163" y1="105" x2="163" y2="230" stroke="#d5dacd" stroke-width="1" stroke-linecap="butt"/>
+<line x1="163" y1="325" x2="163" y2="450" stroke="#d5dacd" stroke-width="1" stroke-linecap="butt"/>
+<text x="293" y="484" font-size="20" font-weight="400" fill="#496358" text-anchor="middle">10 s</text>
+<line x1="293" y1="105" x2="293" y2="230" stroke="#d5dacd" stroke-width="1" stroke-linecap="butt"/>
+<line x1="293" y1="325" x2="293" y2="450" stroke="#d5dacd" stroke-width="1" stroke-linecap="butt"/>
+<text x="423" y="484" font-size="20" font-weight="400" fill="#496358" text-anchor="middle">20 s</text>
+<line x1="423" y1="105" x2="423" y2="230" stroke="#d5dacd" stroke-width="1" stroke-linecap="butt"/>
+<line x1="423" y1="325" x2="423" y2="450" stroke="#d5dacd" stroke-width="1" stroke-linecap="butt"/>
+<text x="553" y="484" font-size="20" font-weight="400" fill="#496358" text-anchor="middle">30 s</text>
+<line x1="553" y1="105" x2="553" y2="230" stroke="#d5dacd" stroke-width="1" stroke-linecap="butt"/>
+<line x1="553" y1="325" x2="553" y2="450" stroke="#d5dacd" stroke-width="1" stroke-linecap="butt"/>
+<text x="683" y="484" font-size="20" font-weight="400" fill="#496358" text-anchor="middle">40 s</text>
+<line x1="683" y1="105" x2="683" y2="230" stroke="#d5dacd" stroke-width="1" stroke-linecap="butt"/>
+<line x1="683" y1="325" x2="683" y2="450" stroke="#d5dacd" stroke-width="1" stroke-linecap="butt"/>
+<text x="813" y="484" font-size="20" font-weight="400" fill="#496358" text-anchor="middle">50 s</text>
+<line x1="813" y1="105" x2="813" y2="230" stroke="#d5dacd" stroke-width="1" stroke-linecap="butt"/>
+<line x1="813" y1="325" x2="813" y2="450" stroke="#d5dacd" stroke-width="1" stroke-linecap="butt"/>
+<text x="943" y="484" font-size="20" font-weight="400" fill="#496358" text-anchor="middle">60 s</text>
+<line x1="943" y1="105" x2="943" y2="230" stroke="#d5dacd" stroke-width="1" stroke-linecap="butt"/>
+<line x1="943" y1="325" x2="943" y2="450" stroke="#d5dacd" stroke-width="1" stroke-linecap="butt"/>
+<text x="58" y="80" font-size="30" font-weight="700" fill="#1d3b34" text-anchor="start">把蓝笔收进笔盒。</text>
+<text x="58" y="145" font-size="25" font-weight="600" fill="#496358" text-anchor="start">脚本</text>
+<rect x="163" y="117" width="46.8" height="40" rx="0" fill="#396282" stroke="none" stroke-width="1.4"/>
+<text x="186.4" y="144" font-size="20" font-weight="600" fill="#ffffff" text-anchor="middle">盒</text>
+<rect x="209.8" y="117" width="24.7" height="40" rx="0" fill="#2c6a5b" stroke="none" stroke-width="1.4"/>
+<text x="222.15" y="144" font-size="20" font-weight="600" fill="#ffffff" text-anchor="middle">桌</text>
+<rect x="234.5" y="117" width="219.83" height="40" rx="0" fill="#245a4d" stroke="none" stroke-width="1.4"/>
+<text x="344.415" y="144" font-size="20" font-weight="600" fill="#ffffff" text-anchor="middle">抓放  ·  8 号位</text>
+<line x1="454.33" y1="113" x2="454.33" y2="161" stroke="#1d3b34" stroke-width="3" stroke-linecap="butt"/>
+<text x="1140" y="145" font-size="22" font-weight="600" fill="#9a6825" text-anchor="end">等待 0.00 秒</text>
+<text x="58" y="211" font-size="25" font-weight="600" fill="#496358" text-anchor="start">大模型</text>
+<rect x="163" y="183" width="13.39" height="40" rx="0" fill="#edc16e" stroke="none" stroke-width="1.4"/>
+<rect x="176.39" y="183" width="46.8" height="40" rx="0" fill="#396282" stroke="none" stroke-width="1.4"/>
+<text x="199.79" y="210" font-size="20" font-weight="600" fill="#ffffff" text-anchor="middle">盒</text>
+<rect x="223.19" y="183" width="14.43" height="40" rx="0" fill="#edc16e" stroke="none" stroke-width="1.4"/>
+<rect x="237.62" y="183" width="24.7" height="40" rx="0" fill="#2c6a5b" stroke="none" stroke-width="1.4"/>
+<text x="249.97" y="210" font-size="20" font-weight="600" fill="#ffffff" text-anchor="middle">桌</text>
+<rect x="262.32" y="183" width="14.56" height="40" rx="0" fill="#edc16e" stroke="none" stroke-width="1.4"/>
+<rect x="276.88" y="183" width="219.83" height="40" rx="0" fill="#245a4d" stroke="none" stroke-width="1.4"/>
+<text x="386.795" y="210" font-size="20" font-weight="600" fill="#ffffff" text-anchor="middle">抓放  ·  8 号位</text>
+<rect x="496.71" y="183" width="14.56" height="40" rx="0" fill="#edc16e" stroke="none" stroke-width="1.4"/>
+<line x1="511.27" y1="179" x2="511.27" y2="227" stroke="#1d3b34" stroke-width="3" stroke-linecap="butt"/>
+<text x="1140" y="211" font-size="22" font-weight="600" fill="#9a6825" text-anchor="end">等待 4.38 秒</text>
+<text x="58" y="300" font-size="30" font-weight="700" fill="#1d3b34" text-anchor="start">红笔我还要用，其余的收起来。</text>
+<text x="58" y="365" font-size="25" font-weight="600" fill="#496358" text-anchor="start">脚本</text>
+<text x="175" y="365" font-size="23" font-weight="400" fill="#496358" text-anchor="start">指令超出模板范围，未执行动作</text>
+<text x="58" y="431" font-size="25" font-weight="600" fill="#496358" text-anchor="start">大模型</text>
+<rect x="163" y="403" width="14.56" height="40" rx="0" fill="#edc16e" stroke="none" stroke-width="1.4"/>
+<rect x="177.56" y="403" width="46.8" height="40" rx="0" fill="#396282" stroke="none" stroke-width="1.4"/>
+<text x="200.96" y="430" font-size="20" font-weight="600" fill="#ffffff" text-anchor="middle">盒</text>
+<rect x="224.36" y="403" width="14.69" height="40" rx="0" fill="#edc16e" stroke="none" stroke-width="1.4"/>
+<rect x="239.05" y="403" width="24.7" height="40" rx="0" fill="#2c6a5b" stroke="none" stroke-width="1.4"/>
+<text x="251.4" y="430" font-size="20" font-weight="600" fill="#ffffff" text-anchor="middle">桌</text>
+<rect x="263.75" y="403" width="20.54" height="40" rx="0" fill="#edc16e" stroke="none" stroke-width="1.4"/>
+<rect x="284.29" y="403" width="219.83" height="40" rx="0" fill="#245a4d" stroke="none" stroke-width="1.4"/>
+<text x="394.205" y="430" font-size="20" font-weight="600" fill="#ffffff" text-anchor="middle">抓放  ·  8 号位</text>
+<rect x="504.12" y="403" width="15.34" height="40" rx="0" fill="#edc16e" stroke="none" stroke-width="1.4"/>
+<rect x="519.46" y="403" width="46.8" height="40" rx="0" fill="#396282" stroke="none" stroke-width="1.4"/>
+<text x="542.86" y="430" font-size="20" font-weight="600" fill="#ffffff" text-anchor="middle">盒</text>
+<rect x="566.26" y="403" width="22.23" height="40" rx="0" fill="#edc16e" stroke="none" stroke-width="1.4"/>
+<rect x="588.49" y="403" width="24.7" height="40" rx="0" fill="#2c6a5b" stroke="none" stroke-width="1.4"/>
+<text x="600.84" y="430" font-size="20" font-weight="600" fill="#ffffff" text-anchor="middle">桌</text>
+<rect x="613.19" y="403" width="17.16" height="40" rx="0" fill="#edc16e" stroke="none" stroke-width="1.4"/>
+<rect x="630.35" y="403" width="219.83" height="40" rx="0" fill="#245a4d" stroke="none" stroke-width="1.4"/>
+<text x="740.265" y="430" font-size="20" font-weight="600" fill="#ffffff" text-anchor="middle">抓放  ·  16 号位</text>
+<rect x="850.18" y="403" width="17.03" height="40" rx="0" fill="#edc16e" stroke="none" stroke-width="1.4"/>
+<rect x="867.21" y="403" width="68.9" height="40" rx="0" fill="#396282" stroke="none" stroke-width="1.4"/>
+<text x="901.66" y="430" font-size="20" font-weight="600" fill="#ffffff" text-anchor="middle">盒</text>
+<rect x="936.11" y="403" width="20.8" height="40" rx="0" fill="#edc16e" stroke="none" stroke-width="1.4"/>
+<line x1="956.91" y1="399" x2="956.91" y2="447" stroke="#1d3b34" stroke-width="3" stroke-linecap="butt"/>
+<text x="1140" y="431" font-size="22" font-weight="600" fill="#9a6825" text-anchor="end">等待 10.95 秒</text>
+<line x1="284.3" y1="443.0" x2="72" y2="520" stroke="#2c6a5b" stroke-width="2" stroke-dasharray="6 5"/>
+<line x1="504.1" y1="443.0" x2="1128" y2="520" stroke="#2c6a5b" stroke-width="2" stroke-dasharray="6 5"/>
+<rect x="58" y="520" width="1084" height="128" rx="12" fill="#ffffff" stroke="#2c6a5b" stroke-width="1.4"/>
+<rect x="78" y="538" width="290" height="38" rx="8" fill="#e6efe9" stroke="none" stroke-width="1.4"/>
+<text x="223" y="565" font-size="22" font-weight="700" fill="#2c6a5b" text-anchor="middle">下层 · 由代码编排</text>
+<text x="390" y="565" font-size="22" font-weight="500" fill="#496358" text-anchor="start">展开一次 store（抓放 · 8 号位），内部连续执行，中途无需等待模型</text>
+<text x="600" y="618" font-size="25" font-weight="600" fill="#1d3b34" text-anchor="middle">接近  →  夹取  →  抬升  →  搬运  →  翻转  →  对准  →  放入  →  退开</text>
+<text x="58" y="692" font-size="21" font-weight="500" fill="#496358" text-anchor="start">上层 · 由大模型编排：黄色为等待回复，盒＝查笔盒，桌＝拍桌面，抓放＝移动单支笔，竖线为任务结束。</text>
+</svg>

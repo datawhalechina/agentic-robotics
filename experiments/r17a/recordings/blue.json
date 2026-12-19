@@ -1,0 +1,334 @@
+{
+  "instruction": "把蓝笔收进笔盒。",
+  "mode": "live",
+  "turns": [
+    {
+      "reply": {
+        "text": "",
+        "calls": [
+          {
+            "name": "look_box",
+            "arguments": {}
+          }
+        ],
+        "seconds": 1.03,
+        "usage": {
+          "prompt_tokens": 633,
+          "completion_tokens": 6,
+          "total_tokens": 639
+        }
+      },
+      "result": {
+        "empty": [
+          8,
+          16
+        ],
+        "unknown": []
+      },
+      "motions": [
+        0,
+        2
+      ],
+      "times": [
+        0.0,
+        3.6
+      ]
+    },
+    {
+      "reply": {
+        "text": "",
+        "calls": [
+          {
+            "name": "look_desk",
+            "arguments": {}
+          }
+        ],
+        "seconds": 1.11,
+        "usage": {
+          "prompt_tokens": 660,
+          "completion_tokens": 12,
+          "total_tokens": 672
+        }
+      },
+      "result": {
+        "frame": 5.5,
+        "pens": [
+          {
+            "candidate": 0,
+            "color": "blue"
+          },
+          {
+            "candidate": 1,
+            "color": "purple"
+          },
+          {
+            "candidate": 2,
+            "color": "red"
+          }
+        ]
+      },
+      "motions": [
+        2,
+        3
+      ],
+      "times": [
+        3.6,
+        5.5
+      ],
+      "bands": [
+        [
+          [
+            551.46875,
+            238.890625
+          ],
+          [
+            767.8347107438017,
+            78.51239669421487
+          ]
+        ],
+        [
+          [
+            578.0583333333333,
+            300.8833333333333
+          ],
+          [
+            807.0526315789474,
+            189.96842105263158
+          ]
+        ],
+        [
+          [
+            610.7105263157895,
+            376.5921052631579
+          ],
+          [
+            834.3356643356643,
+            280.72727272727275
+          ]
+        ]
+      ]
+    },
+    {
+      "reply": {
+        "text": "",
+        "calls": [
+          {
+            "name": "store",
+            "arguments": {
+              "candidate": 0,
+              "frame": 5.5,
+              "slot": 8
+            }
+          }
+        ],
+        "seconds": 1.12,
+        "usage": {
+          "prompt_tokens": 724,
+          "completion_tokens": 25,
+          "total_tokens": 749
+        }
+      },
+      "result": {
+        "status": "released"
+      },
+      "motions": [
+        3,
+        17
+      ],
+      "times": [
+        5.5,
+        22.41
+      ]
+    },
+    {
+      "reply": {
+        "text": "",
+        "calls": [
+          {
+            "name": "finish",
+            "arguments": {
+              "missing": 0,
+              "report": "蓝笔已放入笔盒 8 号空位，任务完成。"
+            }
+          }
+        ],
+        "seconds": 1.12,
+        "usage": {
+          "prompt_tokens": 762,
+          "completion_tokens": 36,
+          "total_tokens": 798
+        }
+      },
+      "result": {
+        "end": "finish"
+      },
+      "motions": [
+        17,
+        17
+      ],
+      "times": [
+        22.41,
+        22.41
+      ]
+    }
+  ],
+  "model": "glm-5.3-flash",
+  "settings": {
+    "temperature": 0,
+    "max_tokens": 1024,
+    "thinking": {
+      "type": "disabled"
+    }
+  },
+  "end": "finish",
+  "script": {
+    "turns": [
+      {
+        "reply": {
+          "calls": [
+            {
+              "name": "look_box",
+              "arguments": {}
+            }
+          ],
+          "seconds": 7.1248505264520645e-06
+        },
+        "result": {
+          "empty": [
+            8,
+            16
+          ],
+          "unknown": []
+        },
+        "motions": [
+          0,
+          2
+        ],
+        "times": [
+          0.0,
+          3.6
+        ]
+      },
+      {
+        "reply": {
+          "calls": [
+            {
+              "name": "look_desk",
+              "arguments": {}
+            }
+          ],
+          "seconds": 1.0208925232291222e-05
+        },
+        "result": {
+          "frame": 5.5,
+          "pens": [
+            {
+              "candidate": 0,
+              "color": "blue"
+            },
+            {
+              "candidate": 1,
+              "color": "purple"
+            },
+            {
+              "candidate": 2,
+              "color": "red"
+            }
+          ]
+        },
+        "motions": [
+          2,
+          3
+        ],
+        "times": [
+          3.6,
+          5.5
+        ],
+        "bands": [
+          [
+            [
+              551.46875,
+              238.890625
+            ],
+            [
+              767.8347107438017,
+              78.51239669421487
+            ]
+          ],
+          [
+            [
+              578.0583333333333,
+              300.8833333333333
+            ],
+            [
+              807.0526315789474,
+              189.96842105263158
+            ]
+          ],
+          [
+            [
+              610.7105263157895,
+              376.5921052631579
+            ],
+            [
+              834.3356643356643,
+              280.72727272727275
+            ]
+          ]
+        ]
+      },
+      {
+        "reply": {
+          "calls": [
+            {
+              "name": "store",
+              "arguments": {
+                "slot": 8,
+                "candidate": 0,
+                "frame": 5.5
+              }
+            }
+          ],
+          "seconds": 1.0458054021000862e-05
+        },
+        "result": {
+          "status": "released"
+        },
+        "motions": [
+          3,
+          17
+        ],
+        "times": [
+          5.5,
+          22.41
+        ]
+      },
+      {
+        "reply": {
+          "calls": [
+            {
+              "name": "finish",
+              "arguments": {
+                "report": "released",
+                "missing": 0
+              }
+            }
+          ],
+          "seconds": 9.167008101940155e-06
+        },
+        "result": {
+          "end": "finish"
+        },
+        "motions": [
+          17,
+          17
+        ],
+        "times": [
+          22.41,
+          22.41
+        ]
+      }
+    ],
+    "end": "finish"
+  }
+}

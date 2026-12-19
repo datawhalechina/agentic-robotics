@@ -1,11 +1,26 @@
 """Find one empty slot and check each store request before dispatch."""
+import re
+
 from guided import guarded
 from harness.gate import check
 from harness.tool import Tool, call
 from registration import updated, valid
 from measure import scan_box
 from sight import candidates
-from skill import LOOK, move
+from skill import LOOK, Motion, move
+
+COLORS = {"蓝": "blue", "红": "red", "紫": "purple"}
+
+
+def parse_order(text):
+    """The offline decision maker supports two explicit command forms."""
+    single = re.fullmatch(r"把([蓝红紫])笔收进笔盒[。]?", text)
+    if single:
+        return [COLORS[single[1]]]
+    sequence = re.fullmatch(r"按([蓝红紫])、([蓝红紫])、([蓝红紫])的顺序连续收笔[。]?", text)
+    if sequence and len(set(sequence.groups())) == 3:
+        return [COLORS[c] for c in sequence.groups()]
+    raise ValueError("指令超出当前中文模板范围")
 
 
 def permitted(name, arguments, state):
@@ -48,11 +63,21 @@ def request(step, desk, cal, slot, candidate, frame):
         return call([tool], tool.name, args)["program"]
 
 
-def execute_transfer(program, step):
+def observe_box(step, prior, hold=None):
+    if hold:
+        target, duration = hold
+        yield Motion("inventory", target, duration, 0., False)
+    result = yield from scan_box("dense", prior, first_name="survey" if hold else "inventory")
+    step.update(registration=result, slots=result["slots"], inventory_time=result["times"][-1])
+
+
+def execute_transfer(program, step, plan_early=None):
     try:
         command = next(program)
         while True:
             reading = yield command
+            if command.name == "carry" and plan_early:
+                step["next"] = plan_early(reading.time)
             if command.name == "retreat":
                 step["hold_target"] = command.target
             command = program.send(reading)

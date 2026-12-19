@@ -1,0 +1,118 @@
+{
+  "seed": 1252,
+  "calibration": {
+    "version": 1,
+    "box_center_mm": [
+      -210,
+      -160
+    ],
+    "box_yaw_deg": 180,
+    "pitch_mm": 17.65,
+    "standing_mm": 156,
+    "extension_mm": 1.8
+  },
+  "limit": 12,
+  "system": "你指挥一台机械臂整理马克笔。根据用户的原话和已经返回的结果，每次只调用一个工具。所有工具调用合计最多 12 次。需要向用户了解情况时可用 ask。每次抓放都需要先拍笔盒，再拍桌面。拍笔盒会清除桌面编号，抓放后两处观测都要更新才能再次抓放。不要并行调用。没有待执行的操作时及时用 finish 简短汇报，只报告有依据的结果。",
+  "tools": [
+    {
+      "type": "function",
+      "function": {
+        "name": "look_box",
+        "description": "拍笔盒，返回确认的空位编号 empty 和未看清的位置 unknown。更新后要重新拍桌面才能抓放。",
+        "parameters": {
+          "type": "object",
+          "properties": {},
+          "required": []
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "look_desk",
+        "description": "拍桌面，返回照片时间 frame 和这张照片中的候选编号、颜色。每张照片按画面从上到下重新编号。",
+        "parameters": {
+          "type": "object",
+          "properties": {},
+          "required": []
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "store",
+        "description": "把一支笔放入空位。须先拍笔盒再拍桌面。动作后两处观测都失效。released 仅表示松爪并抬起。",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "slot": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 23,
+              "description": "空位编号"
+            },
+            "candidate": {
+              "type": "integer",
+              "minimum": 0,
+              "description": "桌面候选编号"
+            },
+            "frame": {
+              "type": "number",
+              "description": "该张桌面照片的时间（秒）"
+            }
+          },
+          "required": [
+            "slot",
+            "candidate",
+            "frame"
+          ]
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "ask",
+        "description": "向用户提问，等待回答。",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "question": {
+              "type": "string",
+              "description": "问题"
+            }
+          },
+          "required": [
+            "question"
+          ]
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "finish",
+        "description": "结束任务，向用户报告。",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "report": {
+              "type": "string",
+              "description": "简短答复"
+            },
+            "missing": {
+              "type": "integer",
+              "minimum": 0,
+              "description": "用户要求报告的空位缺口，未要求或没有缺口填 0"
+            }
+          },
+          "required": [
+            "report",
+            "missing"
+          ]
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,169 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 420" width="1200" height="420" role="img" aria-labelledby="title">
+<title id="title">新笔漏拍前后的状态记录变化</title>
+<defs><style>text{font-family:Arial, Helvetica, Noto Sans CJK SC, PingFang SC, Microsoft YaHei, sans-serif;}</style></defs>
+
+<rect x="0" y="0" width="1200" height="420" fill="#ffffff"/>
+<rect x="20" y="20" width="1160" height="380" rx="14" fill="#f6f3e9"/>
+
+<!-- ============ 卡片 1：开场登记 ============ -->
+<g transform="translate(48,40)">
+  <rect x="0" y="0" width="304" height="340" rx="10" fill="#ffffff" stroke="#d5dacd" stroke-width="1.5"/>
+  <path d="M0 36 V10 a10 10 0 0 1 10 -10 H294 a10 10 0 0 1 10 10 V36 Z" fill="#396282" stroke="#396282" stroke-width="1.5"/>
+  <text x="16" y="24" font-size="15" font-weight="700" fill="#ffffff">1. 开场登记 · 1.45 秒</text>
+
+  <!-- 俯视示意 -->
+  <rect x="16" y="48" width="272" height="120" rx="6" fill="#f6f3e9" stroke="#d5dacd" stroke-width="1"/>
+  <text x="24" y="66" font-size="10.5" fill="#496358">俯视 · 相机取景框</text>
+  <text x="280" y="66" font-size="10.5" font-weight="700" text-anchor="end" fill="#396282">完整入画 3 / 3</text>
+  <rect x="52" y="80" width="200" height="76" fill="#ffffff"/>
+  <path d="M147 118 H157 M152 113 V123" fill="none" stroke="#396282" stroke-width="1" opacity="0.5"/>
+  <g transform="translate(100,100) rotate(-12)">
+    <rect x="-30" y="-5" width="60" height="10" rx="5" fill="#ffffff" stroke="#087daf" stroke-width="1.4"/>
+    <path d="M-16 -5 H-25 a5 5 0 0 0 0 10 H-16 Z" fill="#087daf"/>
+    <rect x="15" y="-5" width="9" height="10" fill="#087daf"/>
+  </g>
+  <g transform="translate(112,136) rotate(8)">
+    <rect x="-30" y="-5" width="60" height="10" rx="5" fill="#ffffff" stroke="#087daf" stroke-width="1.4"/>
+    <path d="M-16 -5 H-25 a5 5 0 0 0 0 10 H-16 Z" fill="#087daf"/>
+    <rect x="15" y="-5" width="9" height="10" fill="#087daf"/>
+  </g>
+  <g transform="translate(214,118)">
+    <rect x="-30" y="-5" width="60" height="10" rx="5" fill="#ffffff" stroke="#087daf" stroke-width="1.4"/>
+    <path d="M-16 -5 H-25 a5 5 0 0 0 0 10 H-16 Z" fill="#087daf"/>
+    <rect x="15" y="-5" width="9" height="10" fill="#087daf"/>
+  </g>
+  <text x="214" y="103" font-size="11" font-weight="700" text-anchor="middle" fill="#087daf">新笔</text>
+  <rect x="52" y="80" width="200" height="76" fill="none" stroke="#396282" stroke-width="1.5"/>
+  <path d="M52 92 V80 H64 M240 80 H252 V92 M252 144 V156 H240 M64 156 H52 V144" fill="none" stroke="#396282" stroke-width="3"/>
+
+  <!-- 状态字段 -->
+  <text x="16" y="194" font-size="12" fill="#496358">位置</text>
+  <text x="100" y="194" font-size="13" fill="#1d3b34">桌面（已存坐标）</text>
+  <line x1="16" y1="204" x2="288" y2="204" stroke="#d5dacd" stroke-width="1"/>
+  <text x="16" y="224" font-size="12" fill="#496358">来源 / 时刻</text>
+  <text x="100" y="224" font-size="13" fill="#1d3b34">观测 · 1.45 秒</text>
+  <line x1="16" y1="234" x2="288" y2="234" stroke="#d5dacd" stroke-width="1"/>
+  <text x="16" y="254" font-size="12" fill="#496358">距今</text>
+  <text x="100" y="254" font-size="13" fill="#1d3b34">0.00 秒</text>
+  <line x1="16" y1="270" x2="288" y2="270" stroke="#d5dacd" stroke-width="1"/>
+
+  <!-- 徽章 -->
+  <rect x="16" y="284" width="66" height="30" rx="15" fill="#e6efe9" stroke="#2c6a5b" stroke-width="1.2"/>
+  <text x="49" y="304" font-size="13" font-weight="700" text-anchor="middle" fill="#245a4d">可见</text>
+  <text x="94" y="304" font-size="13" fill="#1d3b34">开场编号 2</text>
+</g>
+
+<!-- ============ 箭头 1 → 2 ============ -->
+<text x="400" y="196" font-size="12" font-weight="700" text-anchor="middle" fill="#982648">首次回拍偏角</text>
+<line x1="362" y1="210" x2="427" y2="210" stroke="#982648" stroke-width="2.5"/>
+<polygon points="426,203.5 438,210 426,216.5" fill="#982648"/>
+<text x="400" y="232" font-size="11" text-anchor="middle" fill="#496358">+5.50 秒</text>
+
+<!-- ============ 卡片 2：视角漏拍 ============ -->
+<g transform="translate(448,40)">
+  <rect x="0" y="0" width="304" height="340" rx="10" fill="#ffffff" stroke="#982648" stroke-width="1.5"/>
+  <path d="M0 36 V10 a10 10 0 0 1 10 -10 H294 a10 10 0 0 1 10 10 V36 Z" fill="#982648" stroke="#982648" stroke-width="1.5"/>
+  <text x="16" y="24" font-size="15" font-weight="700" fill="#ffffff">2. 视角漏拍 · 6.95 秒</text>
+
+  <!-- 俯视示意：取景框左偏，新笔右端蓝环落在画外 -->
+  <rect x="16" y="48" width="272" height="120" rx="6" fill="#f6f3e9" stroke="#d5dacd" stroke-width="1"/>
+  <text x="24" y="66" font-size="10.5" fill="#496358">俯视 · 相机取景框</text>
+  <text x="280" y="66" font-size="10.5" font-weight="700" text-anchor="end" fill="#982648">完整入画 2 / 3</text>
+  <rect x="26" y="80" width="200" height="76" fill="#ffffff"/>
+  <path d="M121 118 H131 M126 113 V123" fill="none" stroke="#982648" stroke-width="1" opacity="0.5"/>
+  <g transform="translate(100,100) rotate(-12)">
+    <rect x="-30" y="-5" width="60" height="10" rx="5" fill="#ffffff" stroke="#087daf" stroke-width="1.4"/>
+    <path d="M-16 -5 H-25 a5 5 0 0 0 0 10 H-16 Z" fill="#087daf"/>
+    <rect x="15" y="-5" width="9" height="10" fill="#087daf"/>
+  </g>
+  <g transform="translate(112,136) rotate(8)">
+    <rect x="-30" y="-5" width="60" height="10" rx="5" fill="#ffffff" stroke="#087daf" stroke-width="1.4"/>
+    <path d="M-16 -5 H-25 a5 5 0 0 0 0 10 H-16 Z" fill="#087daf"/>
+    <rect x="15" y="-5" width="9" height="10" fill="#087daf"/>
+  </g>
+  <g transform="translate(214,118)">
+    <g opacity="0.4">
+      <rect x="-30" y="-5" width="60" height="10" rx="5" fill="#ffffff" stroke="#087daf" stroke-width="1.4"/>
+      <rect x="15" y="-5" width="9" height="10" fill="#087daf"/>
+    </g>
+    <path d="M12 -5 H-25 a5 5 0 0 0 0 10 H12" fill="#ffffff" stroke="#087daf" stroke-width="1.4"/>
+    <path d="M-16 -5 H-25 a5 5 0 0 0 0 10 H-16 Z" fill="#087daf"/>
+  </g>
+  <text x="200" y="103" font-size="11" font-weight="700" text-anchor="middle" fill="#087daf">新笔</text>
+  <rect x="26" y="80" width="200" height="76" fill="none" stroke="#982648" stroke-width="1.5"/>
+  <path d="M26 92 V80 H38 M214 80 H226 V92 M226 144 V156 H214 M38 156 H26 V144" fill="none" stroke="#982648" stroke-width="3"/>
+  <rect x="229" y="107" width="22" height="22" rx="2" fill="none" stroke="#982648" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <text x="232" y="143" font-size="10.5" font-weight="700" fill="#982648">蓝环出画</text>
+
+  <!-- 状态字段 -->
+  <text x="16" y="194" font-size="12" fill="#496358">位置</text>
+  <text x="100" y="194" font-size="13" fill="#1d3b34">桌面（保留原坐标）</text>
+  <line x1="16" y1="204" x2="288" y2="204" stroke="#d5dacd" stroke-width="1"/>
+  <text x="16" y="224" font-size="12" fill="#496358">来源 / 时刻</text>
+  <text x="100" y="224" font-size="13" fill="#1d3b34">观测 · 1.45 秒（未变）</text>
+  <rect x="8" y="237" width="288" height="24" rx="5" fill="#f6e4e9"/>
+  <text x="16" y="254" font-size="12" fill="#496358">距今</text>
+  <text x="100" y="254" font-size="13" font-weight="700" fill="#982648">5.50 秒（未刷新）</text>
+  <line x1="16" y1="270" x2="288" y2="270" stroke="#d5dacd" stroke-width="1"/>
+
+  <!-- 徽章 -->
+  <rect x="16" y="284" width="80" height="30" rx="15" fill="#f6e4e9" stroke="#982648" stroke-width="1.2"/>
+  <text x="56" y="304" font-size="13" font-weight="700" text-anchor="middle" fill="#982648">不可见</text>
+  <text x="108" y="304" font-size="13" font-weight="700" fill="#982648">门控禁止直接抓放</text>
+</g>
+
+<!-- ============ 箭头 2 → 3 ============ -->
+<text x="800" y="196" font-size="12" font-weight="700" text-anchor="middle" fill="#245a4d">换机位补拍</text>
+<line x1="762" y1="210" x2="827" y2="210" stroke="#2c6a5b" stroke-width="2.5"/>
+<polygon points="826,203.5 838,210 826,216.5" fill="#2c6a5b"/>
+<text x="800" y="232" font-size="11" text-anchor="middle" fill="#496358">+1.90 秒</text>
+
+<!-- ============ 卡片 3：换机位补拍 ============ -->
+<g transform="translate(848,40)">
+  <rect x="0" y="0" width="304" height="340" rx="10" fill="#ffffff" stroke="#245a4d" stroke-width="1.5"/>
+  <path d="M0 36 V10 a10 10 0 0 1 10 -10 H294 a10 10 0 0 1 10 10 V36 Z" fill="#245a4d" stroke="#245a4d" stroke-width="1.5"/>
+  <text x="16" y="24" font-size="15" font-weight="700" fill="#ffffff">3. 换机位补拍 · 8.85 秒</text>
+
+  <!-- 俯视示意：取景框回到正位，新笔高亮 -->
+  <rect x="16" y="48" width="272" height="120" rx="6" fill="#f6f3e9" stroke="#d5dacd" stroke-width="1"/>
+  <text x="24" y="66" font-size="10.5" fill="#496358">俯视 · 相机取景框</text>
+  <text x="280" y="66" font-size="10.5" font-weight="700" text-anchor="end" fill="#245a4d">完整入画 3 / 3</text>
+  <rect x="52" y="80" width="200" height="76" fill="#ffffff"/>
+  <path d="M147 118 H157 M152 113 V123" fill="none" stroke="#245a4d" stroke-width="1" opacity="0.5"/>
+  <g transform="translate(100,100) rotate(-12)">
+    <rect x="-30" y="-5" width="60" height="10" rx="5" fill="#ffffff" stroke="#087daf" stroke-width="1.4"/>
+    <path d="M-16 -5 H-25 a5 5 0 0 0 0 10 H-16 Z" fill="#087daf"/>
+    <rect x="15" y="-5" width="9" height="10" fill="#087daf"/>
+  </g>
+  <g transform="translate(112,136) rotate(8)">
+    <rect x="-30" y="-5" width="60" height="10" rx="5" fill="#ffffff" stroke="#087daf" stroke-width="1.4"/>
+    <path d="M-16 -5 H-25 a5 5 0 0 0 0 10 H-16 Z" fill="#087daf"/>
+    <rect x="15" y="-5" width="9" height="10" fill="#087daf"/>
+  </g>
+  <rect x="180" y="108" width="68" height="20" rx="10" fill="#e6efe9" stroke="#2c6a5b" stroke-width="1.2"/>
+  <g transform="translate(214,118)">
+    <rect x="-30" y="-5" width="60" height="10" rx="5" fill="#ffffff" stroke="#087daf" stroke-width="1.4"/>
+    <path d="M-16 -5 H-25 a5 5 0 0 0 0 10 H-16 Z" fill="#087daf"/>
+    <rect x="15" y="-5" width="9" height="10" fill="#087daf"/>
+  </g>
+  <text x="214" y="102" font-size="11" font-weight="700" text-anchor="middle" fill="#245a4d">新笔</text>
+  <rect x="52" y="80" width="200" height="76" fill="none" stroke="#245a4d" stroke-width="1.5"/>
+  <path d="M52 92 V80 H64 M240 80 H252 V92 M252 144 V156 H240 M64 156 H52 V144" fill="none" stroke="#245a4d" stroke-width="3"/>
+
+  <!-- 状态字段 -->
+  <text x="16" y="194" font-size="12" fill="#496358">位置</text>
+  <text x="100" y="194" font-size="13" fill="#1d3b34">桌面（重新对上号）</text>
+  <line x1="16" y1="204" x2="288" y2="204" stroke="#d5dacd" stroke-width="1"/>
+  <text x="16" y="224" font-size="12" fill="#496358">来源 / 时刻</text>
+  <text x="100" y="224" font-size="13" fill="#1d3b34">观测 · 8.85 秒</text>
+  <rect x="8" y="237" width="288" height="24" rx="5" fill="#e6efe9"/>
+  <text x="16" y="254" font-size="12" fill="#496358">距今</text>
+  <text x="100" y="254" font-size="13" font-weight="700" fill="#245a4d">0.00 秒（已刷新）</text>
+  <line x1="16" y1="270" x2="288" y2="270" stroke="#d5dacd" stroke-width="1"/>
+
+  <!-- 徽章 -->
+  <rect x="16" y="284" width="66" height="30" rx="15" fill="#e6efe9" stroke="#2c6a5b" stroke-width="1.2"/>
+  <text x="49" y="304" font-size="13" font-weight="700" text-anchor="middle" fill="#245a4d">可见</text>
+  <text x="94" y="304" font-size="13" fill="#1d3b34">当前编号 0，允许抓放</text>
+</g>
+</svg>

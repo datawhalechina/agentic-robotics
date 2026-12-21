@@ -108,6 +108,15 @@ def occupancy(obs, cal):
     return result
 
 
+def correspond(first, second):
+    """Match only stationary candidates with one plausible counterpart in both views."""
+    def compatible(a, b):
+        return (a["color"] == b["color"] and np.linalg.norm(np.subtract(a["xy"], b["xy"])) < .008
+                and abs(np.sin(a["angle"]-b["angle"])) < .07 and a["cap"] == b["cap"])
+    return [(a["index"], b["index"]) for a in first for b in second if compatible(a, b)
+            and sum(compatible(c, b) for c in first) == sum(compatible(a, c) for c in second) == 1]
+
+
 def continuous_barrel(item, plastic, camera):
     """Reject spurious pairings across adjacent markers of the same colour."""
     c, s = np.cos(item["angle"]), np.sin(item["angle"])

@@ -1,4 +1,4 @@
-"""Offline checks for R1-7A labs 1–4 notebooks and Markdown exports."""
+"""Offline checks for R1-7A labs 1–5 notebooks and Markdown exports."""
 import json
 import re
 import unittest
@@ -68,6 +68,27 @@ class ExportR17A(unittest.TestCase):
                         else:
                             self.assertRegex(
                                 page, rf"!\[[^\n\]]+\]\(\./figs/experiment-04/{re.escape(fname)}\)\n\n图 {fig_no}　"
+                            )
+                if lab_id == 5:
+                    self.assertEqual(sorted(p.suffix for p in assets), [".mp4"] * 2 + [".png"] * 4 + [".svg"])
+                    for static_name in ("state_card.svg", "hidden_card.svg",
+                                        "vision_pair_still.png", "vision_pair_moved.png"):
+                        fig_path = cfg["page"].parent / "figs/experiment-05" / static_name
+                        self.assertEqual(fig_path.read_bytes(),
+                                         (cfg["book"].parent / "recordings/lab5" / static_name).read_bytes())
+                    for fname, fig_no in (("scene.png", 1), ("match_still.png", 2), ("state_card.svg", 3),
+                                          ("transfer_still.mp4", 4), ("result_still.png", 5),
+                                          ("desk_hidden.png", 6), ("hidden_card.svg", 7),
+                                          ("disturb_moved.mp4", 8), ("summary.svg", 9),
+                                          ("vision_pair_still.png", 10), ("vision_pair_moved.png", 11)):
+                        if fname.endswith(".mp4"):
+                            self.assertRegex(
+                                page,
+                                rf'src="\./figs/experiment-05/{re.escape(fname)}"[^>]*>.*?</video>\n</div>\n\n图 {fig_no}　',
+                            )
+                        else:
+                            self.assertRegex(
+                                page, rf"!\[[^\n\]]+\]\(\./figs/experiment-05/{re.escape(fname)}\)\n\n图 {fig_no}　"
                             )
 
 

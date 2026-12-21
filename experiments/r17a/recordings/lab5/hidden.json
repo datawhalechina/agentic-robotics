@@ -1,0 +1,620 @@
+{
+  "scene": "hidden",
+  "seed": 903,
+  "instruction": "把新笔收进笔盒。",
+  "mode": "live",
+  "turns": [
+    {
+      "reply": {
+        "text": "",
+        "calls": [
+          {
+            "name": "look_box",
+            "arguments": {}
+          }
+        ],
+        "seconds": 0.98,
+        "usage": {
+          "prompt_tokens": 1173,
+          "completion_tokens": 6,
+          "total_tokens": 1179
+        }
+      },
+      "result": {
+        "empty": [
+          8,
+          10,
+          17
+        ],
+        "unknown": [],
+        "box_time": 5.05
+      },
+      "motions": [
+        1,
+        3
+      ],
+      "times": [
+        1.45,
+        5.05
+      ]
+    },
+    {
+      "reply": {
+        "text": "",
+        "calls": [
+          {
+            "name": "look_desk",
+            "arguments": {}
+          }
+        ],
+        "seconds": 0.99,
+        "usage": {
+          "prompt_tokens": 1232,
+          "completion_tokens": 7,
+          "total_tokens": 1239
+        }
+      },
+      "result": {
+        "frame": 6.95,
+        "pens": [
+          {
+            "candidate": 0,
+            "color": "blue"
+          },
+          {
+            "candidate": 1,
+            "color": "blue"
+          }
+        ],
+        "matched": {
+          "旧笔": 1,
+          "没墨的笔": 0
+        },
+        "hidden": [
+          "新笔"
+        ],
+        "stale": [],
+        "unmatched_pens": 0
+      },
+      "motions": [
+        3,
+        4
+      ],
+      "times": [
+        5.05,
+        6.95
+      ]
+    },
+    {
+      "reply": {
+        "text": "新笔在最近照片中不可见，先重新拍桌面确认。",
+        "calls": [
+          {
+            "name": "look_desk",
+            "arguments": {}
+          }
+        ],
+        "seconds": 1.27,
+        "usage": {
+          "prompt_tokens": 1335,
+          "completion_tokens": 32,
+          "total_tokens": 1367
+        }
+      },
+      "result": {
+        "frame": 8.85,
+        "pens": [
+          {
+            "candidate": 0,
+            "color": "blue"
+          },
+          {
+            "candidate": 1,
+            "color": "blue"
+          },
+          {
+            "candidate": 2,
+            "color": "blue"
+          }
+        ],
+        "matched": {
+          "旧笔": 2,
+          "没墨的笔": 1,
+          "新笔": 0
+        },
+        "hidden": [],
+        "stale": [],
+        "unmatched_pens": 0
+      },
+      "motions": [
+        4,
+        5
+      ],
+      "times": [
+        6.95,
+        8.85
+      ]
+    },
+    {
+      "reply": {
+        "text": "",
+        "calls": [
+          {
+            "name": "look_box",
+            "arguments": {}
+          }
+        ],
+        "seconds": 1.72,
+        "usage": {
+          "prompt_tokens": 1409,
+          "completion_tokens": 47,
+          "total_tokens": 1456
+        }
+      },
+      "result": {
+        "empty": [
+          8,
+          10,
+          17
+        ],
+        "unknown": [],
+        "box_time": 12.45
+      },
+      "motions": [
+        5,
+        7
+      ],
+      "times": [
+        8.85,
+        12.45
+      ]
+    },
+    {
+      "reply": {
+        "text": "",
+        "calls": [
+          {
+            "name": "look_desk",
+            "arguments": {}
+          }
+        ],
+        "seconds": 1.11,
+        "usage": {
+          "prompt_tokens": 1339,
+          "completion_tokens": 13,
+          "total_tokens": 1352
+        }
+      },
+      "result": {
+        "frame": 14.35,
+        "pens": [
+          {
+            "candidate": 0,
+            "color": "blue"
+          },
+          {
+            "candidate": 1,
+            "color": "blue"
+          },
+          {
+            "candidate": 2,
+            "color": "blue"
+          }
+        ],
+        "matched": {
+          "旧笔": 2,
+          "没墨的笔": 1,
+          "新笔": 0
+        },
+        "hidden": [],
+        "stale": [],
+        "unmatched_pens": 0
+      },
+      "motions": [
+        7,
+        8
+      ],
+      "times": [
+        12.45,
+        14.35
+      ]
+    },
+    {
+      "reply": {
+        "text": "",
+        "calls": [
+          {
+            "name": "store",
+            "arguments": {
+              "pen": "新笔",
+              "slot": 8
+            }
+          }
+        ],
+        "seconds": 1.18,
+        "usage": {
+          "prompt_tokens": 1357,
+          "completion_tokens": 18,
+          "total_tokens": 1375
+        }
+      },
+      "result": {
+        "status": "released"
+      },
+      "motions": [
+        8,
+        22
+      ],
+      "times": [
+        14.35,
+        31.26
+      ]
+    },
+    {
+      "reply": {
+        "text": "根据状态记录，新笔已通过 store 放入 8 号位并松爪。为确认收纳完成，我拍一下笔盒复核。",
+        "calls": [
+          {
+            "name": "look_box",
+            "arguments": {}
+          }
+        ],
+        "seconds": 1.85,
+        "usage": {
+          "prompt_tokens": 1341,
+          "completion_tokens": 54,
+          "total_tokens": 1395
+        }
+      },
+      "result": {
+        "empty": [
+          10,
+          17
+        ],
+        "unknown": [],
+        "box_time": 34.86
+      },
+      "motions": [
+        22,
+        24
+      ],
+      "times": [
+        31.26,
+        34.86
+      ]
+    },
+    {
+      "reply": {
+        "text": "",
+        "calls": [
+          {
+            "name": "finish",
+            "arguments": {
+              "report": "新笔已收进笔盒：released 已确认松爪抬起，随后拍笔盒确认 8 号位有笔，收纳完成。",
+              "status": "stored"
+            }
+          }
+        ],
+        "seconds": 1.76,
+        "usage": {
+          "prompt_tokens": 1272,
+          "completion_tokens": 68,
+          "total_tokens": 1340
+        }
+      },
+      "result": {
+        "end": "finish",
+        "status": "stored",
+        "report": "新笔已收进笔盒：released 已确认松爪抬起，随后拍笔盒确认 8 号位有笔，收纳完成。"
+      },
+      "motions": [
+        24,
+        24
+      ],
+      "times": [
+        34.86,
+        34.86
+      ]
+    }
+  ],
+  "protocol": {
+    "seed": 903,
+    "calibration": {
+      "version": 1,
+      "box_center_mm": [
+        -210,
+        -160
+      ],
+      "box_yaw_deg": 180,
+      "pitch_mm": 17.65,
+      "standing_mm": 156,
+      "extension_mm": 1.8
+    },
+    "limit": 12,
+    "recovery_limit": 2,
+    "recent": 2,
+    "opening_statement": "这三支蓝笔长得一样，离笔盒最近的是旧笔，中间那支没墨了，最外面那支是新笔。",
+    "system": "你指挥一台机械臂按用户要求收纳桌上的蓝色马克笔。根据用户的原话、状态摘要和最近几次调用返回，每次只调用一个工具。所有工具调用合计最多 12 次；桌面拍照有记录未对上号时，额外重拍桌面最多 2 次。ask 仅用于用户指令本身存在歧义时；不要用 ask 让用户重新辨认桌上的笔。每张桌面照片里的临时编号只在当张照片内有效。状态记录保存的是过去取得的信息，使用时要看来源、时间和状况。状况为 hidden（不可见）只表示最近一张照片没拍到，不能当作笔已经不在原处，也不能照旧位置直接抓放，须先换角度重新拍桌面确认。带 void（已过时）的记录既不能用来抓放，也不能当作笔不在；外表相同的蓝笔被挪动后重拍也无法靠外观区分身份，遇到目标笔已过时请直接调用 finish 汇报 unknown 并说明原因，不要调用 ask。每次抓放都需要先拍笔盒确认空位，再拍桌面确认目标笔可见。released 仅表示夹爪已松开并抬起。不要并行调用。没有待执行的操作时及时用 finish 简短汇报，只报告有依据的结果。",
+    "tools": [
+      {
+        "type": "function",
+        "function": {
+          "name": "look_box",
+          "description": "拍笔盒，返回确认的空位编号 empty 和未看清的位置 unknown，同时更新任务进度里的空位记录。",
+          "parameters": {
+            "type": "object",
+            "properties": {},
+            "required": []
+          }
+        }
+      },
+      {
+        "type": "function",
+        "function": {
+          "name": "look_desk",
+          "description": "拍桌面，按画面从上到下给拍到的笔编临时编号，并与状态记录按位置、方向和粗端朝向比对，返回照片时间 frame、各笔临时编号以及哪些记录对上了号、哪些不可见、哪些已过时。",
+          "parameters": {
+            "type": "object",
+            "properties": {},
+            "required": []
+          }
+        }
+      },
+      {
+        "type": "function",
+        "function": {
+          "name": "store",
+          "description": "按记录名称把指定的一支笔放入空位。须先拍笔盒再拍桌面，且目标笔记录未过时、在最新照片中可见。返回 released 仅表示松爪并抬起。",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "pen": {
+                "type": "string",
+                "description": "状态记录里的笔名称，如“新笔”“旧笔”"
+              },
+              "slot": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 23,
+                "description": "空位编号"
+              }
+            },
+            "required": [
+              "pen",
+              "slot"
+            ]
+          }
+        }
+      },
+      {
+        "type": "function",
+        "function": {
+          "name": "recall",
+          "description": "按名称查询本回合完整执行记录中与该笔相关的较早记录与状态变动，查不到时如实返回未找到。",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "pen": {
+                "type": "string",
+                "description": "要查询的笔名称"
+              }
+            },
+            "required": [
+              "pen"
+            ]
+          }
+        }
+      },
+      {
+        "type": "function",
+        "function": {
+          "name": "ask",
+          "description": "用户指令有歧义时向用户提问并等待回答。",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "question": {
+                "type": "string",
+                "description": "问题"
+              }
+            },
+            "required": [
+              "question"
+            ]
+          }
+        }
+      },
+      {
+        "type": "function",
+        "function": {
+          "name": "finish",
+          "description": "结束任务，向用户报告结论。",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "status": {
+                "type": "string",
+                "enum": [
+                  "stored",
+                  "not_stored",
+                  "unknown"
+                ],
+                "description": "最终结论：已收好填 stored，确认未收好填 not_stored，无法确认填 unknown"
+              },
+              "report": {
+                "type": "string",
+                "description": "向用户的简短汇报"
+              }
+            },
+            "required": [
+              "status",
+              "report"
+            ]
+          }
+        }
+      }
+    ]
+  },
+  "model": "glm-5.3-flash",
+  "settings": {
+    "temperature": 0,
+    "max_tokens": 1024,
+    "thinking": {
+      "type": "disabled"
+    }
+  },
+  "end": "finish",
+  "recoveries": 1,
+  "opening_time": 1.45,
+  "state_log": [
+    {
+      "time": 1.45,
+      "event": "opening",
+      "pen": "旧笔",
+      "where": "桌面",
+      "source": "observed",
+      "label_source": "told",
+      "status": "visible",
+      "opening_index": 0
+    },
+    {
+      "time": 1.45,
+      "event": "opening",
+      "pen": "没墨的笔",
+      "where": "桌面",
+      "source": "observed",
+      "label_source": "told",
+      "status": "visible",
+      "opening_index": 1
+    },
+    {
+      "time": 1.45,
+      "event": "opening",
+      "pen": "新笔",
+      "where": "桌面",
+      "source": "observed",
+      "label_source": "told",
+      "status": "visible",
+      "opening_index": 2
+    },
+    {
+      "time": 6.95,
+      "event": "matched",
+      "pen": "旧笔",
+      "candidate": 1,
+      "status": "visible"
+    },
+    {
+      "time": 6.95,
+      "event": "matched",
+      "pen": "没墨的笔",
+      "candidate": 0,
+      "status": "visible"
+    },
+    {
+      "time": 6.95,
+      "event": "hidden",
+      "pen": "新笔",
+      "status": "hidden",
+      "note": "最新照片未拍到，保留原位置记录"
+    },
+    {
+      "time": 8.85,
+      "event": "matched",
+      "pen": "旧笔",
+      "candidate": 2,
+      "status": "visible"
+    },
+    {
+      "time": 8.85,
+      "event": "matched",
+      "pen": "没墨的笔",
+      "candidate": 1,
+      "status": "visible"
+    },
+    {
+      "time": 8.85,
+      "event": "matched",
+      "pen": "新笔",
+      "candidate": 0,
+      "status": "visible"
+    },
+    {
+      "time": 14.35,
+      "event": "matched",
+      "pen": "旧笔",
+      "candidate": 2,
+      "status": "visible"
+    },
+    {
+      "time": 14.35,
+      "event": "matched",
+      "pen": "没墨的笔",
+      "candidate": 1,
+      "status": "visible"
+    },
+    {
+      "time": 14.35,
+      "event": "matched",
+      "pen": "新笔",
+      "candidate": 0,
+      "status": "visible"
+    },
+    {
+      "time": 31.26,
+      "event": "stored",
+      "pen": "新笔",
+      "slot": 8,
+      "source": "inferred",
+      "status": "unknown"
+    },
+    {
+      "time": 34.86,
+      "event": "confirmed_in_box",
+      "pen": "新笔",
+      "slot": 8,
+      "source": "observed"
+    }
+  ],
+  "final_state": [
+    {
+      "object": "旧笔",
+      "source": "observed",
+      "time": 14.35,
+      "condition": "上次拍照后未被挪动",
+      "status": "visible",
+      "age": 20.51,
+      "where": "桌面",
+      "slot": null,
+      "xy": [
+        0.06826240203692696,
+        -0.18500837960970812
+      ]
+    },
+    {
+      "object": "没墨的笔",
+      "source": "observed",
+      "time": 14.35,
+      "condition": "上次拍照后未被挪动",
+      "status": "visible",
+      "age": 20.51,
+      "where": "桌面",
+      "slot": null,
+      "xy": [
+        0.12087340901594726,
+        -0.2112979919615144
+      ]
+    },
+    {
+      "object": "新笔",
+      "source": "observed",
+      "time": 34.86,
+      "condition": "拍笔盒已确认该空位有笔",
+      "status": "visible",
+      "age": -0.0,
+      "where": "8 号位",
+      "slot": 8,
+      "xy": null
+    }
+  ]
+}

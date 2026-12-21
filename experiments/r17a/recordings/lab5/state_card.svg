@@ -1,0 +1,160 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 500" width="1200" height="500" role="img" aria-labelledby="title">
+<title id="title">新笔状态记录的六个字段与来源更新</title>
+<defs><style>text{font-family:Arial, Helvetica, Noto Sans CJK SC, PingFang SC, Microsoft YaHei, sans-serif;}</style></defs>
+
+<rect x="0" y="0" width="1200" height="500" fill="#ffffff"/>
+<rect x="20" y="20" width="1160" height="460" rx="14" fill="#f6f3e9"/>
+
+<!-- ============ 左侧面板：状态记录卡片 ============ -->
+<rect x="40" y="40" width="514" height="420" rx="10" fill="#ffffff" stroke="#d5dacd" stroke-width="1.5"/>
+
+<!-- 图标：三支并排马克笔，最外侧为新笔 -->
+<g opacity="0.38">
+  <rect x="66" y="64" width="12" height="36" rx="3" fill="#087daf"/>
+  <rect x="66" y="54" width="12" height="16" rx="3" fill="#396282"/>
+  <rect x="86" y="64" width="12" height="36" rx="3" fill="#087daf"/>
+  <rect x="86" y="54" width="12" height="16" rx="3" fill="#396282"/>
+</g>
+<rect x="106" y="64" width="12" height="36" rx="3" fill="#087daf"/>
+<rect x="106" y="54" width="12" height="16" rx="3" fill="#396282"/>
+<rect x="101" y="49" width="22" height="56" rx="6" fill="none" stroke="#1d3b34" stroke-width="1.5" stroke-dasharray="4 3"/>
+<text x="112" y="121" font-size="10.5" font-weight="700" fill="#1d3b34" text-anchor="middle">新笔</text>
+
+<!-- 卡片标题 -->
+<text x="142" y="81" font-size="17" font-weight="700" fill="#1d3b34">「新笔」状态记录</text>
+<text x="146" y="103" font-size="12.5" fill="#496358">6.95 秒 · 换机位重拍桌面后</text>
+<rect x="398" y="68" width="136" height="24" rx="12" fill="#f6f3e9" stroke="#d5dacd" stroke-width="1"/>
+<text x="466" y="84" font-size="11.5" fill="#496358" text-anchor="middle">理论 5.2 节 · 六个字段</text>
+
+<line x1="40" y1="132" x2="554" y2="132" stroke="#d5dacd" stroke-width="1.5"/>
+
+<!-- 行分隔线 -->
+<g stroke="#d5dacd" stroke-width="1">
+  <line x1="60" y1="184" x2="534" y2="184"/>
+  <line x1="60" y1="236" x2="534" y2="236"/>
+  <line x1="60" y1="288" x2="534" y2="288"/>
+  <line x1="60" y1="340" x2="534" y2="340"/>
+  <line x1="60" y1="392" x2="534" y2="392"/>
+</g>
+
+<!-- 序号 -->
+<g fill="#e6efe9">
+  <circle cx="74" cy="158" r="11"/>
+  <circle cx="74" cy="210" r="11"/>
+  <circle cx="74" cy="262" r="11"/>
+  <circle cx="74" cy="314" r="11"/>
+  <circle cx="74" cy="366" r="11"/>
+  <circle cx="74" cy="418" r="11"/>
+</g>
+<g font-size="12" font-weight="700" fill="#245a4d" text-anchor="middle">
+  <text x="74" y="162">1</text>
+  <text x="74" y="214">2</text>
+  <text x="74" y="266">3</text>
+  <text x="74" y="318">4</text>
+  <text x="74" y="370">5</text>
+  <text x="74" y="422">6</text>
+</g>
+
+<!-- 字段名 -->
+<g font-size="13" font-weight="700" fill="#496358">
+  <text x="96" y="163">对象</text>
+  <text x="96" y="215">内容</text>
+  <text x="96" y="267">来源</text>
+  <text x="96" y="319">时刻</text>
+  <text x="96" y="371">成立条件</text>
+  <text x="96" y="423">状况</text>
+</g>
+
+<!-- 字段值 -->
+<g font-size="14" font-weight="700" fill="#1d3b34">
+  <text x="184" y="163">新笔</text>
+  <text x="184" y="215">桌面 · 当前编号 0</text>
+  <text x="184" y="319">6.95 秒</text>
+  <text x="184" y="371">上次拍照后未被挪动</text>
+</g>
+
+<!-- 徽章：观测 / 可见 -->
+<rect x="184" y="250" width="52" height="24" rx="12" fill="#e6efe9" stroke="#2c6a5b" stroke-width="1.2"/>
+<text x="210" y="266.5" font-size="12.5" font-weight="700" fill="#245a4d" text-anchor="middle">观测</text>
+<rect x="184" y="406" width="52" height="24" rx="12" fill="#e6efe9" stroke="#2c6a5b" stroke-width="1.2"/>
+<text x="210" y="422.5" font-size="12.5" font-weight="700" fill="#245a4d" text-anchor="middle">可见</text>
+
+<!-- 说明 -->
+<g font-size="12" fill="#496358">
+  <text x="356" y="163">名称来源：开场告知</text>
+  <text x="356" y="215">坐标存于内部</text>
+  <text x="356" y="267">两张照片按位置与方向唯一匹配</text>
+  <text x="356" y="319">读取时现算距今 0.00 秒</text>
+  <text x="356" y="423">满足门控前提，允许抓放</text>
+</g>
+
+<!-- ============ 中间主连接箭头 ============ -->
+<text x="600" y="121" font-size="11" font-weight="700" fill="#396282" text-anchor="middle">store(新笔, 8)</text>
+<line x1="560" y1="134" x2="631" y2="134" stroke="#1d3b34" stroke-width="2"/>
+<polygon points="640,134 629,128.5 629,139.5" fill="#1d3b34"/>
+
+<!-- ============ 右上卡片：推断 / 未知 ============ -->
+<g>
+  <rect x="646" y="40" width="514" height="182" rx="10" fill="#ffffff"/>
+  <path d="M656 40 H1150 A10 10 0 0 1 1160 50 V76 H646 V50 A10 10 0 0 1 656 40 Z" fill="#f7ebd2"/>
+  <rect x="646" y="40" width="514" height="182" rx="10" fill="none" stroke="#9a6825" stroke-width="1.5"/>
+  <text x="666" y="63" font-size="14" font-weight="700" fill="#9a6825">抓放返回 released 后 · 23.86 秒</text>
+
+  <!-- 笔盒示意：8 号位虚线笔帽 -->
+  <path d="M758 158 V120 Q758 114 764 114 H768 Q774 114 774 120 V158" fill="#f7ebd2" fill-opacity="0.6" stroke="#9a6825" stroke-width="1.8" stroke-dasharray="4 3"/>
+  <text x="766" y="142" font-size="12" font-weight="700" fill="#9a6825" text-anchor="middle">?</text>
+  <rect x="676" y="158" width="140" height="26" rx="5" fill="#f6f3e9" stroke="#496358" stroke-width="1.5"/>
+  <text x="686" y="175" font-size="11" fill="#496358">笔盒</text>
+  <text x="766" y="175" font-size="11" font-weight="700" fill="#1d3b34" text-anchor="middle">8 号位</text>
+
+  <!-- 字段 -->
+  <g font-size="11.5" fill="#496358">
+    <text x="850" y="113">位置</text>
+    <text x="950" y="113">来源</text>
+    <text x="1050" y="113">状况</text>
+  </g>
+  <text x="850" y="143" font-size="16" font-weight="700" fill="#1d3b34">8 号位</text>
+  <rect x="950" y="125" width="56" height="24" rx="12" fill="#f7ebd2" stroke="#9a6825" stroke-width="1.2"/>
+  <text x="978" y="141.5" font-size="12.5" font-weight="700" fill="#9a6825" text-anchor="middle">推断</text>
+  <rect x="1050" y="125" width="56" height="24" rx="12" fill="#f7ebd2" stroke="#9a6825" stroke-width="1.2"/>
+  <text x="1078" y="141.5" font-size="12.5" font-weight="700" fill="#9a6825" text-anchor="middle">未知</text>
+  <line x1="850" y1="165" x2="1140" y2="165" stroke="#d5dacd" stroke-width="1" stroke-dasharray="3 3"/>
+  <text x="850" y="191" font-size="12" fill="#496358">仅凭松爪回执推算位置，尚未复拍笔盒确认</text>
+</g>
+
+<!-- ============ 向下箭头 ============ -->
+<line x1="903" y1="228" x2="903" y2="263" stroke="#1d3b34" stroke-width="2"/>
+<polygon points="903,272 897.5,261 908.5,261" fill="#1d3b34"/>
+<text x="920" y="254" font-size="12" fill="#496358">调用 <tspan font-weight="700" fill="#396282">look_box()</tspan> 复拍笔盒</text>
+
+<!-- ============ 右下卡片：观测 / 可见 ============ -->
+<g transform="translate(0,238)">
+  <rect x="646" y="40" width="514" height="182" rx="10" fill="#ffffff"/>
+  <path d="M656 40 H1150 A10 10 0 0 1 1160 50 V76 H646 V50 A10 10 0 0 1 656 40 Z" fill="#e6efe9"/>
+  <rect x="646" y="40" width="514" height="182" rx="10" fill="none" stroke="#2c6a5b" stroke-width="1.5"/>
+  <text x="666" y="63" font-size="14" font-weight="700" fill="#245a4d">复拍笔盒确认有笔后 · 27.46 秒</text>
+
+  <!-- 笔盒示意：8 号位实心笔帽 + 对勾 -->
+  <path d="M758 158 V120 Q758 114 764 114 H768 Q774 114 774 120 V158 Z" fill="#087daf"/>
+  <rect x="758" y="138" width="16" height="4" fill="#ffffff" fill-opacity="0.4"/>
+  <rect x="676" y="158" width="140" height="26" rx="5" fill="#f6f3e9" stroke="#496358" stroke-width="1.5"/>
+  <text x="686" y="175" font-size="11" fill="#496358">笔盒</text>
+  <text x="766" y="175" font-size="11" font-weight="700" fill="#1d3b34" text-anchor="middle">8 号位</text>
+  <circle cx="792" cy="122" r="9" fill="#2c6a5b"/>
+  <path d="M787.5 122.2 L790.7 125.4 L796.6 118.6" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <!-- 字段 -->
+  <g font-size="11.5" fill="#496358">
+    <text x="850" y="113">位置</text>
+    <text x="950" y="113">来源</text>
+    <text x="1050" y="113">状况</text>
+  </g>
+  <text x="850" y="143" font-size="16" font-weight="700" fill="#1d3b34">8 号位</text>
+  <rect x="950" y="125" width="56" height="24" rx="12" fill="#e6efe9" stroke="#2c6a5b" stroke-width="1.2"/>
+  <text x="978" y="141.5" font-size="12.5" font-weight="700" fill="#245a4d" text-anchor="middle">观测</text>
+  <rect x="1050" y="125" width="56" height="24" rx="12" fill="#e6efe9" stroke="#2c6a5b" stroke-width="1.2"/>
+  <text x="1078" y="141.5" font-size="12.5" font-weight="700" fill="#245a4d" text-anchor="middle">可见</text>
+  <line x1="850" y1="165" x2="1140" y2="165" stroke="#d5dacd" stroke-width="1" stroke-dasharray="3 3"/>
+  <text x="850" y="191" font-size="12" fill="#496358">8 号位不再出现在空位列表中，来源升级为观测</text>
+</g>
+</svg>

@@ -27,7 +27,7 @@
 </p>
 
 > [!CAUTION]
-> Alpha 内测版。理论部分 13 章已完成，已发布 SO-101 实验 1–7 和 [R1-7A 实验 1–4](docs/simulation/unitree-r17a/index.md)。其余实验和真机实战仍在编写中。内容难免有疏漏，欢迎提交 Issue。
+> Alpha 内测版。理论部分 13 章已完成，已发布 SO-101 实验 1–7 和 [R1-7A 实验 1–5](docs/simulation/unitree-r17a/index.md)。其余实验和真机实战仍在编写中。内容难免有疏漏，欢迎提交 Issue。
 
 ## 项目介绍
 
@@ -115,7 +115,7 @@ https://datawhalechina.github.io/agentic-robotics/
 | **收尾 闭环与证据** | | |
 | [第 13 章 闭环：递归自我改进与证据](docs/theory/chapter-13.md) | 选择改进对象、改进记录、人机分工、递归自我改进（RSI）的含义与边界 | ✅ |
 | **动手部分** | | |
-| [仿真实验](docs/simulation/index.md) | [SO-101 叠积木与动态抓取](docs/simulation/index.md)（实验 1–7） · [R1-7A 整理马克笔](docs/simulation/unitree-r17a/index.md)（实验 1–4） | 🚧 |
+| [仿真实验](docs/simulation/index.md) | [SO-101 叠积木与动态抓取](docs/simulation/index.md)（实验 1–7） · [R1-7A 整理马克笔](docs/simulation/unitree-r17a/index.md)（实验 1–5） | 🚧 |
 | [组队学习](team-learning/README.md) | 用 Jupyter Notebook 完成 [SO-101 仿真的六个任务](team-learning/01-harness-so101/README.md) | 🚧 |
 | 真机实战 | 在真机上完成任务并持续改进 | 🚧 |
 

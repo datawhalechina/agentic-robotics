@@ -21,6 +21,17 @@ def scenario(index, group):
         angle = rng.uniform(39, 51) if group != "seated" else 0
         cfg = replace(cfg, loose=(), drops=((0, 17.65, 35.30, angle, 4),))
         return cfg, dict(operation="inspect", colors=["blue"], destination=9, recheck=group == "recheck")
+    if group == "twins":
+        palette = marker_scene.scene.PALETTE
+        slots = [j for j, p in enumerate(palette) if p[0] in CODE.values()]
+        pens = list(palette)
+        pens[slots[0]] = pens[slots[1]] = pens[slots[2]] = palette[17]
+        loose = []
+        for i, j in enumerate(rng.permutation(slots)):
+            x, y, a = rng.uniform([-3, -4, 66], [3, 4, 76])
+            loose.append((int(j), 70+50*i+x, -190-20*i+y, a+180*rng.integers(2)))
+        cfg = replace(cfg, pens=tuple(pens), loose=tuple(loose))
+        return cfg, dict(operation="compare", colors=["blue"])
     if group != "single":
         raise ValueError("unknown scenario")
     x, y, a = rng.uniform([90, -235, 45], [150, -185, 85])

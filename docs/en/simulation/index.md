@@ -4,9 +4,9 @@ editLink: false
 ---
 # Simulation labs
 
-[All seven SO-101 labs and R1-7A Labs 1–4 (in Chinese)](../../simulation/index.md)
+[All seven SO-101 labs and R1-7A Labs 1–5 (in Chinese)](../../simulation/index.md)
 
-Start Chapter 1 with [SO-101 block stacking](../../simulation/experiment-01.md) or [R1-7A marker placement](../../simulation/unitree-r17a/experiment-01.md). In Chapter 2, try [checking commands on the SO-101](../../simulation/experiment-02.md) or [finding an empty slot with the R1-7A](../../simulation/unitree-r17a/experiment-02.md). In Chapter 3, compare [using feedback on the SO-101](../../simulation/experiment-03.md) and [LLM orchestration on the R1-7A](../../simulation/unitree-r17a/experiment-03.md). In Chapter 4, compare [recovering from failures on the SO-101](../../simulation/experiment-04.md) and [monitoring and recovery on the R1-7A](../../simulation/unitree-r17a/experiment-04.md). All labs are in Chinese and run without an API key (Labs 3–4 replay recorded decisions by default).
+Start Chapter 1 with [SO-101 block stacking](../../simulation/experiment-01.md) or [R1-7A marker placement](../../simulation/unitree-r17a/experiment-01.md). In Chapter 2, try [checking commands on the SO-101](../../simulation/experiment-02.md) or [finding an empty slot with the R1-7A](../../simulation/unitree-r17a/experiment-02.md). In Chapter 3, compare [using feedback on the SO-101](../../simulation/experiment-03.md) and [LLM orchestration on the R1-7A](../../simulation/unitree-r17a/experiment-03.md). In Chapter 4, compare [recovering from failures on the SO-101](../../simulation/experiment-04.md) and [monitoring and recovery on the R1-7A](../../simulation/unitree-r17a/experiment-04.md). In Chapter 5, compare [updating block positions on the SO-101](../../simulation/experiment-05.md) and [memory on the R1-7A](../../simulation/unitree-r17a/experiment-05.md). All labs are in Chinese and run without an API key (Labs 3–5 replay recorded decisions by default).
 
 A program controls the arm in both simulations. After each run, an independent evaluator checks whether the arm completed the task. The final frame shows the result.
 

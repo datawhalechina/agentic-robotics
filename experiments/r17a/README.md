@@ -13,10 +13,11 @@ python -m jupyterlab
 - [`01.ipynb`](01.ipynb)：实验 1　判断笔有没有放好（`lab1.py`）
 - [`02.ipynb`](02.ipynb)：实验 2　找空位（`lab2.py`）
 - [`03.ipynb`](03.ipynb)：实验 3　编排（`lab3.py`，默认免密钥离线回放）
+- [`04.ipynb`](04.ipynb)：实验 4　监控与恢复（`lab4.py`，默认免密钥离线回放）
 
 ## 目录说明
 
-- `01.ipynb`–`03.ipynb`：正式实验 Notebook，同时是对应教程页面的唯一源头。
-- `lab1.py`–`lab3.py`：面向 Notebook 的精简运行、查看、评分与核验接口。
-- `recordings/`：实验 3 的真实大模型/多模态离线录制与教学配图。
+- `01.ipynb`–`04.ipynb`：正式实验 Notebook，同时是对应教程页面的唯一源头。
+- `lab1.py`–`lab4.py`：面向 Notebook 的精简运行、查看、评分与核验接口。
+- `recordings/`：实验 3、实验 4（`recordings/lab4/`）的真实大模型/多模态离线录制与教学配图。
 - 其余 `.py` 文件与 `calibration.json`：仿真控制、门控、独立物理评分器及终端入口（`python -B experiments/r17a`）。

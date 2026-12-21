@@ -1,4 +1,4 @@
-"""Export saved R1-7A notebooks (labs 1–3) to Markdown without executing code."""
+"""Export saved R1-7A notebooks (labs 1–4) to Markdown without executing code."""
 import argparse
 import base64
 import json
@@ -28,6 +28,12 @@ LABS = {
         page=ROOT / "docs/simulation/unitree-r17a/experiment-03.md",
         header="<!-- 由 experiments/r17a/03.ipynb 生成。请修改 Notebook 并重新运行 experiments/dev/export_r17a.py 3。 -->",
         reference=ROOT / "docs/planning/simulation/unitree-r17a/experiment-03/main.txt",
+    ),
+    4: dict(
+        book=ROOT / "experiments/r17a/04.ipynb",
+        page=ROOT / "docs/simulation/unitree-r17a/experiment-04.md",
+        header="<!-- 由 experiments/r17a/04.ipynb 生成。请修改 Notebook 并重新运行 experiments/dev/export_r17a.py 4。 -->",
+        reference=ROOT / "docs/planning/simulation/unitree-r17a/experiment-04/main.txt",
     ),
 }
 
@@ -119,7 +125,7 @@ def render_lab(lab_id, book):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("labs", nargs="*", type=int, choices=sorted(LABS), help="实验编号（默认 1 2 3）")
+    parser.add_argument("labs", nargs="*", type=int, choices=sorted(LABS), help="实验编号（默认 1 2 3 4）")
     parser.add_argument("--check", action="store_true", help="只核对页面、图片和输出")
     args = parser.parse_args()
     targets = args.labs or sorted(LABS)

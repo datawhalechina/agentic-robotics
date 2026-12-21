@@ -1,4 +1,4 @@
-"""Lab 3 model client: OpenAI-compatible chat completions with token usage and vision."""
+"""R1-7A model client: OpenAI-compatible chat completions with token usage and vision."""
 import json
 import os
 import time

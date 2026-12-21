@@ -1,9 +1,9 @@
 # 随章实验总览
 
-第 1 章到第 3 章各有两种任务可选，都能在自己的电脑上运行，无需真机或 API 密钥（实验 3 默认离线回放大模型决策）。
+第 1 章到第 4 章各有两种任务可选，都能在自己的电脑上运行，无需真机或 API 密钥（实验 3 和实验 4 默认离线回放大模型决策）。
 
 - **SO-101 叠积木**　从[实验准备](setup.md)开始，做[实验 1](experiment-01.md)，检查红色积木有没有叠到绿色积木上。接下来可以按顺序做到实验 7。
-- **R1-7A 整理马克笔**　先看[系列首页](unitree-r17a/index.md)，按[实验准备](unitree-r17a/setup.md)配置环境并启动 JupyterLab，依次体验[实验 1](unitree-r17a/experiment-01.md)（判断笔有没有放好）、[实验 2](unitree-r17a/experiment-02.md)（找空位与门控拦截）和[实验 3](unitree-r17a/experiment-03.md)（大模型编排与代价对照）。
+- **R1-7A 整理马克笔**　先看[系列首页](unitree-r17a/index.md)，按[实验准备](unitree-r17a/setup.md)配置环境并启动 JupyterLab，依次体验[实验 1](unitree-r17a/experiment-01.md)（判断笔有没有放好）、[实验 2](unitree-r17a/experiment-02.md)（找空位与门控拦截）、[实验 3](unitree-r17a/experiment-03.md)（大模型编排与代价对照）和[实验 4](unitree-r17a/experiment-04.md)（监控、重新对齐与卡帧应对）。
 
 ## SO-101 实验路线
 

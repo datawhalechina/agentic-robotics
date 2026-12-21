@@ -43,6 +43,16 @@ def single(prior, slot, mode, views, contrast=None, yaw_offset_deg=0):
     return [step]
 
 
+def verdict(cap, standing_mm):
+    if not cap or cap["distance_m"] > .004:
+        return "unknown"
+    if abs(cap["xyz"][2] - standing_mm/1000) < .006:
+        return "normal_height"
+    if .203 < cap["xyz"][2] < .219 and -1.05 < cap["yaw"] < -.50:
+        return "straighten"
+    return "unknown"
+
+
 def lesson(chapter, instruction, mode, delay, prior, views=2, contrast=None, yaw_offset_deg=0):
     if chapter == 2:
         from sorting import sort

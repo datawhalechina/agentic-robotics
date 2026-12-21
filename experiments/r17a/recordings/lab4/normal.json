@@ -1,0 +1,97 @@
+{
+  "scene": "normal",
+  "seed": 903,
+  "instruction": "看看 9 号位的蓝笔放好没有，没放好就重新放一下。",
+  "mode": "live",
+  "turns": [
+    {
+      "reply": {
+        "text": "",
+        "calls": [
+          {
+            "name": "check",
+            "arguments": {}
+          }
+        ],
+        "seconds": 0.99,
+        "usage": {
+          "prompt_tokens": 689,
+          "completion_tokens": 5,
+          "total_tokens": 694
+        }
+      },
+      "result": {
+        "verdict": "normal_height",
+        "frame": 3.3,
+        "height_mm": 153.0,
+        "offset_mm": 0.5,
+        "yaw_deg": 0.0
+      },
+      "motions": [
+        0,
+        2
+      ],
+      "times": [
+        0.0,
+        3.3
+      ]
+    },
+    {
+      "reply": {
+        "text": "",
+        "calls": [
+          {
+            "name": "finish",
+            "arguments": {
+              "report": "检查完成：9 号位蓝笔笔帽高度 153.0mm，正常高度；偏离仅 0.5mm，偏角 0°。判定笔已放好，无需重新摆放。",
+              "status": "placed"
+            }
+          }
+        ],
+        "seconds": 2.9,
+        "usage": {
+          "prompt_tokens": 744,
+          "completion_tokens": 93,
+          "total_tokens": 837
+        }
+      },
+      "result": {
+        "end": "finish",
+        "status": "placed",
+        "report": "检查完成：9 号位蓝笔笔帽高度 153.0mm，正常高度；偏离仅 0.5mm，偏角 0°。判定笔已放好，无需重新摆放。"
+      },
+      "motions": [
+        2,
+        2
+      ],
+      "times": [
+        3.3,
+        3.3
+      ]
+    }
+  ],
+  "model": "glm-5.3-flash",
+  "settings": {
+    "temperature": 0,
+    "max_tokens": 1024,
+    "thinking": {
+      "type": "disabled"
+    }
+  },
+  "end": "finish",
+  "recoveries": 0,
+  "checks": [
+    {
+      "arm_times": [
+        2.1,
+        3.3
+      ],
+      "photo_times": [
+        2.1,
+        3.3
+      ],
+      "verdict": "normal_height",
+      "frozen": false
+    }
+  ]
+}

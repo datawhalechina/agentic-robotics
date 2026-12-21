@@ -1,0 +1,98 @@
+{
+  "seed": 903,
+  "calibration": {
+    "version": 1,
+    "box_center_mm": [
+      -210,
+      -160
+    ],
+    "box_yaw_deg": 180,
+    "pitch_mm": 17.65,
+    "standing_mm": 156,
+    "extension_mm": 1.8
+  },
+  "limit": 12,
+  "recovery_limit": 2,
+  "system": "你指挥一台机械臂检查并整理 9 号位的蓝笔。根据用户的原话和已经返回的结果，每次只调用一个工具。所有工具调用合计最多 12 次；检查未确认放好后的恢复操作（再次检查或请求重新对齐）最多 2 次，重新对齐后紧跟的复查不另计次数。用户指令有歧义时可用 ask 提问。released 仅表示夹爪已松开并抬起，不代表笔已落底。每次动作之后，此前的检查记录随即过时，不能再作为重新对齐或汇报已放好的依据。unknown 表示当前无法确认现场状态，既不能当作放好，也不能当作没放好；无法恢复时请用 finish 汇报 unknown 并说明原因。不要并行调用。没有待执行的操作时及时用 finish 简短汇报，只报告有依据的结果。",
+  "tools": [
+    {
+      "type": "function",
+      "function": {
+        "name": "check",
+        "description": "从正面和侧面两个角度拍腕部照片，核对拍照时间与画面更新后测算 9 号位蓝笔笔帽的高度、偏离距离和偏角，返回 verdict（normal_height 高度正常、high 笔帽偏高、unknown 无法确认）和照片时间 frame。",
+        "parameters": {
+          "type": "object",
+          "properties": {},
+          "required": []
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "realign",
+        "description": "按最近一次有效检查测得的笔帽高度和偏角，夹住笔杆略微上提并重新对齐空位方向，再松开抬起。须引用最近一次动作后 verdict 为 high 的检查照片时间 frame。返回 released 仅表示松爪并抬起。",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "frame": {
+              "type": "number",
+              "description": "最近一次有效检查返回的照片时间（秒）"
+            }
+          },
+          "required": [
+            "frame"
+          ]
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "ask",
+        "description": "向用户提问，等待回答。",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "question": {
+              "type": "string",
+              "description": "问题"
+            }
+          },
+          "required": [
+            "question"
+          ]
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "finish",
+        "description": "结束任务，向用户报告结论。",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "status": {
+              "type": "string",
+              "enum": [
+                "placed",
+                "not_placed",
+                "unknown"
+              ],
+              "description": "最终结论：已放好填 placed，确认未放好填 not_placed，无法确认填 unknown"
+            },
+            "report": {
+              "type": "string",
+              "description": "向用户的简短汇报"
+            }
+          },
+          "required": [
+            "status",
+            "report"
+          ]
+        }
+      }
+    }
+  ]
+}

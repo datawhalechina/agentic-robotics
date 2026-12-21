@@ -48,6 +48,10 @@ def main():
     lab.add_argument("task", nargs="?", choices=("keep", "space", "blue", "order", "green", "timeline"))
     lab.add_argument("--fast", action="store_true", help="跳过录制的等待时间，仍执行仿真")
     lab.add_argument("--out", type=Path, help="另存到新目录")
+    lab4 = commands.add_parser("lab4", help="实验 4 监控与恢复，离线回放大模型决策并运行仿真")
+    lab4.add_argument("task", nargs="?", choices=("high", "normal", "frozen", "timeout", "vision", "look_only", "summary"))
+    lab4.add_argument("--fast", action="store_true", help="跳过录制的等待时间，仍执行仿真")
+    lab4.add_argument("--out", type=Path, help="另存到新目录")
     start = commands.add_parser("run", help="运行实验 1 或 2，输出目录不能已存在")
     start.add_argument("chapter", type=int, choices=(1, 2), help="实验编号")
     start.add_argument("--seed", type=int, default=903)
@@ -66,6 +70,12 @@ def main():
     args = parser.parse_args()
     if args.action == "lab3":
         from lab3 import run_lesson
+        try:
+            return run_lesson(args.task, args.out, not args.fast)
+        except (ValueError, OSError) as exc:
+            parser.error(str(exc))
+    if args.action == "lab4":
+        from lab4 import run_lesson
         try:
             return run_lesson(args.task, args.out, not args.fast)
         except (ValueError, OSError) as exc:

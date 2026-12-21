@@ -1,4 +1,4 @@
-"""Offline checks for R1-7A labs 1–3 notebooks and Markdown exports."""
+"""Offline checks for R1-7A labs 1–4 notebooks and Markdown exports."""
 import json
 import re
 import unittest
@@ -51,6 +51,24 @@ class ExportR17A(unittest.TestCase):
                     vision_fig = cfg["page"].parent / "figs/experiment-03/box_vision.png"
                     self.assertEqual(vision_fig.read_bytes(), (cfg["book"].parent / "recordings/box_vision.png").read_bytes())
                     self.assertRegex(page, r"!\[[^\n\]]+\]\(\./figs/experiment-03/box_vision\.png\)\n\n图 7　")
+                if lab_id == 4:
+                    self.assertEqual(sorted(p.suffix for p in assets), [".mp4"] + [".png"] * 3)
+                    for static_name in ("triangulate.svg", "summary.svg", "vision_pair.png"):
+                        fig_path = cfg["page"].parent / "figs/experiment-04" / static_name
+                        self.assertEqual(fig_path.read_bytes(),
+                                         (cfg["book"].parent / "recordings/lab4" / static_name).read_bytes())
+                    for fname, fig_no in (("scene.png", 1), ("check_high.png", 2), ("triangulate.svg", 3),
+                                          ("realign.mp4", 4), ("check_frozen.png", 5),
+                                          ("summary.svg", 6), ("vision_pair.png", 7)):
+                        if fname.endswith(".mp4"):
+                            self.assertRegex(
+                                page,
+                                rf'src="\./figs/experiment-04/{re.escape(fname)}"[^>]*>.*?</video>\n</div>\n\n图 {fig_no}　',
+                            )
+                        else:
+                            self.assertRegex(
+                                page, rf"!\[[^\n\]]+\]\(\./figs/experiment-04/{re.escape(fname)}\)\n\n图 {fig_no}　"
+                            )
 
 
 if __name__ == "__main__":

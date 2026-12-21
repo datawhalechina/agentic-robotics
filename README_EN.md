@@ -27,7 +27,7 @@
 </p>
 
 > [!NOTE]
-> All 13 chapters, SO-101 Labs 1–7 and [R1-7A Labs 1–3](docs/simulation/unitree-r17a/index.md) are available in Chinese. More labs and projects with physical robots are in development.
+> All 13 chapters, SO-101 Labs 1–7 and [R1-7A Labs 1–4](docs/simulation/unitree-r17a/index.md) are available in Chinese. More labs and projects with physical robots are in development.
 
 ## About the course
 
@@ -102,7 +102,7 @@ Each chapter opens with the questions it addresses and ends with a summary and r
 | **Part I · Building the harness** | | |
 | [2. Tools and preconditions](docs/theory/chapter-02.md) | Tool interfaces, argument checks, and robot adapters | [SO-101 · Checking commands](docs/simulation/experiment-02.md) or [R1-7A · Finding an empty slot](docs/simulation/unitree-r17a/experiment-02.md) |
 | [3. Orchestration](docs/theory/chapter-03.md) | Breaking tasks into steps and handing control between code and an LLM | [SO-101 · Using feedback](docs/simulation/experiment-03.md) or [R1-7A · Orchestration](docs/simulation/unitree-r17a/experiment-03.md) |
-| [4. Monitoring and recovery](docs/theory/chapter-04.md) | Tracking commands from acceptance to completion and checking their effects | [Recovering from failures](docs/simulation/experiment-04.md) |
+| [4. Monitoring and recovery](docs/theory/chapter-04.md) | Tracking commands from acceptance to completion and checking their effects | [SO-101 · Recovering from failures](docs/simulation/experiment-04.md) or [R1-7A · Monitoring and recovery](docs/simulation/unitree-r17a/experiment-04.md) |
 | [5. Memory](docs/theory/chapter-05.md) | Execution history, current state, and when to refresh an observation | [Updating block positions](docs/simulation/experiment-05.md) |
 | [6. Hierarchical control](docs/theory/chapter-06.md) | Coordinating planning, policy execution, and low-level control at different rates | [Tracking a moving block](docs/simulation/experiment-06.md) |
 | **Part II · Improving skills** | | |

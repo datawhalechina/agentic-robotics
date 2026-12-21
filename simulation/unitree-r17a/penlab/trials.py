@@ -16,6 +16,11 @@ CODE = {"blue": "62", "red": "11", "purple": "82"}
 def scenario(index, group):
     cfg = replace(marker_scene.scene.Scene.preset("single"), seed=index, goal_mm=None)
     rng = np.random.default_rng(index)
+    if group in ("seated", "recheck"):
+        # Drop a free pen over hole 9 using the asset library's normal initial conditions.
+        angle = rng.uniform(39, 51) if group != "seated" else 0
+        cfg = replace(cfg, loose=(), drops=((0, 17.65, 35.30, angle, 4),))
+        return cfg, dict(operation="inspect", colors=["blue"], destination=9, recheck=group == "recheck")
     if group != "single":
         raise ValueError("unknown scenario")
     x, y, a = rng.uniform([90, -235, 45], [150, -185, 85])

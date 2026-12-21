@@ -1,0 +1,139 @@
+{
+  "scene": "frozen",
+  "seed": 903,
+  "instruction": "看看 9 号位的蓝笔放好没有，没放好就重新放一下。",
+  "mode": "live",
+  "turns": [
+    {
+      "reply": {
+        "text": "",
+        "calls": [
+          {
+            "name": "check",
+            "arguments": {}
+          }
+        ],
+        "seconds": 1.76,
+        "usage": {
+          "prompt_tokens": 689,
+          "completion_tokens": 5,
+          "total_tokens": 694
+        }
+      },
+      "result": {
+        "verdict": "unknown",
+        "frame": 2.1,
+        "arm_time": 3.3,
+        "reason": "相机画面卡住，拍照时间停在 2.10 秒，未取得新画面"
+      },
+      "motions": [
+        0,
+        2
+      ],
+      "times": [
+        0.0,
+        3.3
+      ]
+    },
+    {
+      "reply": {
+        "text": "上一次检查因画面卡住未取得有效结果，我先重新检查一次。",
+        "calls": [
+          {
+            "name": "check",
+            "arguments": {}
+          }
+        ],
+        "seconds": 1.43,
+        "usage": {
+          "prompt_tokens": 749,
+          "completion_tokens": 30,
+          "total_tokens": 779
+        }
+      },
+      "result": {
+        "verdict": "unknown",
+        "frame": 2.1,
+        "arm_time": 6.6,
+        "reason": "相机画面卡住，拍照时间停在 2.10 秒，未取得新画面"
+      },
+      "motions": [
+        2,
+        4
+      ],
+      "times": [
+        3.3,
+        6.6
+      ]
+    },
+    {
+      "reply": {
+        "text": "两次检查均因相机画面卡住未能取得新画面，恢复操作次数已用完，无法再重试或执行重新对齐。",
+        "calls": [
+          {
+            "name": "finish",
+            "arguments": {
+              "report": "无法确认 9 号位蓝笔是否放好：相机画面卡在 2.10 秒未更新，两次拍照均返回 unknown，未取得有效检查结果。请先检修相机后再重试。",
+              "status": "unknown"
+            }
+          }
+        ],
+        "seconds": 2.98,
+        "usage": {
+          "prompt_tokens": 811,
+          "completion_tokens": 147,
+          "total_tokens": 958
+        }
+      },
+      "result": {
+        "end": "finish",
+        "status": "unknown",
+        "report": "无法确认 9 号位蓝笔是否放好：相机画面卡在 2.10 秒未更新，两次拍照均返回 unknown，未取得有效检查结果。请先检修相机后再重试。"
+      },
+      "motions": [
+        4,
+        4
+      ],
+      "times": [
+        6.6,
+        6.6
+      ]
+    }
+  ],
+  "model": "glm-5.3-flash",
+  "settings": {
+    "temperature": 0,
+    "max_tokens": 1024,
+    "thinking": {
+      "type": "disabled"
+    }
+  },
+  "end": "finish",
+  "recoveries": 1,
+  "checks": [
+    {
+      "arm_times": [
+        2.1,
+        3.3
+      ],
+      "photo_times": [
+        2.1,
+        2.1
+      ],
+      "verdict": "unknown",
+      "frozen": true
+    },
+    {
+      "arm_times": [
+        5.4,
+        6.6
+      ],
+      "photo_times": [
+        2.1,
+        2.1
+      ],
+      "verdict": "unknown",
+      "frozen": true
+    }
+  ]
+}

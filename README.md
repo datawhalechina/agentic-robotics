@@ -55,13 +55,13 @@
 
 [SO-101 实验路线](docs/simulation/index.md#so-101-实验路线) · [实验准备](docs/simulation/setup.md)
 
-### R1-7A · 怎样判断机械臂有没有把马克笔放好？
+### R1-7A · 机器人怎样按指令把蓝笔收进笔盒？
 
 <p align="center">
-  <a href="docs/simulation/unitree-r17a/experiment-01.md"><img src="docs/public/demos/r17a-marker.gif" alt="A 组的蓝笔卡在隔条上，B 组的蓝笔落到盒底" width="560" /></a>
+  <a href="docs/simulation/unitree-r17a/index.md"><img src="docs/public/demos/r17a-overview.gif" alt="机械臂用腕部相机拍摄笔盒和桌面，夹起蓝笔翻转并竖着放进空位" width="560" /></a>
 </p>
 
-两次放笔时，机械臂都松开了夹爪。仔细看，左图（A）中的蓝色笔帽比右图（B）高出一截。为什么评分器只判定 B 组把笔放好了？在实验 1 中，我们会对照两次放笔的执行记录，找出原因。
+“把桌上的蓝笔收进笔盒。”收到这条指令后，机械臂先用腕部相机依次拍下笔盒和桌面，由视觉程序找出空位和桌上的两支笔。大模型根据指令选中蓝笔和一个空位，机械臂随即将蓝笔夹起、翻转，竖着放进笔盒。
 
 [R1-7A 系列首页](docs/simulation/unitree-r17a/index.md) · [实验准备](docs/simulation/unitree-r17a/setup.md)
 

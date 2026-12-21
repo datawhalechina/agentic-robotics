@@ -18,12 +18,12 @@ const labs = computed(() => en.value ? [
     link: '/simulation/experiment-06.html', action: 'Try Lab 6 (Chinese)',
     alt: 'The left gripper closes on empty space. The right one catches the red block and stacks it on the green one.'
   }, {
-    name: 'R1-7A', topic: 'Task evaluation', file: 'r17a-marker',
-    title: 'How can we tell if the arm put the marker away correctly?',
-    body: 'The gripper opens in both runs. Look closely at the blue cap. It sits higher on the left (A) than on the right (B). Why did only B pass the placement check? In Lab 1, we’ll compare the two execution logs to find out.',
-    note: 'Slow-motion release · 9 s loop',
-    link: '/simulation/unitree-r17a/experiment-01.html', action: 'Try R1-7A Lab 1 (Chinese)',
-    alt: 'The marker catches on a divider in A and reaches the bottom of the case in B.'
+    name: 'R1-7A', topic: 'Marker sorting', file: 'r17a-overview',
+    title: 'How does the arm follow an instruction to put a marker away?',
+    body: '“Put the blue marker into the case.” After receiving this instruction, the arm uses its wrist camera to scan the case and the table, and a vision module locates the empty slots and the two markers. The LLM then picks the blue marker and an open slot, and the arm lifts it, turns it upright, and drops it into the case.',
+    note: 'Scan, decide, and place · 17 s loop',
+    link: '/simulation/unitree-r17a/', action: 'Explore R1-7A labs (Chinese)',
+    alt: 'The arm scans the case and table with its wrist camera, picks up the blue marker, turns it upright, and places it into an empty slot.'
   }
 ] : [
   {
@@ -34,17 +34,17 @@ const labs = computed(() => en.value ? [
     link: '/simulation/experiment-06.html', action: '动手做实验 6 · 分层系统',
     alt: '左侧夹爪抓空，右侧夹爪将红色积木叠在绿色积木上'
   }, {
-    name: 'R1-7A', topic: '任务判定', file: 'r17a-marker',
-    title: '怎样判断机械臂有没有把马克笔放好？',
-    body: '两次放笔时，机械臂都松开了夹爪。仔细看，左图（A）中的蓝色笔帽比右图（B）高出一截。为什么评分器只判定 B 组把笔放好了？在实验 1 中，我们会对照两次放笔的执行记录，找出原因。',
-    note: '松开夹爪时慢放 · 每轮 9 秒',
-    link: '/simulation/unitree-r17a/experiment-01.html', action: '动手做 R1-7A 实验 1',
-    alt: 'A 组的蓝笔卡在隔条上，B 组的蓝笔落到盒底'
+    name: 'R1-7A', topic: '整理马克笔', file: 'r17a-overview',
+    title: '机器人怎样按指令把蓝笔收进笔盒？',
+    body: '“把桌上的蓝笔收进笔盒。”收到这条指令后，机械臂先用腕部相机依次拍下笔盒和桌面，由视觉程序找出空位和桌上的两支笔。大模型根据指令选中蓝笔和一个空位，机械臂随即将蓝笔夹起、翻转，竖着放进笔盒。',
+    note: '拍摄、决策到放入 · 每轮 17 秒',
+    link: '/simulation/unitree-r17a/', action: '进入 R1-7A 系列实验',
+    alt: '机械臂用腕部相机拍摄笔盒和桌面，夹起蓝笔翻转并竖着放进空位'
   }
 ])
 const lab = computed(() => labs.value[selected.value])
 const dimensions = computed(() => lab.value.name === 'R1-7A'
-  ? { width: 700, height: 330 }
+  ? { width: 664, height: 468 }
   : { width: 804, height: 374 })
 const media = computed(() => withBase('/demos/' + lab.value.file + (motion.value ? '.gif' : '.png')))
 </script>
@@ -82,7 +82,7 @@ const media = computed(() => withBase('/demos/' + lab.value.file + (motion.value
       </div>
     </div>
     <p v-if="selected === 0" class="foot">{{ en ? 'Annotations were added after each run. The final frame reports the independent score for the full trial.' : '图中的标记都是在回放时加上的。动图的最后一帧显示独立评分器对整个回合的判定结果。' }}</p>
-    <p v-else class="foot">{{ en ? 'The last frame hides the arm so you can compare the markers. The scorer reports whether each placement passed.' : '最后一帧隐藏了机械臂，方便比较两组笔帽的高度。下方的“placed”是评分器给出的放笔结果。' }}</p>
+    <p v-else class="foot">{{ en ? 'The top bar tracks each stage, and the final frame zooms in on the blue marker seated in the case.' : '上方进度条标出当前阶段，最后放大展示放进笔盒里的蓝笔。' }}</p>
   </section>
 </template>
 

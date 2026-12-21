@@ -18,10 +18,10 @@ The dashed outline on the left shows where the red block started. By the time th
 
 [Play the comparison](../../public/demos/so101-belt-en.gif) · [Try Lab 6 in Chinese](../../simulation/experiment-06.md)
 
-## R1-7A · How can we tell if the arm put the marker away correctly?
+## R1-7A · How does the arm follow an instruction to put a marker away?
 
-<img src="../../public/demos/r17a-marker.gif" alt="The marker catches on a divider in A and reaches the bottom of the case in B." width="700" />
+<img src="../../public/demos/r17a-overview.gif" alt="The arm scans the case and table with its wrist camera, picks up the blue marker, turns it upright, and places it into an empty slot." width="664" />
 
-The gripper opens in both runs. Look closely at the blue cap. It sits higher on the left (A) than on the right (B). Why did only B pass the placement check? In Lab 1, we’ll compare the two execution logs to find out.
+"Put the blue marker into the case." After receiving this instruction, the arm uses its wrist camera to scan the case and the table, and a vision module locates the empty slots and the two markers. The LLM then picks the blue marker and an open slot, and the arm lifts it, turns it upright, and drops it into the case.
 
 [R1-7A series](../../simulation/unitree-r17a/index.md) · [Setup](../../simulation/unitree-r17a/setup.md) (in Chinese)

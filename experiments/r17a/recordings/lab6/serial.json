@@ -1,0 +1,336 @@
+{
+  "scene": "serial",
+  "seed": 903,
+  "instruction": "把桌上的三支笔都收进笔盒，红笔留到最后收。",
+  "mode": "live",
+  "overlap": false,
+  "turns": [
+    {
+      "reply": {
+        "text": "",
+        "calls": [
+          {
+            "name": "store",
+            "arguments": {
+              "pen": "蓝笔"
+            }
+          }
+        ],
+        "seconds": 1.73,
+        "usage": {
+          "prompt_tokens": 990,
+          "completion_tokens": 12,
+          "total_tokens": 1002
+        }
+      },
+      "result": {
+        "status": "released",
+        "pen": "蓝笔",
+        "slot": 8,
+        "elapsed_s": 22.41
+      },
+      "overlapped": false,
+      "times": [
+        1.73,
+        24.14
+      ]
+    },
+    {
+      "reply": {
+        "text": "",
+        "calls": [
+          {
+            "name": "store",
+            "arguments": {
+              "pen": "紫笔"
+            }
+          }
+        ],
+        "seconds": 1.06,
+        "usage": {
+          "prompt_tokens": 1036,
+          "completion_tokens": 21,
+          "total_tokens": 1057
+        }
+      },
+      "result": {
+        "status": "released",
+        "pen": "紫笔",
+        "slot": 16,
+        "elapsed_s": 22.41
+      },
+      "overlapped": false,
+      "times": [
+        25.2,
+        47.61
+      ]
+    },
+    {
+      "reply": {
+        "text": "",
+        "calls": [
+          {
+            "name": "store",
+            "arguments": {
+              "pen": "红笔"
+            }
+          }
+        ],
+        "seconds": 1.18,
+        "usage": {
+          "prompt_tokens": 1083,
+          "completion_tokens": 12,
+          "total_tokens": 1095
+        }
+      },
+      "result": {
+        "status": "released",
+        "pen": "红笔",
+        "slot": 19,
+        "elapsed_s": 22.41
+      },
+      "overlapped": false,
+      "times": [
+        48.79,
+        71.2
+      ]
+    },
+    {
+      "reply": {
+        "text": "三支笔均已收好，任务完成。",
+        "calls": [
+          {
+            "name": "finish",
+            "arguments": {
+              "report": "蓝笔、紫笔、红笔均已按顺序收入笔盒（红笔最后收），桌面已清空。",
+              "status": "stored"
+            }
+          }
+        ],
+        "seconds": 1.48,
+        "usage": {
+          "prompt_tokens": 1084,
+          "completion_tokens": 51,
+          "total_tokens": 1135
+        }
+      },
+      "result": {
+        "end": "finish",
+        "status": "stored",
+        "report": "蓝笔、紫笔、红笔均已按顺序收入笔盒（红笔最后收），桌面已清空。"
+      },
+      "overlapped": false,
+      "times": [
+        72.68,
+        72.68
+      ]
+    }
+  ],
+  "llm_replies": [
+    {
+      "text": "",
+      "calls": [
+        {
+          "name": "store",
+          "arguments": {
+            "pen": "蓝笔"
+          }
+        }
+      ],
+      "seconds": 1.73,
+      "usage": {
+        "prompt_tokens": 990,
+        "completion_tokens": 12,
+        "total_tokens": 1002
+      }
+    },
+    {
+      "text": "",
+      "calls": [
+        {
+          "name": "store",
+          "arguments": {
+            "pen": "紫笔"
+          }
+        }
+      ],
+      "seconds": 1.06,
+      "usage": {
+        "prompt_tokens": 1036,
+        "completion_tokens": 21,
+        "total_tokens": 1057
+      }
+    },
+    {
+      "text": "",
+      "calls": [
+        {
+          "name": "store",
+          "arguments": {
+            "pen": "红笔"
+          }
+        }
+      ],
+      "seconds": 1.18,
+      "usage": {
+        "prompt_tokens": 1083,
+        "completion_tokens": 12,
+        "total_tokens": 1095
+      }
+    },
+    {
+      "text": "三支笔均已收好，任务完成。",
+      "calls": [
+        {
+          "name": "finish",
+          "arguments": {
+            "report": "蓝笔、紫笔、红笔均已按顺序收入笔盒（红笔最后收），桌面已清空。",
+            "status": "stored"
+          }
+        }
+      ],
+      "seconds": 1.48,
+      "usage": {
+        "prompt_tokens": 1084,
+        "completion_tokens": 51,
+        "total_tokens": 1135
+      }
+    }
+  ],
+  "wait_windows": [
+    {
+      "submitted": 0.0,
+      "ready": 1.73,
+      "consumed": 1.73,
+      "seconds": 1.73,
+      "idle_s": 1.73,
+      "overlapped": false,
+      "discarded": false,
+      "call": {
+        "name": "store",
+        "arguments": {
+          "pen": "蓝笔"
+        }
+      }
+    },
+    {
+      "submitted": 24.14,
+      "ready": 25.2,
+      "consumed": 25.2,
+      "seconds": 1.06,
+      "idle_s": 1.06,
+      "overlapped": false,
+      "discarded": false,
+      "call": {
+        "name": "store",
+        "arguments": {
+          "pen": "紫笔"
+        }
+      }
+    },
+    {
+      "submitted": 47.61,
+      "ready": 48.79,
+      "consumed": 48.79,
+      "seconds": 1.18,
+      "idle_s": 1.18,
+      "overlapped": false,
+      "discarded": false,
+      "call": {
+        "name": "store",
+        "arguments": {
+          "pen": "红笔"
+        }
+      }
+    },
+    {
+      "submitted": 71.2,
+      "ready": 72.68,
+      "consumed": 72.68,
+      "seconds": 1.48,
+      "idle_s": 1.48,
+      "overlapped": false,
+      "discarded": false,
+      "call": {
+        "name": "finish",
+        "arguments": {
+          "report": "蓝笔、紫笔、红笔均已按顺序收入笔盒（红笔最后收），桌面已清空。",
+          "status": "stored"
+        }
+      }
+    }
+  ],
+  "timeline": [
+    {
+      "kind": "lower",
+      "name": "store(蓝笔)",
+      "start": 1.73,
+      "end": 24.14,
+      "ticks": 11205,
+      "status": "released"
+    },
+    {
+      "kind": "lower",
+      "name": "store(紫笔)",
+      "start": 25.2,
+      "end": 47.61,
+      "ticks": 11205,
+      "status": "released"
+    },
+    {
+      "kind": "lower",
+      "name": "store(红笔)",
+      "start": 48.79,
+      "end": 71.2,
+      "ticks": 11205,
+      "status": "released"
+    }
+  ],
+  "transfers": [
+    {
+      "pen": "蓝笔",
+      "slot": 8,
+      "status": "released",
+      "start": 1.73,
+      "end": 24.14
+    },
+    {
+      "pen": "紫笔",
+      "slot": 16,
+      "status": "released",
+      "start": 25.2,
+      "end": 47.61
+    },
+    {
+      "pen": "红笔",
+      "slot": 19,
+      "status": "released",
+      "start": 48.79,
+      "end": 71.2
+    }
+  ],
+  "model": "glm-5.3-flash",
+  "settings": {
+    "temperature": 0,
+    "max_tokens": 1024,
+    "thinking": {
+      "type": "disabled"
+    }
+  },
+  "end": "finish",
+  "recoveries": 0,
+  "discarded": 0,
+  "gate_demo": {
+    "prev_frame": 7.23,
+    "current_frame": 30.7,
+    "slot": 16,
+    "candidate": 1,
+    "accepted": false,
+    "reason": "照片已失效"
+  },
+  "code": {
+    "end": "finish",
+    "seconds": 67.23,
+    "passed": true
+  }
+}

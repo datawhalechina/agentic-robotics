@@ -88,6 +88,6 @@ mujoco.cgl.cgl.CGLError: invalid CoreGraphics connection
 
 ### 重新运行后看哪份记录？
 
-在 Notebook 里重新执行 `run = lab1.run()`（或 `lab2.run()` / `lab3.start(...)` / `lab4.start(...)` / `lab5.start(...)`）后，变量会自动指向新生成的记录目录。如果使用终端命令行重跑，等各组反馈和末行提示都出现后，直接运行末行给出的新命令即可。
+在 Notebook 里重新执行 `run = lab1.run()`（或 `lab2.run()` / `lab3.start(...)` / `lab4.start(...)` / `lab5.start(...)` / `lab6.start(...)`）后，变量会自动指向新生成的记录目录。如果使用终端命令行重跑，等各组反馈和末行提示都出现后，直接运行末行给出的新命令即可。
 
 [返回系列首页](index.md)

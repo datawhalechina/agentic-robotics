@@ -34,13 +34,13 @@ def prepare(case, seed, parameters, *, teaching=True, fixed_grid=True):
     from trials import scenario
 
     prior = setup(parameters)
-    if fixed_grid and case.chapter in (2, 3):
+    if fixed_grid and case.chapter in (2, 3, 6):
         # Anchor registration.rectify's 0.5 mm sampling lattice to the base frame.
         # The prior chooses the crop. Do not quantize the fitted box or motion targets.
         prior = replace(prior, box=tuple(round(x*2000)/2000 for x in prior.box))
     if case.chapter == 2:
         config, ticket = fixture(seed)
-    elif case.chapter == 3:
+    elif case.chapter in (3, 6):
         config, ticket = fixture(seed, "visual-series")
     else:
         config, ticket = scenario(seed, case.group)

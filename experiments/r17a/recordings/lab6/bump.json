@@ -1,0 +1,763 @@
+{
+  "scene": "bump",
+  "seed": 903,
+  "instruction": "把桌上的三支笔都收进笔盒，红笔留到最后收。",
+  "mode": "live",
+  "overlap": true,
+  "turns": [
+    {
+      "reply": {
+        "text": "",
+        "calls": [
+          {
+            "name": "store",
+            "arguments": {
+              "pen": "蓝笔"
+            }
+          }
+        ],
+        "seconds": 1.16,
+        "usage": {
+          "prompt_tokens": 990,
+          "completion_tokens": 25,
+          "total_tokens": 1015
+        }
+      },
+      "result": {
+        "status": "released",
+        "pen": "蓝笔",
+        "slot": 8,
+        "elapsed_s": 22.41
+      },
+      "overlapped": false,
+      "times": [
+        1.16,
+        23.57
+      ]
+    },
+    {
+      "reply": {
+        "text": "",
+        "calls": [
+          {
+            "name": "store",
+            "arguments": {
+              "pen": "紫笔"
+            }
+          }
+        ],
+        "seconds": 1.32,
+        "usage": {
+          "prompt_tokens": 1043,
+          "completion_tokens": 12,
+          "total_tokens": 1055
+        }
+      },
+      "result": {
+        "status": "slip",
+        "stage": "翻转",
+        "detected_s": 34.69,
+        "settled_s": 34.8,
+        "elapsed_s": 12.73,
+        "gap_mm": 9.98,
+        "note": "控制周期检测到夹爪开度小于 10 毫米，笔已滑脱，控制层立即停下",
+        "discarded_reply": {
+          "call": {
+            "name": "store",
+            "arguments": {
+              "pen": "红笔"
+            }
+          },
+          "seconds": 2.07,
+          "usage": {
+            "prompt_tokens": 1089,
+            "completion_tokens": 107,
+            "total_tokens": 1196
+          },
+          "ready_s": 36.59,
+          "reason": "控制层因 slip 已停下，提前发出的请求作废"
+        }
+      },
+      "overlapped": true,
+      "times": [
+        23.57,
+        36.296
+      ],
+      "discarded_reply": {
+        "text": "紫笔正在收放入盒，桌上只剩红笔，按用户要求红笔最后收，因此下一步是收红笔。",
+        "calls": [
+          {
+            "name": "store",
+            "arguments": {
+              "pen": "红笔"
+            }
+          }
+        ],
+        "seconds": 2.07,
+        "usage": {
+          "prompt_tokens": 1089,
+          "completion_tokens": 107,
+          "total_tokens": 1196
+        }
+      }
+    },
+    {
+      "reply": {
+        "text": "",
+        "calls": [
+          {
+            "name": "look",
+            "arguments": {}
+          }
+        ],
+        "seconds": 1.02,
+        "usage": {
+          "prompt_tokens": 1221,
+          "completion_tokens": 5,
+          "total_tokens": 1226
+        }
+      },
+      "result": {
+        "empty": [
+          16,
+          19
+        ],
+        "unknown": [],
+        "pens": [
+          "红笔",
+          "紫笔"
+        ],
+        "frame": 42.82
+      },
+      "overlapped": false,
+      "times": [
+        37.316,
+        42.816
+      ]
+    },
+    {
+      "reply": {
+        "text": "紫笔滑脱后 look 确认它仍在桌面、夹爪已空，重新收纳紫笔。",
+        "calls": [
+          {
+            "name": "store",
+            "arguments": {
+              "pen": "紫笔"
+            }
+          }
+        ],
+        "seconds": 1.58,
+        "usage": {
+          "prompt_tokens": 1220,
+          "completion_tokens": 56,
+          "total_tokens": 1276
+        }
+      },
+      "result": {
+        "status": "released",
+        "pen": "紫笔",
+        "slot": 16,
+        "elapsed_s": 22.41
+      },
+      "overlapped": false,
+      "times": [
+        44.396,
+        66.806
+      ]
+    },
+    {
+      "reply": {
+        "text": "",
+        "calls": [
+          {
+            "name": "store",
+            "arguments": {
+              "pen": "红笔"
+            }
+          }
+        ],
+        "seconds": 1.02,
+        "usage": {
+          "prompt_tokens": 1087,
+          "completion_tokens": 12,
+          "total_tokens": 1099
+        }
+      },
+      "result": {
+        "status": "released",
+        "pen": "红笔",
+        "slot": 19,
+        "elapsed_s": 22.41
+      },
+      "overlapped": true,
+      "times": [
+        66.806,
+        89.216
+      ]
+    },
+    {
+      "reply": {
+        "text": "所有三支笔（蓝笔、紫笔、红笔）均已成功收好，红笔也按要求放在了最后。",
+        "calls": [
+          {
+            "name": "finish",
+            "arguments": {
+              "report": "三支笔均已收进笔盒：蓝笔、紫笔，红笔按要求最后收好。",
+              "status": "stored"
+            }
+          }
+        ],
+        "seconds": 1.65,
+        "usage": {
+          "prompt_tokens": 1084,
+          "completion_tokens": 65,
+          "total_tokens": 1149
+        }
+      },
+      "result": {
+        "end": "finish",
+        "status": "stored",
+        "report": "三支笔均已收进笔盒：蓝笔、紫笔，红笔按要求最后收好。"
+      },
+      "overlapped": false,
+      "times": [
+        90.866,
+        90.866
+      ]
+    }
+  ],
+  "llm_replies": [
+    {
+      "text": "",
+      "calls": [
+        {
+          "name": "store",
+          "arguments": {
+            "pen": "蓝笔"
+          }
+        }
+      ],
+      "seconds": 1.16,
+      "usage": {
+        "prompt_tokens": 990,
+        "completion_tokens": 25,
+        "total_tokens": 1015
+      }
+    },
+    {
+      "text": "",
+      "calls": [
+        {
+          "name": "store",
+          "arguments": {
+            "pen": "紫笔"
+          }
+        }
+      ],
+      "seconds": 1.32,
+      "usage": {
+        "prompt_tokens": 1043,
+        "completion_tokens": 12,
+        "total_tokens": 1055
+      }
+    },
+    {
+      "text": "紫笔正在收放入盒，桌上只剩红笔，按用户要求红笔最后收，因此下一步是收红笔。",
+      "calls": [
+        {
+          "name": "store",
+          "arguments": {
+            "pen": "红笔"
+          }
+        }
+      ],
+      "seconds": 2.07,
+      "usage": {
+        "prompt_tokens": 1089,
+        "completion_tokens": 107,
+        "total_tokens": 1196
+      }
+    },
+    {
+      "text": "",
+      "calls": [
+        {
+          "name": "look",
+          "arguments": {}
+        }
+      ],
+      "seconds": 1.02,
+      "usage": {
+        "prompt_tokens": 1221,
+        "completion_tokens": 5,
+        "total_tokens": 1226
+      }
+    },
+    {
+      "text": "紫笔滑脱后 look 确认它仍在桌面、夹爪已空，重新收纳紫笔。",
+      "calls": [
+        {
+          "name": "store",
+          "arguments": {
+            "pen": "紫笔"
+          }
+        }
+      ],
+      "seconds": 1.58,
+      "usage": {
+        "prompt_tokens": 1220,
+        "completion_tokens": 56,
+        "total_tokens": 1276
+      }
+    },
+    {
+      "text": "",
+      "calls": [
+        {
+          "name": "store",
+          "arguments": {
+            "pen": "红笔"
+          }
+        }
+      ],
+      "seconds": 1.02,
+      "usage": {
+        "prompt_tokens": 1087,
+        "completion_tokens": 12,
+        "total_tokens": 1099
+      }
+    },
+    {
+      "text": "所有三支笔（蓝笔、紫笔、红笔）均已成功收好，红笔也按要求放在了最后。",
+      "calls": [
+        {
+          "name": "finish",
+          "arguments": {
+            "report": "三支笔均已收进笔盒：蓝笔、紫笔，红笔按要求最后收好。",
+            "status": "stored"
+          }
+        }
+      ],
+      "seconds": 1.65,
+      "usage": {
+        "prompt_tokens": 1084,
+        "completion_tokens": 65,
+        "total_tokens": 1149
+      }
+    }
+  ],
+  "wait_windows": [
+    {
+      "submitted": 0.0,
+      "ready": 1.16,
+      "consumed": 1.16,
+      "seconds": 1.16,
+      "idle_s": 1.16,
+      "overlapped": false,
+      "discarded": false,
+      "call": {
+        "name": "store",
+        "arguments": {
+          "pen": "蓝笔"
+        }
+      }
+    },
+    {
+      "submitted": 12.11,
+      "ready": 13.43,
+      "consumed": 23.57,
+      "seconds": 1.32,
+      "idle_s": 0.0,
+      "overlapped": true,
+      "discarded": false,
+      "call": {
+        "name": "store",
+        "arguments": {
+          "pen": "紫笔"
+        }
+      }
+    },
+    {
+      "submitted": 34.52,
+      "ready": 36.59,
+      "consumed": null,
+      "seconds": 2.07,
+      "idle_s": 0.0,
+      "overlapped": true,
+      "discarded": true,
+      "reason": "控制层因 slip 已停下，提前发出的请求作废",
+      "call": {
+        "name": "store",
+        "arguments": {
+          "pen": "红笔"
+        }
+      }
+    },
+    {
+      "submitted": 36.3,
+      "ready": 37.32,
+      "consumed": 37.32,
+      "seconds": 1.02,
+      "idle_s": 1.02,
+      "overlapped": false,
+      "discarded": false,
+      "call": {
+        "name": "look",
+        "arguments": {}
+      }
+    },
+    {
+      "submitted": 42.82,
+      "ready": 44.4,
+      "consumed": 44.4,
+      "seconds": 1.58,
+      "idle_s": 1.58,
+      "overlapped": false,
+      "discarded": false,
+      "call": {
+        "name": "store",
+        "arguments": {
+          "pen": "紫笔"
+        }
+      }
+    },
+    {
+      "submitted": 55.35,
+      "ready": 56.37,
+      "consumed": 66.81,
+      "seconds": 1.02,
+      "idle_s": 0.0,
+      "overlapped": true,
+      "discarded": false,
+      "call": {
+        "name": "store",
+        "arguments": {
+          "pen": "红笔"
+        }
+      }
+    },
+    {
+      "submitted": 89.22,
+      "ready": 90.87,
+      "consumed": 90.87,
+      "seconds": 1.65,
+      "idle_s": 1.65,
+      "overlapped": false,
+      "discarded": false,
+      "call": {
+        "name": "finish",
+        "arguments": {
+          "report": "三支笔均已收进笔盒：蓝笔、紫笔，红笔按要求最后收好。",
+          "status": "stored"
+        }
+      }
+    }
+  ],
+  "timeline": [
+    {
+      "kind": "lower",
+      "name": "store(蓝笔)",
+      "start": 1.16,
+      "end": 23.57,
+      "ticks": 11205,
+      "status": "released"
+    },
+    {
+      "kind": "lower",
+      "name": "store(紫笔)",
+      "start": 23.57,
+      "end": 36.3,
+      "ticks": 6363,
+      "status": "slip"
+    },
+    {
+      "kind": "lower",
+      "name": "look",
+      "start": 37.32,
+      "end": 42.82,
+      "ticks": 2750
+    },
+    {
+      "kind": "lower",
+      "name": "store(紫笔)",
+      "start": 44.4,
+      "end": 66.81,
+      "ticks": 11205,
+      "status": "released"
+    },
+    {
+      "kind": "lower",
+      "name": "store(红笔)",
+      "start": 66.81,
+      "end": 89.22,
+      "ticks": 11205,
+      "status": "released"
+    }
+  ],
+  "transfers": [
+    {
+      "pen": "蓝笔",
+      "slot": 8,
+      "status": "released",
+      "start": 1.16,
+      "end": 23.57
+    },
+    {
+      "pen": "紫笔",
+      "slot": 16,
+      "status": "slip",
+      "start": 23.57,
+      "end": 36.3
+    },
+    {
+      "pen": "紫笔",
+      "slot": 16,
+      "status": "released",
+      "start": 44.4,
+      "end": 66.81
+    },
+    {
+      "pen": "红笔",
+      "slot": 19,
+      "status": "released",
+      "start": 66.81,
+      "end": 89.22
+    }
+  ],
+  "model": "glm-5.3-flash",
+  "settings": {
+    "temperature": 0,
+    "max_tokens": 1024,
+    "thinking": {
+      "type": "disabled"
+    }
+  },
+  "end": "finish",
+  "recoveries": 1,
+  "discarded": 1,
+  "bump_samples": [
+    {
+      "t": 34.552,
+      "gap_mm": 15.01,
+      "pen_z_mm": 92.4
+    },
+    {
+      "t": 34.556,
+      "gap_mm": 15.01,
+      "pen_z_mm": 92.4
+    },
+    {
+      "t": 34.56,
+      "gap_mm": 15.01,
+      "pen_z_mm": 92.4
+    },
+    {
+      "t": 34.564,
+      "gap_mm": 15.01,
+      "pen_z_mm": 92.4
+    },
+    {
+      "t": 34.568,
+      "gap_mm": 15.01,
+      "pen_z_mm": 92.4
+    },
+    {
+      "t": 34.572,
+      "gap_mm": 15.01,
+      "pen_z_mm": 92.4
+    },
+    {
+      "t": 34.576,
+      "gap_mm": 15.01,
+      "pen_z_mm": 92.4
+    },
+    {
+      "t": 34.58,
+      "gap_mm": 15.01,
+      "pen_z_mm": 92.4
+    },
+    {
+      "t": 34.584,
+      "gap_mm": 15.01,
+      "pen_z_mm": 92.4
+    },
+    {
+      "t": 34.588,
+      "gap_mm": 15.01,
+      "pen_z_mm": 92.3
+    },
+    {
+      "t": 34.592,
+      "gap_mm": 15.01,
+      "pen_z_mm": 92.3
+    },
+    {
+      "t": 34.596,
+      "gap_mm": 15.01,
+      "pen_z_mm": 92.3
+    },
+    {
+      "t": 34.6,
+      "gap_mm": 15.01,
+      "pen_z_mm": 92.4
+    },
+    {
+      "t": 34.604,
+      "gap_mm": 15.06,
+      "pen_z_mm": 90.8
+    },
+    {
+      "t": 34.608,
+      "gap_mm": 15.24,
+      "pen_z_mm": 85.3
+    },
+    {
+      "t": 34.612,
+      "gap_mm": 15.54,
+      "pen_z_mm": 77.4
+    },
+    {
+      "t": 34.616,
+      "gap_mm": 15.63,
+      "pen_z_mm": 63.6
+    },
+    {
+      "t": 34.62,
+      "gap_mm": 15.54,
+      "pen_z_mm": 40.7
+    },
+    {
+      "t": 34.624,
+      "gap_mm": 15.34,
+      "pen_z_mm": 17.4
+    },
+    {
+      "t": 34.628,
+      "gap_mm": 15.06,
+      "pen_z_mm": 3.7
+    },
+    {
+      "t": 34.632,
+      "gap_mm": 14.72,
+      "pen_z_mm": 7.2
+    },
+    {
+      "t": 34.636,
+      "gap_mm": 14.35,
+      "pen_z_mm": 6.8
+    },
+    {
+      "t": 34.64,
+      "gap_mm": 13.96,
+      "pen_z_mm": 8.6
+    },
+    {
+      "t": 34.644,
+      "gap_mm": 13.57,
+      "pen_z_mm": 9.3
+    },
+    {
+      "t": 34.648,
+      "gap_mm": 13.18,
+      "pen_z_mm": 9.5
+    },
+    {
+      "t": 34.652,
+      "gap_mm": 12.8,
+      "pen_z_mm": 9.6
+    },
+    {
+      "t": 34.656,
+      "gap_mm": 12.43,
+      "pen_z_mm": 9.6
+    },
+    {
+      "t": 34.66,
+      "gap_mm": 12.07,
+      "pen_z_mm": 9.5
+    },
+    {
+      "t": 34.664,
+      "gap_mm": 11.72,
+      "pen_z_mm": 9.5
+    },
+    {
+      "t": 34.668,
+      "gap_mm": 11.4,
+      "pen_z_mm": 9.4
+    },
+    {
+      "t": 34.672,
+      "gap_mm": 11.08,
+      "pen_z_mm": 9.4
+    },
+    {
+      "t": 34.676,
+      "gap_mm": 10.79,
+      "pen_z_mm": 9.3
+    },
+    {
+      "t": 34.68,
+      "gap_mm": 10.5,
+      "pen_z_mm": 9.1
+    },
+    {
+      "t": 34.684,
+      "gap_mm": 10.24,
+      "pen_z_mm": 9.0
+    },
+    {
+      "t": 34.688,
+      "gap_mm": 9.98,
+      "pen_z_mm": 8.8
+    }
+  ],
+  "gate_demo": {
+    "prev_frame": 6.66,
+    "current_frame": 29.07,
+    "slot": 16,
+    "candidate": 1,
+    "accepted": false,
+    "reason": "照片已失效"
+  },
+  "last_stop_report": {
+    "status": "slip",
+    "stage": "翻转",
+    "detected_s": 34.69,
+    "settled_s": 34.8,
+    "elapsed_s": 12.73,
+    "gap_mm": 9.98,
+    "note": "控制周期检测到夹爪开度小于 10 毫米，笔已滑脱，控制层立即停下",
+    "discarded_reply": {
+      "call": {
+        "name": "store",
+        "arguments": {
+          "pen": "红笔"
+        }
+      },
+      "seconds": 2.07,
+      "usage": {
+        "prompt_tokens": 1089,
+        "completion_tokens": 107,
+        "total_tokens": 1196
+      },
+      "ready_s": 36.59,
+      "reason": "控制层因 slip 已停下，提前发出的请求作废"
+    }
+  },
+  "bump_trace": [
+    {
+      "event": "push_start",
+      "t": 34.6
+    },
+    {
+      "event": "lower_stop",
+      "t": 34.688,
+      "gap_mm": 9.98
+    },
+    {
+      "event": "reply_arrived",
+      "t": 36.59
+    }
+  ]
+}

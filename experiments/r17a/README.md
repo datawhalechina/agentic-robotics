@@ -15,10 +15,11 @@ python -m jupyterlab
 - [`03.ipynb`](03.ipynb)：实验 3　编排（`lab3.py`，默认免密钥离线回放）
 - [`04.ipynb`](04.ipynb)：实验 4　监控与恢复（`lab4.py`，默认免密钥离线回放）
 - [`05.ipynb`](05.ipynb)：实验 5　记忆（`lab5.py`，默认免密钥离线回放）
+- [`06.ipynb`](06.ipynb)：实验 6　分层系统（`lab6.py`，默认免密钥离线回放）
 
 ## 目录说明
 
-- `01.ipynb`–`05.ipynb`：正式实验 Notebook，同时是对应教程页面的唯一源头。
-- `lab1.py`–`lab5.py`：面向 Notebook 的精简运行、查看、评分与核验接口。
-- `recordings/`：实验 3、实验 4（`recordings/lab4/`）与实验 5（`recordings/lab5/`）的真实大模型/多模态离线录制与教学配图。
+- `01.ipynb`–`06.ipynb`：正式实验 Notebook，同时是对应教程页面的唯一源头。
+- `lab1.py`–`lab6.py`：面向 Notebook 的精简运行、查看、评分与核验接口。
+- `recordings/`：实验 3、实验 4（`recordings/lab4/`）、实验 5（`recordings/lab5/`）与实验 6（`recordings/lab6/`）的真实大模型/多模态离线录制与教学配图。
 - 其余 `.py` 文件与 `calibration.json`：仿真控制、门控、独立物理评分器及终端入口（`python -B experiments/r17a`）。

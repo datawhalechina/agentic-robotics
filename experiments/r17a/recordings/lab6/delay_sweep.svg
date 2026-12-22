@@ -1,0 +1,72 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="420" viewBox="0 0 1200 420" role="img" aria-labelledby="title">
+<title id="title">三种请求方式的原地等待时长随决策延迟变化曲线</title>
+<defs><style>text{font-family:Arial, Helvetica, Noto Sans CJK SC, PingFang SC, Microsoft YaHei, sans-serif;}</style></defs>
+<rect width="1200" height="420" fill="#ffffff"/>
+<rect x="20" y="18" width="1160" height="384" rx="14" fill="#f6f3e9"/>
+<line x1="96" y1="48" x2="128" y2="48" stroke="#982648" stroke-width="3.5"/>
+<text x="136" y="54" font-size="17" fill="#496358">每步都请求（10 次）</text>
+<line x1="340" y1="48" x2="372" y2="48" stroke="#396282" stroke-width="3.5"/>
+<text x="380" y="54" font-size="17" fill="#496358">放好后请求（4 次）</text>
+<line x1="580" y1="48" x2="612" y2="48" stroke="#245a4d" stroke-width="3.5"/>
+<text x="620" y="54" font-size="17" fill="#496358">抬起后请求（2 次重叠）</text>
+<line x1="96.0" y1="74.0" x2="96.0" y2="342.0" stroke="#496358" stroke-width="1.5"/>
+<line x1="96.0" y1="342.0" x2="1120.0" y2="342.0" stroke="#496358" stroke-width="1.5"/>
+<line x1="96.0" y1="342.0" x2="1120.0" y2="342.0" stroke="#d5dacd" stroke-width="1"/>
+<text x="84.0" y="347.0" font-size="15" fill="#496358" text-anchor="end">0</text>
+<line x1="96.0" y1="288.4" x2="1120.0" y2="288.4" stroke="#d5dacd" stroke-width="1"/>
+<text x="84.0" y="293.4" font-size="15" fill="#496358" text-anchor="end">40</text>
+<line x1="96.0" y1="234.8" x2="1120.0" y2="234.8" stroke="#d5dacd" stroke-width="1"/>
+<text x="84.0" y="239.8" font-size="15" fill="#496358" text-anchor="end">80</text>
+<line x1="96.0" y1="181.2" x2="1120.0" y2="181.2" stroke="#d5dacd" stroke-width="1"/>
+<text x="84.0" y="186.2" font-size="15" fill="#496358" text-anchor="end">120</text>
+<line x1="96.0" y1="127.6" x2="1120.0" y2="127.6" stroke="#d5dacd" stroke-width="1"/>
+<text x="84.0" y="132.6" font-size="15" fill="#496358" text-anchor="end">160</text>
+<line x1="96.0" y1="74.0" x2="1120.0" y2="74.0" stroke="#d5dacd" stroke-width="1"/>
+<text x="84.0" y="79.0" font-size="15" fill="#496358" text-anchor="end">200</text>
+<text x="96.0" y="366.0" font-size="15" fill="#496358" text-anchor="middle">0 s</text>
+<text x="198.4" y="366.0" font-size="15" fill="#496358" text-anchor="middle">2 s</text>
+<text x="300.8" y="366.0" font-size="15" fill="#496358" text-anchor="middle">4 s</text>
+<text x="403.2" y="366.0" font-size="15" fill="#496358" text-anchor="middle">6 s</text>
+<text x="505.6" y="366.0" font-size="15" fill="#496358" text-anchor="middle">8 s</text>
+<text x="608.0" y="366.0" font-size="15" fill="#496358" text-anchor="middle">10 s</text>
+<text x="710.4" y="366.0" font-size="15" fill="#496358" text-anchor="middle">12 s</text>
+<text x="915.2" y="366.0" font-size="15" fill="#496358" text-anchor="middle">16 s</text>
+<text x="1120.0" y="366.0" font-size="15" fill="#496358" text-anchor="middle">20 s</text>
+<text x="608.0" y="394.0" font-size="17" fill="#496358" text-anchor="middle">单次决策延迟（s）</text>
+<text x="40" y="208.0" font-size="17" font-weight="600" fill="#1d3b34" text-anchor="middle" transform="rotate(-90 40 208.0)">总原地等待（s）</text>
+<line x1="682.8" y1="74.0" x2="682.8" y2="342.0" stroke="#9a6825" stroke-width="2" stroke-dasharray="6 4"/>
+<text x="690.8" y="96.0" font-size="16" font-weight="600" fill="#9a6825">抬起后剩余动作 11.46 s（超过后省时不再增加）</text>
+<polyline fill="none" stroke="#982648" stroke-width="3.5" points="96.0,342.0 147.2,328.6 198.4,315.2 300.8,288.4 403.2,261.6 505.6,234.8 608.0,208.0 710.4,181.2 915.2,127.6 1120.0,74.0"/>
+<circle cx="96.0" cy="342.0" r="4.5" fill="#982648"/>
+<circle cx="147.2" cy="328.6" r="4.5" fill="#982648"/>
+<circle cx="198.4" cy="315.2" r="4.5" fill="#982648"/>
+<circle cx="300.8" cy="288.4" r="4.5" fill="#982648"/>
+<circle cx="403.2" cy="261.6" r="4.5" fill="#982648"/>
+<circle cx="505.6" cy="234.8" r="4.5" fill="#982648"/>
+<circle cx="608.0" cy="208.0" r="4.5" fill="#982648"/>
+<circle cx="710.4" cy="181.2" r="4.5" fill="#982648"/>
+<circle cx="915.2" cy="127.6" r="4.5" fill="#982648"/>
+<circle cx="1120.0" cy="74.0" r="4.5" fill="#982648"/>
+<polyline fill="none" stroke="#396282" stroke-width="3.5" points="96.0,342.0 147.2,336.6 198.4,331.3 300.8,320.6 403.2,309.8 505.6,299.1 608.0,288.4 710.4,277.7 915.2,256.2 1120.0,234.8"/>
+<circle cx="96.0" cy="342.0" r="4.5" fill="#396282"/>
+<circle cx="147.2" cy="336.6" r="4.5" fill="#396282"/>
+<circle cx="198.4" cy="331.3" r="4.5" fill="#396282"/>
+<circle cx="300.8" cy="320.6" r="4.5" fill="#396282"/>
+<circle cx="403.2" cy="309.8" r="4.5" fill="#396282"/>
+<circle cx="505.6" cy="299.1" r="4.5" fill="#396282"/>
+<circle cx="608.0" cy="288.4" r="4.5" fill="#396282"/>
+<circle cx="710.4" cy="277.7" r="4.5" fill="#396282"/>
+<circle cx="915.2" cy="256.2" r="4.5" fill="#396282"/>
+<circle cx="1120.0" cy="234.8" r="4.5" fill="#396282"/>
+<polyline fill="none" stroke="#245a4d" stroke-width="3.5" points="96.0,342.0 147.2,339.3 198.4,336.6 300.8,331.3 403.2,325.9 505.6,320.6 608.0,315.2 710.4,308.4 915.2,287.0 1120.0,265.5"/>
+<circle cx="96.0" cy="342.0" r="4.5" fill="#245a4d"/>
+<circle cx="147.2" cy="339.3" r="4.5" fill="#245a4d"/>
+<circle cx="198.4" cy="336.6" r="4.5" fill="#245a4d"/>
+<circle cx="300.8" cy="331.3" r="4.5" fill="#245a4d"/>
+<circle cx="403.2" cy="325.9" r="4.5" fill="#245a4d"/>
+<circle cx="505.6" cy="320.6" r="4.5" fill="#245a4d"/>
+<circle cx="608.0" cy="315.2" r="4.5" fill="#245a4d"/>
+<circle cx="710.4" cy="308.4" r="4.5" fill="#245a4d"/>
+<circle cx="915.2" cy="287.0" r="4.5" fill="#245a4d"/>
+<circle cx="1120.0" cy="265.5" r="4.5" fill="#245a4d"/>
+</svg>

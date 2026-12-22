@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="400" viewBox="0 0 1200 400" role="img" aria-labelledby="title">
+<title id="title">途中被碰时的夹爪开度曲线与上下层响应时刻对照</title>
+<defs><style>text{font-family:Arial, Helvetica, Noto Sans CJK SC, PingFang SC, Microsoft YaHei, sans-serif;}</style></defs>
+<rect width="1200" height="400" fill="#ffffff"/>
+<rect x="20" y="18" width="1160" height="364" rx="14" fill="#f6f3e9"/>
+<rect x="96.0" y="92.8" width="1024.0" height="83.3" fill="#dceae4" opacity="0.7"/>
+<text x="560" y="138.7" font-size="16" fill="#245a4d" text-anchor="middle">正常夹持区间（13–17 mm）</text>
+<line x1="96.0" y1="238.7" x2="1120.0" y2="238.7" stroke="#982648" stroke-width="2" stroke-dasharray="6 4"/>
+<text x="1108.0" y="228.7" font-size="16" font-weight="600" fill="#982648" text-anchor="end">滑脱阈值 10.0 mm</text>
+<line x1="96.0" y1="72.0" x2="96.0" y2="322.0" stroke="#496358" stroke-width="1.5"/>
+<line x1="96.0" y1="322.0" x2="1120.0" y2="322.0" stroke="#496358" stroke-width="1.5"/>
+<text x="84.0" y="328.0" font-size="15" fill="#496358" text-anchor="end">6</text>
+<text x="84.0" y="286.3" font-size="15" fill="#496358" text-anchor="end">8</text>
+<text x="84.0" y="244.7" font-size="15" fill="#496358" text-anchor="end">10</text>
+<text x="84.0" y="203.0" font-size="15" fill="#496358" text-anchor="end">12</text>
+<text x="84.0" y="161.3" font-size="15" fill="#496358" text-anchor="end">14</text>
+<text x="84.0" y="119.7" font-size="15" fill="#496358" text-anchor="end">16</text>
+<text x="84.0" y="78.0" font-size="15" fill="#496358" text-anchor="end">18</text>
+<text x="44" y="197.0" font-size="17" font-weight="600" fill="#1d3b34" text-anchor="middle" transform="rotate(-90 44 197.0)">夹爪开度（mm）</text>
+<line x1="123.6" y1="322.0" x2="123.6" y2="328.0" stroke="#496358" stroke-width="1.2"/>
+<text x="123.6" y="348.0" font-size="15" fill="#496358" text-anchor="middle">0 ms</text>
+<line x1="215.4" y1="322.0" x2="215.4" y2="328.0" stroke="#496358" stroke-width="1.2"/>
+<text x="215.4" y="348.0" font-size="15" fill="#496358" text-anchor="middle">+200 ms</text>
+<line x1="307.2" y1="322.0" x2="307.2" y2="328.0" stroke="#496358" stroke-width="1.2"/>
+<text x="307.2" y="348.0" font-size="15" fill="#496358" text-anchor="middle">+400 ms</text>
+<line x1="399.1" y1="322.0" x2="399.1" y2="328.0" stroke="#496358" stroke-width="1.2"/>
+<text x="399.1" y="348.0" font-size="15" fill="#496358" text-anchor="middle">+600 ms</text>
+<line x1="490.9" y1="322.0" x2="490.9" y2="328.0" stroke="#496358" stroke-width="1.2"/>
+<text x="490.9" y="348.0" font-size="15" fill="#496358" text-anchor="middle">+800 ms</text>
+<line x1="582.7" y1="322.0" x2="582.7" y2="328.0" stroke="#496358" stroke-width="1.2"/>
+<text x="582.7" y="348.0" font-size="15" fill="#496358" text-anchor="middle">+1000 ms</text>
+<line x1="674.6" y1="322.0" x2="674.6" y2="328.0" stroke="#496358" stroke-width="1.2"/>
+<text x="674.6" y="348.0" font-size="15" fill="#496358" text-anchor="middle">+1200 ms</text>
+<line x1="766.4" y1="322.0" x2="766.4" y2="328.0" stroke="#496358" stroke-width="1.2"/>
+<text x="766.4" y="348.0" font-size="15" fill="#496358" text-anchor="middle">+1400 ms</text>
+<line x1="858.3" y1="322.0" x2="858.3" y2="328.0" stroke="#496358" stroke-width="1.2"/>
+<text x="858.3" y="348.0" font-size="15" fill="#496358" text-anchor="middle">+1600 ms</text>
+<line x1="950.1" y1="322.0" x2="950.1" y2="328.0" stroke="#496358" stroke-width="1.2"/>
+<text x="950.1" y="348.0" font-size="15" fill="#496358" text-anchor="middle">+1800 ms</text>
+<line x1="1041.9" y1="322.0" x2="1041.9" y2="328.0" stroke="#496358" stroke-width="1.2"/>
+<text x="1041.9" y="348.0" font-size="15" fill="#496358" text-anchor="middle">+2000 ms</text>
+<text x="608.0" y="374.0" font-size="17" fill="#496358" text-anchor="middle">相对外力碰偏时刻的时间（ms）</text>
+<polyline fill="none" stroke="#1d3b34" stroke-width="3.5" points="101.5,134.3 103.3,134.3 105.2,134.3 107.0,134.3 108.9,134.3 110.7,134.3 112.5,134.3 114.4,134.3 116.2,134.3 118.0,134.3 119.9,134.3 121.7,134.3 123.6,134.3 125.4,133.2 127.2,129.5 129.1,123.3 130.9,121.4 132.7,123.3 134.6,127.4 136.4,133.2 138.2,140.3 140.1,148.0 141.9,156.2 143.8,164.3 145.6,172.4 147.4,180.3 149.3,188.0 151.1,195.5 152.9,202.8 154.8,209.5 156.6,216.2 158.5,222.2 160.3,228.2 162.1,233.7 164.0,239.1 1074.1,239.1"/>
+<line x1="123.6" y1="72.0" x2="123.6" y2="322.0" stroke="#396282" stroke-width="2" stroke-dasharray="4 3"/>
+<text x="131.6" y="88.0" font-size="16" font-weight="700" fill="#396282">外力碰偏 (0 ms)</text>
+<line x1="164.0" y1="72.0" x2="164.0" y2="322.0" stroke="#982648" stroke-width="2.5"/>
+<circle cx="164.0" cy="239.1" r="6" fill="#982648"/>
+<text x="176.0" y="268.7" font-size="17" font-weight="700" fill="#982648">检出滑脱并发出停止指令 (+88 ms，开度 9.98 mm)</text>
+<line x1="1037.3" y1="72.0" x2="1037.3" y2="322.0" stroke="#9a6825" stroke-width="2.5" stroke-dasharray="5 3"/>
+<text x="1027.3" y="88.0" font-size="17" font-weight="700" fill="#9a6825" text-anchor="end">提前回复到达 (+1990 ms · 已作废)</text>
+</svg>

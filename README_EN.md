@@ -27,7 +27,7 @@
 </p>
 
 > [!NOTE]
-> All 13 chapters, SO-101 Labs 1–7 and [R1-7A Labs 1–5](docs/simulation/unitree-r17a/index.md) are available in Chinese. More labs and projects with physical robots are in development.
+> All 13 chapters, SO-101 Labs 1–7 and [R1-7A Labs 1–6](docs/simulation/unitree-r17a/index.md) are available in Chinese. More labs and projects with physical robots are in development.
 
 ## About the course
 
@@ -104,7 +104,7 @@ Each chapter opens with the questions it addresses and ends with a summary and r
 | [3. Orchestration](docs/theory/chapter-03.md) | Breaking tasks into steps and handing control between code and an LLM | [SO-101 · Using feedback](docs/simulation/experiment-03.md) or [R1-7A · Orchestration](docs/simulation/unitree-r17a/experiment-03.md) |
 | [4. Monitoring and recovery](docs/theory/chapter-04.md) | Tracking commands from acceptance to completion and checking their effects | [SO-101 · Recovering from failures](docs/simulation/experiment-04.md) or [R1-7A · Monitoring and recovery](docs/simulation/unitree-r17a/experiment-04.md) |
 | [5. Memory](docs/theory/chapter-05.md) | Execution history, current state, and when to refresh an observation | [SO-101 · Updating block positions](docs/simulation/experiment-05.md) or [R1-7A · Memory](docs/simulation/unitree-r17a/experiment-05.md) |
-| [6. Hierarchical control](docs/theory/chapter-06.md) | Coordinating planning, policy execution, and low-level control at different rates | [Tracking a moving block](docs/simulation/experiment-06.md) |
+| [6. Hierarchical control](docs/theory/chapter-06.md) | Coordinating planning, policy execution, and low-level control at different rates | [SO-101 · Tracking a moving block](docs/simulation/experiment-06.md) or [R1-7A · Hierarchical control](docs/simulation/unitree-r17a/experiment-06.md) |
 | **Part II · Improving skills** | | |
 | [7. Skills and skill libraries](docs/theory/chapter-07.md) | Packaging instructions and executable routines for reuse | [Stacking blocks of different heights](docs/simulation/experiment-07.md) |
 | [8. Revising skills and the harness](docs/theory/chapter-08.md) | Regression tests, held-out tasks, and when to roll back a change | |

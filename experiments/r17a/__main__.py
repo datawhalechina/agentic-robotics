@@ -58,6 +58,12 @@ def main():
                                                   "hidden_904_exp", "extract", "summary"))
     lab5.add_argument("--fast", action="store_true", help="跳过录制的等待时间，仍执行仿真")
     lab5.add_argument("--out", type=Path, help="另存到新目录")
+    lab6 = commands.add_parser("lab6", help="实验 6 分层系统，离线回放大模型决策并运行 500 Hz 仿真")
+    lab6.add_argument("task", nargs="?", choices=("serial", "overlap", "stall", "bump",
+                                                  "vision_serial", "vision_overlap",
+                                                  "sweep", "summary"))
+    lab6.add_argument("--fast", action="store_true", help="跳过录制的等待时间，仍执行仿真")
+    lab6.add_argument("--out", type=Path, help="另存到新目录")
     start = commands.add_parser("run", help="运行实验 1 或 2，输出目录不能已存在")
     start.add_argument("chapter", type=int, choices=(1, 2), help="实验编号")
     start.add_argument("--seed", type=int, default=903)
@@ -88,6 +94,12 @@ def main():
             parser.error(str(exc))
     if args.action == "lab5":
         from lab5 import run_lesson
+        try:
+            return run_lesson(args.task, args.out, not args.fast)
+        except (ValueError, OSError) as exc:
+            parser.error(str(exc))
+    if args.action == "lab6":
+        from lab6 import run_lesson
         try:
             return run_lesson(args.task, args.out, not args.fast)
         except (ValueError, OSError) as exc:

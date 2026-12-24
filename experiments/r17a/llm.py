@@ -27,7 +27,7 @@ def load(provider=None, *, vision=False):
     return next(iter(providers.values()))
 
 
-def estimate_tokens(messages, tools):
+def estimate_tokens(messages, tools=None):
     """Rough pre-call input token estimate for live-mode preview."""
     text_chars = 0
     images = 0
@@ -41,17 +41,23 @@ def estimate_tokens(messages, tools):
                     text_chars += len(part.get("text") or "")
                 elif part.get("type") == "image_url":
                     images += 1
-    text_chars += len(json.dumps(tools, ensure_ascii=False))
+    if tools:
+        text_chars += len(json.dumps(tools, ensure_ascii=False))
     # Empirically calibrated on GLM mixed Chinese/JSON tool schemas + cropped box JPEG.
     return max(1, round(text_chars * 0.44) + images * 150)
 
 
-def chat(messages, tools, config):
+def chat(messages, tools, config, *, settings_override=None):
     """Send one chat-completions request, returning text, calls, seconds and usage."""
     key = os.environ.get(config["key"])
     if not key:
         raise RuntimeError(f"没有密钥，环境变量 {config['key']} 是空的")
-    body = {"model": config["model"], "messages": messages, "tools": tools, **config.get("settings", {})}
+    settings = dict(config.get("settings", {}))
+    if settings_override:
+        settings.update(settings_override)
+    body = {"model": config["model"], "messages": messages, **settings}
+    if tools:
+        body["tools"] = tools
     request = urllib.request.Request(
         config["url"],
         json.dumps(body).encode(),

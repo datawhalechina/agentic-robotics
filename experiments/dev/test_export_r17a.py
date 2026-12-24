@@ -1,4 +1,4 @@
-"""Offline checks for R1-7A labs 1–6 notebooks and Markdown exports."""
+"""Offline checks for R1-7A labs 1–7 notebooks and Markdown exports."""
 import json
 import re
 import unittest
@@ -105,6 +105,21 @@ class ExportR17A(unittest.TestCase):
                         else:
                             self.assertRegex(
                                 page, rf"!\[[^\n\]]+\]\(\./figs/experiment-06/{re.escape(fname)}\)\n\n图 {fig_no}　"
+                            )
+                if lab_id == 7:
+                    self.assertEqual(sorted(p.suffix for p in assets), [".mp4"] * 2 + [".png"] * 2 + [".svg"] * 2)
+                    for fname, fig_no in (
+                        ("scene.png", 1), ("bump_recover.mp4", 2), ("stall_scene.png", 3),
+                        ("admission_flow.svg", 4), ("reuse_blue.mp4", 5), ("summary.svg", 6),
+                    ):
+                        if fname.endswith(".mp4"):
+                            self.assertRegex(
+                                page,
+                                rf'src="\./figs/experiment-07/{re.escape(fname)}"[^>]*>.*?</video>\n</div>\n\n图 {fig_no}　',
+                            )
+                        else:
+                            self.assertRegex(
+                                page, rf"!\[[^\n\]]+\]\(\./figs/experiment-07/{re.escape(fname)}\)\n\n图 {fig_no}　"
                             )
 
 

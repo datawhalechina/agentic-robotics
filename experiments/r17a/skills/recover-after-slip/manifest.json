@@ -1,0 +1,57 @@
+{
+  "id": "recover-after-slip",
+  "version": "1.0.0",
+  "robots": [
+    "r17a"
+  ],
+  "requires": [
+    "look",
+    "store",
+    "resume"
+  ],
+  "records": "records/",
+  "entry": {
+    "tool": "recover_after_slip",
+    "file": "recover.py",
+    "function": "recover",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "pen": {
+          "type": "string",
+          "enum": [
+            "蓝笔",
+            "红笔",
+            "紫笔"
+          ],
+          "description": "刚才滑落没收好的那支笔"
+        },
+        "rest": {
+          "type": "string",
+          "description": "其余待收的笔，按顺序用顿号隔开，例如“红笔”"
+        }
+      },
+      "required": [
+        "pen",
+        "rest"
+      ]
+    },
+    "returns": "stored、not_stored 或 unknown"
+  },
+  "scope": {
+    "precondition": "not state[\"holding_pen\"]",
+    "hold_condition": "由控制层在 store 内部每 2 毫秒核对夹爪开度与跟踪偏差",
+    "postconditions": [
+      "三支笔的 store 均返回过 released",
+      "夹爪已空（holding_pen 为 False）",
+      "结束前调用 look 确认桌上无剩余笔"
+    ],
+    "resources": [
+      "机械臂与夹爪",
+      "桌上剩余马克笔与笔盒空位"
+    ],
+    "limit_seconds": 90,
+    "on_failure": "返回 not_stored 或 unknown，并记录停下原因与各次调用返回",
+    "on_stop": "在两次工具调用之间停止；若控制层正在执行 store，按实验 6 的规则减速停下"
+  }
+}

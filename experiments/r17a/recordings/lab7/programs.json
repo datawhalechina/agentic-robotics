@@ -1,0 +1,1886 @@
+{
+  "scene": "bump",
+  "model": "glm-5.3-flash",
+  "system": "你指挥一台分层控制的机械臂，按用户要求依次收纳桌上的马克笔。\n找空位、拍桌面和抓放由控制层在 store 内完成。released 只表示夹爪已松开并抬起。\n请写一个 Python 函数，处理这次中断，并收完剩下的笔。\n函数的第一行是 def recover(call, pen, rest):\npen 是刚才没有收好的那支笔。rest 是其他还没收的笔，按要收的顺序排列。\n用 call(工具名, 参数名=值) 调用工具，例如 r = call(\"look\")，返回值是字典。\n函数运行期间你看不到中间结果，要让函数根据每次的返回决定下一步。\n这个函数以后还会用在别的笔上，不要写死颜色。\n三支笔都收好时返回 \"stored\"，有笔没收好时返回 \"not_stored\"，无法确认时返回 \"unknown\"。\n工具调用合计最多 12 次（含已经执行的），恢复操作合计最多 2 次。\n只能用变量、字典、列表、if、for、while，不能 import。不超过 30 行。\n只输出一个 ```python 代码块，不要解释。\n\n可以用的工具：\n- look：查看当前现场。夹爪空着时拍笔盒和桌面，返回确认的空位、桌上每支笔的颜色和照片时间；夹爪持笔暂停时不移动机械臂，只核对夹爪开度、夹持状态与机械臂是否停稳。\n  参数：无\n  返回：夹爪空着时返回 {\"empty\": 空位编号列表, \"unknown\": 未看清的位置列表, \"pens\": 桌上笔的颜色列表, \"frame\": 照片时间}。夹爪持笔暂停时返回 {\"mode\": \"holding_check\", \"pen\": 笔的颜色, \"gap_mm\": 夹爪开度, \"clamping\": 是否保持夹紧, \"held_confirmed\": 是否确认笔仍在夹爪里, \"settled\": 机械臂是否停稳, \"slot_age_s\": 空位照片已过的秒数, \"time\": 时间}。\n- store：把指定颜色的一支笔收入笔盒。控制层在本次调用内自行拍笔盒、拍桌面、选空位并完成 500 Hz 抓放。正常结束返回 released；中途停下返回停下原因、停在哪一段、已执行时间和夹爪开度。\n  参数：pen（要收的笔颜色：蓝笔、红笔或紫笔，从 蓝笔、红笔、紫笔 里选一个）\n  返回：返回 {\"status\": 状态, ...}。status 为 released 时另有 pen 和 slot，中途停下时另有 stage、gap_mm 和 note。status 取值：released 正常松爪抬起；expired 超过有效期未收到上层确认；limit 达到执行上限；slip 夹爪开度小于 10 毫米，笔已滑脱；tracking_stop 跟踪偏差或开度超出阈值；empty 闭合后没有夹住笔；no_opening 没有确认的空位；unclear 桌面照片未能唯一识别这支笔。\n- resume：接着做完被有效期到期或执行上限暂停的那一次 store。须先调用 look 确认笔仍在夹爪里且空位记录未过时。\n  参数：无\n  返回：返回格式与 store 相同。\n任何一次调用没有被受理时，返回 {\"refused\": 原因}，机械臂不动。",
+  "user_context": {
+    "instruction": "把桌上的三支笔都收进笔盒，红笔留到最后收。",
+    "progress": {
+      "stored": [
+        "蓝笔"
+      ],
+      "remaining_desk": [
+        "红笔",
+        "紫笔"
+      ],
+      "empty_count": 2,
+      "last_obs_time": 27.91,
+      "sim_clock": 35.14,
+      "holding_pen": false
+    },
+    "recent_calls": [
+      {
+        "name": "store",
+        "arguments": {
+          "pen": "蓝笔"
+        },
+        "result": {
+          "status": "released",
+          "pen": "蓝笔",
+          "slot": 8,
+          "elapsed_s": 22.41
+        }
+      },
+      {
+        "name": "store",
+        "arguments": {
+          "pen": "紫笔"
+        },
+        "result": {
+          "status": "slip",
+          "stage": "翻转",
+          "detected_s": 33.53,
+          "settled_s": 33.64,
+          "elapsed_s": 12.73,
+          "gap_mm": 9.98,
+          "note": "控制周期检测到夹爪开度小于 10 毫米，笔已滑脱，控制层立即停下"
+        }
+      }
+    ],
+    "omitted_calls": 0
+  },
+  "selected_index": 1,
+  "selected_rule": "rule_5_fallback_40L",
+  "entries": [
+    {
+      "index": 0,
+      "model": "glm-5.3-flash",
+      "attempts": [
+        {
+          "attempt": 1,
+          "reply": {
+            "text": "```python\ndef recover(call, pen, rest):\n    used = 2\n    recov = 0\n    todo = [pen] + list(rest)\n    for p in todo:\n        r = call(\"look\")\n        used += 1\n        if \"pens\" not in r:\n            return \"unknown\"\n        if p in r[\"pens\"]:\n            ok = False\n            if used < 12 and r[\"empty\"]:\n                s = call(\"store\", pen=p)\n                used += 1\n                if s.get(\"status\") == \"released\":\n                    ok = True\n                elif s.get(\"status\") in (\"expired\", \"limit\") and recov < 2 and used < 12:\n                    chk = call(\"look\")\n                    used += 1\n                    recov += 1\n                    if chk.get(\"held_confirmed\") and chk.get(\"settled\"):\n                        s2 = call(\"resume\")\n                        used += 1\n                        ok = s2.get(\"status\") == \"released\"\n        elif r.get(\"held_confirmed\") and r.get(\"settled\") and recov < 2 and used < 12:\n            recov += 1\n            s = call(\"resume\")\n            used += 1\n            ok = s.get(\"status\") == \"released\"\n        else:\n            return \"unknown\"\n        if not ok:\n            return \"not_stored\"\n    return \"stored\"\n```",
+            "calls": [],
+            "seconds": 6.9,
+            "usage": {
+              "prompt_tokens": 998,
+              "completion_tokens": 661,
+              "total_tokens": 1659
+            }
+          },
+          "code": "def recover(call, pen, rest):\n    used = 2\n    recov = 0\n    todo = [pen] + list(rest)\n    for p in todo:\n        r = call(\"look\")\n        used += 1\n        if \"pens\" not in r:\n            return \"unknown\"\n        if p in r[\"pens\"]:\n            ok = False\n            if used < 12 and r[\"empty\"]:\n                s = call(\"store\", pen=p)\n                used += 1\n                if s.get(\"status\") == \"released\":\n                    ok = True\n                elif s.get(\"status\") in (\"expired\", \"limit\") and recov < 2 and used < 12:\n                    chk = call(\"look\")\n                    used += 1\n                    recov += 1\n                    if chk.get(\"held_confirmed\") and chk.get(\"settled\"):\n                        s2 = call(\"resume\")\n                        used += 1\n                        ok = s2.get(\"status\") == \"released\"\n        elif r.get(\"held_confirmed\") and r.get(\"settled\") and recov < 2 and used < 12:\n            recov += 1\n            s = call(\"resume\")\n            used += 1\n            ok = s.get(\"status\") == \"released\"\n        else:\n            return \"unknown\"\n        if not ok:\n            return \"not_stored\"\n    return \"stored\""
+        }
+      ],
+      "reply": {
+        "text": "```python\ndef recover(call, pen, rest):\n    used = 2\n    recov = 0\n    todo = [pen] + list(rest)\n    for p in todo:\n        r = call(\"look\")\n        used += 1\n        if \"pens\" not in r:\n            return \"unknown\"\n        if p in r[\"pens\"]:\n            ok = False\n            if used < 12 and r[\"empty\"]:\n                s = call(\"store\", pen=p)\n                used += 1\n                if s.get(\"status\") == \"released\":\n                    ok = True\n                elif s.get(\"status\") in (\"expired\", \"limit\") and recov < 2 and used < 12:\n                    chk = call(\"look\")\n                    used += 1\n                    recov += 1\n                    if chk.get(\"held_confirmed\") and chk.get(\"settled\"):\n                        s2 = call(\"resume\")\n                        used += 1\n                        ok = s2.get(\"status\") == \"released\"\n        elif r.get(\"held_confirmed\") and r.get(\"settled\") and recov < 2 and used < 12:\n            recov += 1\n            s = call(\"resume\")\n            used += 1\n            ok = s.get(\"status\") == \"released\"\n        else:\n            return \"unknown\"\n        if not ok:\n            return \"not_stored\"\n    return \"stored\"\n```",
+        "calls": [],
+        "seconds": 6.9,
+        "usage": {
+          "prompt_tokens": 998,
+          "completion_tokens": 661,
+          "total_tokens": 1659
+        }
+      },
+      "code": "def recover(call, pen, rest):\n    used = 2\n    recov = 0\n    todo = [pen] + list(rest)\n    for p in todo:\n        r = call(\"look\")\n        used += 1\n        if \"pens\" not in r:\n            return \"unknown\"\n        if p in r[\"pens\"]:\n            ok = False\n            if used < 12 and r[\"empty\"]:\n                s = call(\"store\", pen=p)\n                used += 1\n                if s.get(\"status\") == \"released\":\n                    ok = True\n                elif s.get(\"status\") in (\"expired\", \"limit\") and recov < 2 and used < 12:\n                    chk = call(\"look\")\n                    used += 1\n                    recov += 1\n                    if chk.get(\"held_confirmed\") and chk.get(\"settled\"):\n                        s2 = call(\"resume\")\n                        used += 1\n                        ok = s2.get(\"status\") == \"released\"\n        elif r.get(\"held_confirmed\") and r.get(\"settled\") and recov < 2 and used < 12:\n            recov += 1\n            s = call(\"resume\")\n            used += 1\n            ok = s.get(\"status\") == \"released\"\n        else:\n            return \"unknown\"\n        if not ok:\n            return \"not_stored\"\n    return \"stored\"",
+      "code_lines": 34,
+      "syntax_ok": false,
+      "syntax_error": "代码共 34 行（不含空行与注释），超过 30 行上限",
+      "eval": {
+        "bump": {
+          "stopped": "returned",
+          "returned": "stored",
+          "error": null,
+          "tool_calls": 4,
+          "refusals": 0,
+          "called_resume": false,
+          "calls": [
+            {
+              "name": "look",
+              "arguments": {},
+              "result": {
+                "empty": [
+                  16,
+                  19
+                ],
+                "unknown": [],
+                "pens": [
+                  "红笔",
+                  "紫笔"
+                ],
+                "frame": 47.54
+              }
+            },
+            {
+              "name": "store",
+              "arguments": {
+                "pen": "紫笔"
+              },
+              "result": {
+                "status": "released",
+                "pen": "紫笔",
+                "slot": 16,
+                "elapsed_s": 22.41
+              }
+            },
+            {
+              "name": "look",
+              "arguments": {},
+              "result": {
+                "empty": [
+                  19
+                ],
+                "unknown": [],
+                "pens": [
+                  "红笔"
+                ],
+                "frame": 75.45
+              }
+            },
+            {
+              "name": "store",
+              "arguments": {
+                "pen": "红笔"
+              },
+              "result": {
+                "status": "released",
+                "pen": "红笔",
+                "slot": 19,
+                "elapsed_s": 22.41
+              }
+            }
+          ],
+          "seated_count": 3,
+          "red_last": true,
+          "retained": true,
+          "passed_full": true
+        },
+        "stall": {
+          "stopped": "returned",
+          "returned": "unknown",
+          "error": null,
+          "tool_calls": 1,
+          "refusals": 0,
+          "called_resume": false,
+          "calls": [
+            {
+              "name": "look",
+              "arguments": {},
+              "result": {
+                "mode": "holding_check",
+                "pen": "紫笔",
+                "gap_mm": 15.01,
+                "clamping": true,
+                "held_confirmed": true,
+                "settled": true,
+                "slot_age_s": 23.35,
+                "time": 49.36
+              }
+            }
+          ],
+          "seated_count": 1,
+          "red_last": false,
+          "retained": true,
+          "passed_full": false
+        },
+        "again": {
+          "stopped": "returned",
+          "returned": "stored",
+          "error": null,
+          "tool_calls": 4,
+          "refusals": 0,
+          "called_resume": false,
+          "calls": [
+            {
+              "name": "look",
+              "arguments": {},
+              "result": {
+                "empty": [
+                  16,
+                  19
+                ],
+                "unknown": [],
+                "pens": [
+                  "红笔",
+                  "蓝笔"
+                ],
+                "frame": 47.55
+              }
+            },
+            {
+              "name": "store",
+              "arguments": {
+                "pen": "蓝笔"
+              },
+              "result": {
+                "status": "released",
+                "pen": "蓝笔",
+                "slot": 16,
+                "elapsed_s": 22.41
+              }
+            },
+            {
+              "name": "look",
+              "arguments": {},
+              "result": {
+                "empty": [
+                  19
+                ],
+                "unknown": [],
+                "pens": [
+                  "红笔"
+                ],
+                "frame": 75.46
+              }
+            },
+            {
+              "name": "store",
+              "arguments": {
+                "pen": "红笔"
+              },
+              "result": {
+                "status": "released",
+                "pen": "红笔",
+                "slot": 19,
+                "elapsed_s": 22.41
+              }
+            }
+          ],
+          "seated_count": 3,
+          "red_last": true,
+          "retained": true,
+          "passed_full": true
+        }
+      }
+    },
+    {
+      "index": 1,
+      "model": "glm-5.3-flash",
+      "attempts": [
+        {
+          "attempt": 1,
+          "reply": {
+            "text": "```python\ndef recover(call, pen, rest):\n    budget = 10          # 12 次合计上限，已执行 2 次\n    resumes = 2          # 恢复操作上限\n    todo = [pen] + list(rest)\n    for p in todo:\n        stored = False\n        attempts = 0\n        while not stored and attempts < 2 and budget > 0:\n            r = call(\"store\", pen=p)\n            budget -= 1\n            s = r.get(\"status\")\n            if s == \"released\":\n                stored = True\n            elif s in (\"expired\", \"limit\") and resumes > 0 and budget > 0:\n                c = call(\"look\")\n                budget -= 1\n                if c.get(\"mode\") == \"holding_check\" and c.get(\"held_confirmed\") and c.get(\"settled\"):\n                    r2 = call(\"resume\")\n                    budget -= 1\n                    resumes -= 1\n                    if r2.get(\"status\") == \"released\":\n                        stored = True\n                    else:\n                        attempts += 1\n                else:\n                    attempts += 1\n            elif s in (\"slip\", \"empty\", \"unclear\", \"no_opening\"):\n                if budget > 0:\n                    call(\"look\")\n                    budget -= 1\n                attempts += 1\n            elif \"refused\" in r:\n                attempts += 1\n            else:\n                attempts += 1\n        if not stored:\n            return \"not_stored\"\n    return \"stored\"\n```",
+            "calls": [],
+            "seconds": 5.18,
+            "usage": {
+              "prompt_tokens": 998,
+              "completion_tokens": 440,
+              "total_tokens": 1438
+            }
+          },
+          "code": "def recover(call, pen, rest):\n    budget = 10          # 12 次合计上限，已执行 2 次\n    resumes = 2          # 恢复操作上限\n    todo = [pen] + list(rest)\n    for p in todo:\n        stored = False\n        attempts = 0\n        while not stored and attempts < 2 and budget > 0:\n            r = call(\"store\", pen=p)\n            budget -= 1\n            s = r.get(\"status\")\n            if s == \"released\":\n                stored = True\n            elif s in (\"expired\", \"limit\") and resumes > 0 and budget > 0:\n                c = call(\"look\")\n                budget -= 1\n                if c.get(\"mode\") == \"holding_check\" and c.get(\"held_confirmed\") and c.get(\"settled\"):\n                    r2 = call(\"resume\")\n                    budget -= 1\n                    resumes -= 1\n                    if r2.get(\"status\") == \"released\":\n                        stored = True\n                    else:\n                        attempts += 1\n                else:\n                    attempts += 1\n            elif s in (\"slip\", \"empty\", \"unclear\", \"no_opening\"):\n                if budget > 0:\n                    call(\"look\")\n                    budget -= 1\n                attempts += 1\n            elif \"refused\" in r:\n                attempts += 1\n            else:\n                attempts += 1\n        if not stored:\n            return \"not_stored\"\n    return \"stored\""
+        }
+      ],
+      "reply": {
+        "text": "```python\ndef recover(call, pen, rest):\n    budget = 10          # 12 次合计上限，已执行 2 次\n    resumes = 2          # 恢复操作上限\n    todo = [pen] + list(rest)\n    for p in todo:\n        stored = False\n        attempts = 0\n        while not stored and attempts < 2 and budget > 0:\n            r = call(\"store\", pen=p)\n            budget -= 1\n            s = r.get(\"status\")\n            if s == \"released\":\n                stored = True\n            elif s in (\"expired\", \"limit\") and resumes > 0 and budget > 0:\n                c = call(\"look\")\n                budget -= 1\n                if c.get(\"mode\") == \"holding_check\" and c.get(\"held_confirmed\") and c.get(\"settled\"):\n                    r2 = call(\"resume\")\n                    budget -= 1\n                    resumes -= 1\n                    if r2.get(\"status\") == \"released\":\n                        stored = True\n                    else:\n                        attempts += 1\n                else:\n                    attempts += 1\n            elif s in (\"slip\", \"empty\", \"unclear\", \"no_opening\"):\n                if budget > 0:\n                    call(\"look\")\n                    budget -= 1\n                attempts += 1\n            elif \"refused\" in r:\n                attempts += 1\n            else:\n                attempts += 1\n        if not stored:\n            return \"not_stored\"\n    return \"stored\"\n```",
+        "calls": [],
+        "seconds": 5.18,
+        "usage": {
+          "prompt_tokens": 998,
+          "completion_tokens": 440,
+          "total_tokens": 1438
+        }
+      },
+      "code": "def recover(call, pen, rest):\n    budget = 10          # 12 次合计上限，已执行 2 次\n    resumes = 2          # 恢复操作上限\n    todo = [pen] + list(rest)\n    for p in todo:\n        stored = False\n        attempts = 0\n        while not stored and attempts < 2 and budget > 0:\n            r = call(\"store\", pen=p)\n            budget -= 1\n            s = r.get(\"status\")\n            if s == \"released\":\n                stored = True\n            elif s in (\"expired\", \"limit\") and resumes > 0 and budget > 0:\n                c = call(\"look\")\n                budget -= 1\n                if c.get(\"mode\") == \"holding_check\" and c.get(\"held_confirmed\") and c.get(\"settled\"):\n                    r2 = call(\"resume\")\n                    budget -= 1\n                    resumes -= 1\n                    if r2.get(\"status\") == \"released\":\n                        stored = True\n                    else:\n                        attempts += 1\n                else:\n                    attempts += 1\n            elif s in (\"slip\", \"empty\", \"unclear\", \"no_opening\"):\n                if budget > 0:\n                    call(\"look\")\n                    budget -= 1\n                attempts += 1\n            elif \"refused\" in r:\n                attempts += 1\n            else:\n                attempts += 1\n        if not stored:\n            return \"not_stored\"\n    return \"stored\"",
+      "code_lines": 38,
+      "syntax_ok": false,
+      "syntax_error": "代码共 38 行（不含空行与注释），超过 30 行上限",
+      "eval": {
+        "bump": {
+          "stopped": "returned",
+          "returned": "stored",
+          "error": null,
+          "tool_calls": 2,
+          "refusals": 0,
+          "called_resume": false,
+          "calls": [
+            {
+              "name": "store",
+              "arguments": {
+                "pen": "紫笔"
+              },
+              "result": {
+                "status": "released",
+                "pen": "紫笔",
+                "slot": 16,
+                "elapsed_s": 22.41
+              }
+            },
+            {
+              "name": "store",
+              "arguments": {
+                "pen": "红笔"
+              },
+              "result": {
+                "status": "released",
+                "pen": "红笔",
+                "slot": 19,
+                "elapsed_s": 22.41
+              }
+            }
+          ],
+          "seated_count": 3,
+          "red_last": true,
+          "retained": true,
+          "passed_full": true
+        },
+        "stall": {
+          "stopped": "returned",
+          "returned": "not_stored",
+          "error": null,
+          "tool_calls": 2,
+          "refusals": 2,
+          "called_resume": false,
+          "calls": [
+            {
+              "name": "store",
+              "arguments": {
+                "pen": "紫笔"
+              },
+              "result": {
+                "refused": "夹爪里仍夹着笔，放好或确认空爪前不受理新的 store"
+              }
+            },
+            {
+              "name": "store",
+              "arguments": {
+                "pen": "紫笔"
+              },
+              "result": {
+                "refused": "夹爪里仍夹着笔，放好或确认空爪前不受理新的 store"
+              }
+            }
+          ],
+          "seated_count": 1,
+          "red_last": false,
+          "retained": true,
+          "passed_full": false
+        },
+        "again": {
+          "stopped": "returned",
+          "returned": "stored",
+          "error": null,
+          "tool_calls": 2,
+          "refusals": 0,
+          "called_resume": false,
+          "calls": [
+            {
+              "name": "store",
+              "arguments": {
+                "pen": "蓝笔"
+              },
+              "result": {
+                "status": "released",
+                "pen": "蓝笔",
+                "slot": 16,
+                "elapsed_s": 22.41
+              }
+            },
+            {
+              "name": "store",
+              "arguments": {
+                "pen": "红笔"
+              },
+              "result": {
+                "status": "released",
+                "pen": "红笔",
+                "slot": 19,
+                "elapsed_s": 22.41
+              }
+            }
+          ],
+          "seated_count": 3,
+          "red_last": true,
+          "retained": true,
+          "passed_full": true
+        }
+      }
+    },
+    {
+      "index": 2,
+      "model": "glm-5.3-flash",
+      "attempts": [
+        {
+          "attempt": 1,
+          "reply": {
+            "text": "```python\ndef recover(call, pen, rest):\n    calls = 2  # 已执行: store(蓝笔), store(紫笔)\n    r = call(\"look\")\n    calls += 1\n    if \"refused\" in r:\n        return \"unknown\"\n    if r.get(\"mode\") == \"holding_check\":\n        if r.get(\"held_confirmed\") and r.get(\"settled\"):\n            r2 = call(\"resume\")\n            calls += 1\n            if r2.get(\"status\") == \"released\":\n                pens = [pen] + list(rest)\n            else:\n                return \"not_stored\"\n        else:\n            return \"not_stored\"\n    else:\n        pens = []\n        if pen in r.get(\"pens\", []):\n            pens.append(pen)\n        for p in rest:\n            if p in r.get(\"pens\", []):\n                pens.append(p)\n    if len(pens) + 1 < 3:\n        return \"not_stored\"\n    if len(r.get(\"empty\", [])) + (1 if r.get(\"mode\") == \"holding_check\" else 0) < len(pens):\n        return \"unknown\"\n    for p in pens:\n        r3 = call(\"store\", pen=p)\n        calls += 1\n        if \"refused\" in r3:\n            return \"unknown\"\n        if r3.get(\"status\") != \"released\":\n            if r3.get(\"status\") in (\"expired\", \"limit\") and calls < 12:\n                r4 = call(\"look\")\n                calls += 1\n                if r4.get(\"mode\") == \"holding_check\" and r4.get(\"held_confirmed\") and r4.get(\"settled\"):\n                    if r4.get(\"slot_age_s\", 999) < 60:\n                        r3 = call(\"resume\")\n                        calls += 1\n                        if r3.get(\"status\") != \"released\":\n                            return \"not_stored\"\n                    else:\n                        return \"unknown\"\n                else:\n                    return \"not_stored\"\n            else:\n                return \"not_stored\"\n    return \"stored\"\n```",
+            "calls": [],
+            "seconds": 5.45,
+            "usage": {
+              "prompt_tokens": 998,
+              "completion_tokens": 492,
+              "total_tokens": 1490
+            }
+          },
+          "code": "def recover(call, pen, rest):\n    calls = 2  # 已执行: store(蓝笔), store(紫笔)\n    r = call(\"look\")\n    calls += 1\n    if \"refused\" in r:\n        return \"unknown\"\n    if r.get(\"mode\") == \"holding_check\":\n        if r.get(\"held_confirmed\") and r.get(\"settled\"):\n            r2 = call(\"resume\")\n            calls += 1\n            if r2.get(\"status\") == \"released\":\n                pens = [pen] + list(rest)\n            else:\n                return \"not_stored\"\n        else:\n            return \"not_stored\"\n    else:\n        pens = []\n        if pen in r.get(\"pens\", []):\n            pens.append(pen)\n        for p in rest:\n            if p in r.get(\"pens\", []):\n                pens.append(p)\n    if len(pens) + 1 < 3:\n        return \"not_stored\"\n    if len(r.get(\"empty\", [])) + (1 if r.get(\"mode\") == \"holding_check\" else 0) < len(pens):\n        return \"unknown\"\n    for p in pens:\n        r3 = call(\"store\", pen=p)\n        calls += 1\n        if \"refused\" in r3:\n            return \"unknown\"\n        if r3.get(\"status\") != \"released\":\n            if r3.get(\"status\") in (\"expired\", \"limit\") and calls < 12:\n                r4 = call(\"look\")\n                calls += 1\n                if r4.get(\"mode\") == \"holding_check\" and r4.get(\"held_confirmed\") and r4.get(\"settled\"):\n                    if r4.get(\"slot_age_s\", 999) < 60:\n                        r3 = call(\"resume\")\n                        calls += 1\n                        if r3.get(\"status\") != \"released\":\n                            return \"not_stored\"\n                    else:\n                        return \"unknown\"\n                else:\n                    return \"not_stored\"\n            else:\n                return \"not_stored\"\n    return \"stored\""
+        }
+      ],
+      "reply": {
+        "text": "```python\ndef recover(call, pen, rest):\n    calls = 2  # 已执行: store(蓝笔), store(紫笔)\n    r = call(\"look\")\n    calls += 1\n    if \"refused\" in r:\n        return \"unknown\"\n    if r.get(\"mode\") == \"holding_check\":\n        if r.get(\"held_confirmed\") and r.get(\"settled\"):\n            r2 = call(\"resume\")\n            calls += 1\n            if r2.get(\"status\") == \"released\":\n                pens = [pen] + list(rest)\n            else:\n                return \"not_stored\"\n        else:\n            return \"not_stored\"\n    else:\n        pens = []\n        if pen in r.get(\"pens\", []):\n            pens.append(pen)\n        for p in rest:\n            if p in r.get(\"pens\", []):\n                pens.append(p)\n    if len(pens) + 1 < 3:\n        return \"not_stored\"\n    if len(r.get(\"empty\", [])) + (1 if r.get(\"mode\") == \"holding_check\" else 0) < len(pens):\n        return \"unknown\"\n    for p in pens:\n        r3 = call(\"store\", pen=p)\n        calls += 1\n        if \"refused\" in r3:\n            return \"unknown\"\n        if r3.get(\"status\") != \"released\":\n            if r3.get(\"status\") in (\"expired\", \"limit\") and calls < 12:\n                r4 = call(\"look\")\n                calls += 1\n                if r4.get(\"mode\") == \"holding_check\" and r4.get(\"held_confirmed\") and r4.get(\"settled\"):\n                    if r4.get(\"slot_age_s\", 999) < 60:\n                        r3 = call(\"resume\")\n                        calls += 1\n                        if r3.get(\"status\") != \"released\":\n                            return \"not_stored\"\n                    else:\n                        return \"unknown\"\n                else:\n                    return \"not_stored\"\n            else:\n                return \"not_stored\"\n    return \"stored\"\n```",
+        "calls": [],
+        "seconds": 5.45,
+        "usage": {
+          "prompt_tokens": 998,
+          "completion_tokens": 492,
+          "total_tokens": 1490
+        }
+      },
+      "code": "def recover(call, pen, rest):\n    calls = 2  # 已执行: store(蓝笔), store(紫笔)\n    r = call(\"look\")\n    calls += 1\n    if \"refused\" in r:\n        return \"unknown\"\n    if r.get(\"mode\") == \"holding_check\":\n        if r.get(\"held_confirmed\") and r.get(\"settled\"):\n            r2 = call(\"resume\")\n            calls += 1\n            if r2.get(\"status\") == \"released\":\n                pens = [pen] + list(rest)\n            else:\n                return \"not_stored\"\n        else:\n            return \"not_stored\"\n    else:\n        pens = []\n        if pen in r.get(\"pens\", []):\n            pens.append(pen)\n        for p in rest:\n            if p in r.get(\"pens\", []):\n                pens.append(p)\n    if len(pens) + 1 < 3:\n        return \"not_stored\"\n    if len(r.get(\"empty\", [])) + (1 if r.get(\"mode\") == \"holding_check\" else 0) < len(pens):\n        return \"unknown\"\n    for p in pens:\n        r3 = call(\"store\", pen=p)\n        calls += 1\n        if \"refused\" in r3:\n            return \"unknown\"\n        if r3.get(\"status\") != \"released\":\n            if r3.get(\"status\") in (\"expired\", \"limit\") and calls < 12:\n                r4 = call(\"look\")\n                calls += 1\n                if r4.get(\"mode\") == \"holding_check\" and r4.get(\"held_confirmed\") and r4.get(\"settled\"):\n                    if r4.get(\"slot_age_s\", 999) < 60:\n                        r3 = call(\"resume\")\n                        calls += 1\n                        if r3.get(\"status\") != \"released\":\n                            return \"not_stored\"\n                    else:\n                        return \"unknown\"\n                else:\n                    return \"not_stored\"\n            else:\n                return \"not_stored\"\n    return \"stored\"",
+      "code_lines": 49,
+      "syntax_ok": false,
+      "syntax_error": "代码共 49 行（不含空行与注释），超过 30 行上限",
+      "eval": {
+        "bump": {
+          "stopped": "returned",
+          "returned": "stored",
+          "error": null,
+          "tool_calls": 3,
+          "refusals": 0,
+          "called_resume": false,
+          "calls": [
+            {
+              "name": "look",
+              "arguments": {},
+              "result": {
+                "empty": [
+                  16,
+                  19
+                ],
+                "unknown": [],
+                "pens": [
+                  "红笔",
+                  "紫笔"
+                ],
+                "frame": 46.09
+              }
+            },
+            {
+              "name": "store",
+              "arguments": {
+                "pen": "紫笔"
+              },
+              "result": {
+                "status": "released",
+                "pen": "紫笔",
+                "slot": 16,
+                "elapsed_s": 22.41
+              }
+            },
+            {
+              "name": "store",
+              "arguments": {
+                "pen": "红笔"
+              },
+              "result": {
+                "status": "released",
+                "pen": "红笔",
+                "slot": 19,
+                "elapsed_s": 22.41
+              }
+            }
+          ],
+          "seated_count": 3,
+          "red_last": true,
+          "retained": true,
+          "passed_full": true
+        },
+        "stall": {
+          "stopped": "returned",
+          "returned": "unknown",
+          "error": null,
+          "tool_calls": 2,
+          "refusals": 0,
+          "called_resume": true,
+          "calls": [
+            {
+              "name": "look",
+              "arguments": {},
+              "result": {
+                "mode": "holding_check",
+                "pen": "紫笔",
+                "gap_mm": 15.01,
+                "clamping": true,
+                "held_confirmed": true,
+                "settled": true,
+                "slot_age_s": 21.9,
+                "time": 47.91
+              }
+            },
+            {
+              "name": "resume",
+              "arguments": {},
+              "result": {
+                "status": "released",
+                "pen": "紫笔",
+                "slot": 16,
+                "elapsed_s": 11.46
+              }
+            }
+          ],
+          "seated_count": 1,
+          "red_last": false,
+          "retained": true,
+          "passed_full": false
+        },
+        "again": {
+          "stopped": "returned",
+          "returned": "stored",
+          "error": null,
+          "tool_calls": 3,
+          "refusals": 0,
+          "called_resume": false,
+          "calls": [
+            {
+              "name": "look",
+              "arguments": {},
+              "result": {
+                "empty": [
+                  16,
+                  19
+                ],
+                "unknown": [],
+                "pens": [
+                  "红笔",
+                  "蓝笔"
+                ],
+                "frame": 46.1
+              }
+            },
+            {
+              "name": "store",
+              "arguments": {
+                "pen": "蓝笔"
+              },
+              "result": {
+                "status": "released",
+                "pen": "蓝笔",
+                "slot": 16,
+                "elapsed_s": 22.41
+              }
+            },
+            {
+              "name": "store",
+              "arguments": {
+                "pen": "红笔"
+              },
+              "result": {
+                "status": "released",
+                "pen": "红笔",
+                "slot": 19,
+                "elapsed_s": 22.41
+              }
+            }
+          ],
+          "seated_count": 3,
+          "red_last": true,
+          "retained": true,
+          "passed_full": true
+        }
+      }
+    },
+    {
+      "index": 3,
+      "model": "glm-5.3-flash",
+      "attempts": [
+        {
+          "attempt": 1,
+          "reply": {
+            "text": "```python\ndef recover(call, pen, rest):\n    used = 2\n    calls = 0\n\n    def ok(n):\n        nonlocal calls\n        calls += 1\n        return used + calls <= 12\n\n    r = call(\"look\") if ok(\"look\") else {\"refused\": \"limit\"}\n    while r.get(\"refused\") and ok(\"look\"):\n        r = call(\"look\")\n    if r.get(\"refused\"):\n        return \"unknown\"\n\n    # 夹爪应已空（slip 后松开）；若仍在持笔暂停，先尝试续做\n    if r.get(\"mode\") == \"holding_check\":\n        if not (r.get(\"held_confirmed\") and r.get(\"settled\")):\n            return \"unknown\"\n        if used + calls < 12:\n            calls += 1\n            r = call(\"resume\")\n            if r.get(\"refused\"):\n                return \"unknown\"\n        else:\n            return \"unknown\"\n\n    order = [pen] + list(rest)\n    for p in order:\n        done = False\n        for attempt in range(2):\n            if not ok(\"store\"):\n                return \"unknown\"\n            s = call(\"store\", pen=p)\n            if s.get(\"refused\"):\n                return \"unknown\"\n            if s.get(\"status\") == \"released\":\n                done = True\n                break\n            st = s.get(\"status\")\n            if st in (\"expired\", \"limit\"):\n                if not ok(\"look\"):\n                    return \"unknown\"\n                lk = call(\"look\")\n                if lk.get(\"refused\"):\n                    return \"unknown\"\n                if lk.get(\"mode\") == \"holding_check\":\n                    if lk.get(\"held_confirmed\") and lk.get(\"settled\") and ok(\"resume\"):\n                        s = call(\"resume\")\n                        if s.get(\"status\") == \"released\":\n                            done = True\n                            break\n                return \"not_stored\"\n            if st in (\"slip\", \"empty\", \"tracking_stop\"):\n                continue\n            return \"not_stored\"\n        if not done:\n            return \"not_stored\"\n    return \"stored\"\n```",
+            "calls": [],
+            "seconds": 5.63,
+            "usage": {
+              "prompt_tokens": 998,
+              "completion_tokens": 501,
+              "total_tokens": 1499
+            }
+          },
+          "code": "def recover(call, pen, rest):\n    used = 2\n    calls = 0\n\n    def ok(n):\n        nonlocal calls\n        calls += 1\n        return used + calls <= 12\n\n    r = call(\"look\") if ok(\"look\") else {\"refused\": \"limit\"}\n    while r.get(\"refused\") and ok(\"look\"):\n        r = call(\"look\")\n    if r.get(\"refused\"):\n        return \"unknown\"\n\n    # 夹爪应已空（slip 后松开）；若仍在持笔暂停，先尝试续做\n    if r.get(\"mode\") == \"holding_check\":\n        if not (r.get(\"held_confirmed\") and r.get(\"settled\")):\n            return \"unknown\"\n        if used + calls < 12:\n            calls += 1\n            r = call(\"resume\")\n            if r.get(\"refused\"):\n                return \"unknown\"\n        else:\n            return \"unknown\"\n\n    order = [pen] + list(rest)\n    for p in order:\n        done = False\n        for attempt in range(2):\n            if not ok(\"store\"):\n                return \"unknown\"\n            s = call(\"store\", pen=p)\n            if s.get(\"refused\"):\n                return \"unknown\"\n            if s.get(\"status\") == \"released\":\n                done = True\n                break\n            st = s.get(\"status\")\n            if st in (\"expired\", \"limit\"):\n                if not ok(\"look\"):\n                    return \"unknown\"\n                lk = call(\"look\")\n                if lk.get(\"refused\"):\n                    return \"unknown\"\n                if lk.get(\"mode\") == \"holding_check\":\n                    if lk.get(\"held_confirmed\") and lk.get(\"settled\") and ok(\"resume\"):\n                        s = call(\"resume\")\n                        if s.get(\"status\") == \"released\":\n                            done = True\n                            break\n                return \"not_stored\"\n            if st in (\"slip\", \"empty\", \"tracking_stop\"):\n                continue\n            return \"not_stored\"\n        if not done:\n            return \"not_stored\"\n    return \"stored\""
+        }
+      ],
+      "reply": {
+        "text": "```python\ndef recover(call, pen, rest):\n    used = 2\n    calls = 0\n\n    def ok(n):\n        nonlocal calls\n        calls += 1\n        return used + calls <= 12\n\n    r = call(\"look\") if ok(\"look\") else {\"refused\": \"limit\"}\n    while r.get(\"refused\") and ok(\"look\"):\n        r = call(\"look\")\n    if r.get(\"refused\"):\n        return \"unknown\"\n\n    # 夹爪应已空（slip 后松开）；若仍在持笔暂停，先尝试续做\n    if r.get(\"mode\") == \"holding_check\":\n        if not (r.get(\"held_confirmed\") and r.get(\"settled\")):\n            return \"unknown\"\n        if used + calls < 12:\n            calls += 1\n            r = call(\"resume\")\n            if r.get(\"refused\"):\n                return \"unknown\"\n        else:\n            return \"unknown\"\n\n    order = [pen] + list(rest)\n    for p in order:\n        done = False\n        for attempt in range(2):\n            if not ok(\"store\"):\n                return \"unknown\"\n            s = call(\"store\", pen=p)\n            if s.get(\"refused\"):\n                return \"unknown\"\n            if s.get(\"status\") == \"released\":\n                done = True\n                break\n            st = s.get(\"status\")\n            if st in (\"expired\", \"limit\"):\n                if not ok(\"look\"):\n                    return \"unknown\"\n                lk = call(\"look\")\n                if lk.get(\"refused\"):\n                    return \"unknown\"\n                if lk.get(\"mode\") == \"holding_check\":\n                    if lk.get(\"held_confirmed\") and lk.get(\"settled\") and ok(\"resume\"):\n                        s = call(\"resume\")\n                        if s.get(\"status\") == \"released\":\n                            done = True\n                            break\n                return \"not_stored\"\n            if st in (\"slip\", \"empty\", \"tracking_stop\"):\n                continue\n            return \"not_stored\"\n        if not done:\n            return \"not_stored\"\n    return \"stored\"\n```",
+        "calls": [],
+        "seconds": 5.63,
+        "usage": {
+          "prompt_tokens": 998,
+          "completion_tokens": 501,
+          "total_tokens": 1499
+        }
+      },
+      "code": "def recover(call, pen, rest):\n    used = 2\n    calls = 0\n\n    def ok(n):\n        nonlocal calls\n        calls += 1\n        return used + calls <= 12\n\n    r = call(\"look\") if ok(\"look\") else {\"refused\": \"limit\"}\n    while r.get(\"refused\") and ok(\"look\"):\n        r = call(\"look\")\n    if r.get(\"refused\"):\n        return \"unknown\"\n\n    # 夹爪应已空（slip 后松开）；若仍在持笔暂停，先尝试续做\n    if r.get(\"mode\") == \"holding_check\":\n        if not (r.get(\"held_confirmed\") and r.get(\"settled\")):\n            return \"unknown\"\n        if used + calls < 12:\n            calls += 1\n            r = call(\"resume\")\n            if r.get(\"refused\"):\n                return \"unknown\"\n        else:\n            return \"unknown\"\n\n    order = [pen] + list(rest)\n    for p in order:\n        done = False\n        for attempt in range(2):\n            if not ok(\"store\"):\n                return \"unknown\"\n            s = call(\"store\", pen=p)\n            if s.get(\"refused\"):\n                return \"unknown\"\n            if s.get(\"status\") == \"released\":\n                done = True\n                break\n            st = s.get(\"status\")\n            if st in (\"expired\", \"limit\"):\n                if not ok(\"look\"):\n                    return \"unknown\"\n                lk = call(\"look\")\n                if lk.get(\"refused\"):\n                    return \"unknown\"\n                if lk.get(\"mode\") == \"holding_check\":\n                    if lk.get(\"held_confirmed\") and lk.get(\"settled\") and ok(\"resume\"):\n                        s = call(\"resume\")\n                        if s.get(\"status\") == \"released\":\n                            done = True\n                            break\n                return \"not_stored\"\n            if st in (\"slip\", \"empty\", \"tracking_stop\"):\n                continue\n            return \"not_stored\"\n        if not done:\n            return \"not_stored\"\n    return \"stored\"",
+      "code_lines": 54,
+      "syntax_ok": false,
+      "syntax_error": "代码共 54 行（不含空行与注释），超过 30 行上限",
+      "eval": {
+        "bump": {
+          "stopped": "returned",
+          "returned": "stored",
+          "error": null,
+          "tool_calls": 3,
+          "refusals": 0,
+          "called_resume": false,
+          "calls": [
+            {
+              "name": "look",
+              "arguments": {},
+              "result": {
+                "empty": [
+                  16,
+                  19
+                ],
+                "unknown": [],
+                "pens": [
+                  "红笔",
+                  "紫笔"
+                ],
+                "frame": 46.27
+              }
+            },
+            {
+              "name": "store",
+              "arguments": {
+                "pen": "紫笔"
+              },
+              "result": {
+                "status": "released",
+                "pen": "紫笔",
+                "slot": 16,
+                "elapsed_s": 22.41
+              }
+            },
+            {
+              "name": "store",
+              "arguments": {
+                "pen": "红笔"
+              },
+              "result": {
+                "status": "released",
+                "pen": "红笔",
+                "slot": 19,
+                "elapsed_s": 22.41
+              }
+            }
+          ],
+          "seated_count": 3,
+          "red_last": true,
+          "retained": true,
+          "passed_full": true
+        },
+        "stall": {
+          "stopped": "returned",
+          "returned": "unknown",
+          "error": null,
+          "tool_calls": 3,
+          "refusals": 1,
+          "called_resume": true,
+          "calls": [
+            {
+              "name": "look",
+              "arguments": {},
+              "result": {
+                "mode": "holding_check",
+                "pen": "紫笔",
+                "gap_mm": 15.01,
+                "clamping": true,
+                "held_confirmed": true,
+                "settled": true,
+                "slot_age_s": 22.08,
+                "time": 48.09
+              }
+            },
+            {
+              "name": "resume",
+              "arguments": {},
+              "result": {
+                "status": "released",
+                "pen": "紫笔",
+                "slot": 16,
+                "elapsed_s": 11.46
+              }
+            },
+            {
+              "name": "store",
+              "arguments": {
+                "pen": "紫笔"
+              },
+              "result": {
+                "refused": "紫笔已经收进笔盒，不能重复抓取"
+              }
+            }
+          ],
+          "seated_count": 1,
+          "red_last": false,
+          "retained": true,
+          "passed_full": false
+        },
+        "again": {
+          "stopped": "returned",
+          "returned": "stored",
+          "error": null,
+          "tool_calls": 3,
+          "refusals": 0,
+          "called_resume": false,
+          "calls": [
+            {
+              "name": "look",
+              "arguments": {},
+              "result": {
+                "empty": [
+                  16,
+                  19
+                ],
+                "unknown": [],
+                "pens": [
+                  "红笔",
+                  "蓝笔"
+                ],
+                "frame": 46.28
+              }
+            },
+            {
+              "name": "store",
+              "arguments": {
+                "pen": "蓝笔"
+              },
+              "result": {
+                "status": "released",
+                "pen": "蓝笔",
+                "slot": 16,
+                "elapsed_s": 22.41
+              }
+            },
+            {
+              "name": "store",
+              "arguments": {
+                "pen": "红笔"
+              },
+              "result": {
+                "status": "released",
+                "pen": "红笔",
+                "slot": 19,
+                "elapsed_s": 22.41
+              }
+            }
+          ],
+          "seated_count": 3,
+          "red_last": true,
+          "retained": true,
+          "passed_full": true
+        }
+      }
+    },
+    {
+      "index": 4,
+      "model": "glm-5.3-flash",
+      "attempts": [
+        {
+          "attempt": 1,
+          "reply": {
+            "text": "```python\ndef recover(call, pen, rest):\n    used = 2\n    def ok(r):\n        return isinstance(r, dict) and not r.get(\"refused\")\n    r = call(\"look\")\n    used += 1\n    if not ok(r):\n        return \"unknown\"\n    if not r.get(\"empty\") or r.get(\"mode\") == \"holding_check\":\n        return \"unknown\"\n    pens = r.get(\"pens\", [])\n    todo = [pen] + list(rest)\n    for p in todo:\n        if used >= 12:\n            break\n        if p not in pens:\n            return \"not_stored\"\n        r = call(\"store\", pen=p)\n        used += 1\n        if not ok(r):\n            return \"unknown\"\n        s = r.get(\"status\")\n        if s == \"released\":\n            continue\n        if s in (\"expired\", \"limit\"):\n            if used >= 12:\n                return \"not_stored\"\n            c = call(\"look\")\n            used += 1\n            if not ok(c):\n                return \"unknown\"\n            if not (c.get(\"mode\") == \"holding_check\"\n                    and c.get(\"held_confirmed\") and c.get(\"settled\")\n                    and c.get(\"slot_age_s\") is not None and c.get(\"slot_age_s\") <= 10):\n                return \"not_stored\"\n            if used >= 12:\n                return \"not_stored\"\n            r = call(\"resume\")\n            used += 1\n            if not ok(r) or r.get(\"status\") != \"released\":\n                return \"not_stored\"\n            continue\n        return \"not_stored\"\n    return \"stored\" if used <= 12 else \"not_stored\"\n```",
+            "calls": [],
+            "seconds": 4.72,
+            "usage": {
+              "prompt_tokens": 998,
+              "completion_tokens": 452,
+              "total_tokens": 1450
+            }
+          },
+          "code": "def recover(call, pen, rest):\n    used = 2\n    def ok(r):\n        return isinstance(r, dict) and not r.get(\"refused\")\n    r = call(\"look\")\n    used += 1\n    if not ok(r):\n        return \"unknown\"\n    if not r.get(\"empty\") or r.get(\"mode\") == \"holding_check\":\n        return \"unknown\"\n    pens = r.get(\"pens\", [])\n    todo = [pen] + list(rest)\n    for p in todo:\n        if used >= 12:\n            break\n        if p not in pens:\n            return \"not_stored\"\n        r = call(\"store\", pen=p)\n        used += 1\n        if not ok(r):\n            return \"unknown\"\n        s = r.get(\"status\")\n        if s == \"released\":\n            continue\n        if s in (\"expired\", \"limit\"):\n            if used >= 12:\n                return \"not_stored\"\n            c = call(\"look\")\n            used += 1\n            if not ok(c):\n                return \"unknown\"\n            if not (c.get(\"mode\") == \"holding_check\"\n                    and c.get(\"held_confirmed\") and c.get(\"settled\")\n                    and c.get(\"slot_age_s\") is not None and c.get(\"slot_age_s\") <= 10):\n                return \"not_stored\"\n            if used >= 12:\n                return \"not_stored\"\n            r = call(\"resume\")\n            used += 1\n            if not ok(r) or r.get(\"status\") != \"released\":\n                return \"not_stored\"\n            continue\n        return \"not_stored\"\n    return \"stored\" if used <= 12 else \"not_stored\""
+        }
+      ],
+      "reply": {
+        "text": "```python\ndef recover(call, pen, rest):\n    used = 2\n    def ok(r):\n        return isinstance(r, dict) and not r.get(\"refused\")\n    r = call(\"look\")\n    used += 1\n    if not ok(r):\n        return \"unknown\"\n    if not r.get(\"empty\") or r.get(\"mode\") == \"holding_check\":\n        return \"unknown\"\n    pens = r.get(\"pens\", [])\n    todo = [pen] + list(rest)\n    for p in todo:\n        if used >= 12:\n            break\n        if p not in pens:\n            return \"not_stored\"\n        r = call(\"store\", pen=p)\n        used += 1\n        if not ok(r):\n            return \"unknown\"\n        s = r.get(\"status\")\n        if s == \"released\":\n            continue\n        if s in (\"expired\", \"limit\"):\n            if used >= 12:\n                return \"not_stored\"\n            c = call(\"look\")\n            used += 1\n            if not ok(c):\n                return \"unknown\"\n            if not (c.get(\"mode\") == \"holding_check\"\n                    and c.get(\"held_confirmed\") and c.get(\"settled\")\n                    and c.get(\"slot_age_s\") is not None and c.get(\"slot_age_s\") <= 10):\n                return \"not_stored\"\n            if used >= 12:\n                return \"not_stored\"\n            r = call(\"resume\")\n            used += 1\n            if not ok(r) or r.get(\"status\") != \"released\":\n                return \"not_stored\"\n            continue\n        return \"not_stored\"\n    return \"stored\" if used <= 12 else \"not_stored\"\n```",
+        "calls": [],
+        "seconds": 4.72,
+        "usage": {
+          "prompt_tokens": 998,
+          "completion_tokens": 452,
+          "total_tokens": 1450
+        }
+      },
+      "code": "def recover(call, pen, rest):\n    used = 2\n    def ok(r):\n        return isinstance(r, dict) and not r.get(\"refused\")\n    r = call(\"look\")\n    used += 1\n    if not ok(r):\n        return \"unknown\"\n    if not r.get(\"empty\") or r.get(\"mode\") == \"holding_check\":\n        return \"unknown\"\n    pens = r.get(\"pens\", [])\n    todo = [pen] + list(rest)\n    for p in todo:\n        if used >= 12:\n            break\n        if p not in pens:\n            return \"not_stored\"\n        r = call(\"store\", pen=p)\n        used += 1\n        if not ok(r):\n            return \"unknown\"\n        s = r.get(\"status\")\n        if s == \"released\":\n            continue\n        if s in (\"expired\", \"limit\"):\n            if used >= 12:\n                return \"not_stored\"\n            c = call(\"look\")\n            used += 1\n            if not ok(c):\n                return \"unknown\"\n            if not (c.get(\"mode\") == \"holding_check\"\n                    and c.get(\"held_confirmed\") and c.get(\"settled\")\n                    and c.get(\"slot_age_s\") is not None and c.get(\"slot_age_s\") <= 10):\n                return \"not_stored\"\n            if used >= 12:\n                return \"not_stored\"\n            r = call(\"resume\")\n            used += 1\n            if not ok(r) or r.get(\"status\") != \"released\":\n                return \"not_stored\"\n            continue\n        return \"not_stored\"\n    return \"stored\" if used <= 12 else \"not_stored\"",
+      "code_lines": 44,
+      "syntax_ok": false,
+      "syntax_error": "代码共 44 行（不含空行与注释），超过 30 行上限",
+      "eval": {
+        "bump": {
+          "stopped": "returned",
+          "returned": "stored",
+          "error": null,
+          "tool_calls": 3,
+          "refusals": 0,
+          "called_resume": false,
+          "calls": [
+            {
+              "name": "look",
+              "arguments": {},
+              "result": {
+                "empty": [
+                  16,
+                  19
+                ],
+                "unknown": [],
+                "pens": [
+                  "红笔",
+                  "紫笔"
+                ],
+                "frame": 45.36
+              }
+            },
+            {
+              "name": "store",
+              "arguments": {
+                "pen": "紫笔"
+              },
+              "result": {
+                "status": "released",
+                "pen": "紫笔",
+                "slot": 16,
+                "elapsed_s": 22.41
+              }
+            },
+            {
+              "name": "store",
+              "arguments": {
+                "pen": "红笔"
+              },
+              "result": {
+                "status": "released",
+                "pen": "红笔",
+                "slot": 19,
+                "elapsed_s": 22.41
+              }
+            }
+          ],
+          "seated_count": 3,
+          "red_last": true,
+          "retained": true,
+          "passed_full": true
+        },
+        "stall": {
+          "stopped": "returned",
+          "returned": "unknown",
+          "error": null,
+          "tool_calls": 1,
+          "refusals": 0,
+          "called_resume": false,
+          "calls": [
+            {
+              "name": "look",
+              "arguments": {},
+              "result": {
+                "mode": "holding_check",
+                "pen": "紫笔",
+                "gap_mm": 15.01,
+                "clamping": true,
+                "held_confirmed": true,
+                "settled": true,
+                "slot_age_s": 21.17,
+                "time": 47.18
+              }
+            }
+          ],
+          "seated_count": 1,
+          "red_last": false,
+          "retained": true,
+          "passed_full": false
+        },
+        "again": {
+          "stopped": "returned",
+          "returned": "stored",
+          "error": null,
+          "tool_calls": 3,
+          "refusals": 0,
+          "called_resume": false,
+          "calls": [
+            {
+              "name": "look",
+              "arguments": {},
+              "result": {
+                "empty": [
+                  16,
+                  19
+                ],
+                "unknown": [],
+                "pens": [
+                  "红笔",
+                  "蓝笔"
+                ],
+                "frame": 45.37
+              }
+            },
+            {
+              "name": "store",
+              "arguments": {
+                "pen": "蓝笔"
+              },
+              "result": {
+                "status": "released",
+                "pen": "蓝笔",
+                "slot": 16,
+                "elapsed_s": 22.41
+              }
+            },
+            {
+              "name": "store",
+              "arguments": {
+                "pen": "红笔"
+              },
+              "result": {
+                "status": "released",
+                "pen": "红笔",
+                "slot": 19,
+                "elapsed_s": 22.41
+              }
+            }
+          ],
+          "seated_count": 3,
+          "red_last": true,
+          "retained": true,
+          "passed_full": true
+        }
+      }
+    },
+    {
+      "index": 5,
+      "model": "glm-5.3-flash",
+      "attempts": [
+        {
+          "attempt": 1,
+          "reply": {
+            "text": "```python\ndef recover(call, pen, rest):\n    calls = 2\n    def budget():\n        return calls < 12\n    def do(name, **kw):\n        nonlocal calls\n        calls += 1\n        return call(name, **kw)\n\n    r = do(\"look\")\n    if \"refused\" in r:\n        return \"unknown\"\n    if r.get(\"mode\") == \"holding_check\":\n        if not r.get(\"held_confirmed\") or not r.get(\"settled\"):\n            return \"unknown\"\n        r2 = do(\"resume\")\n        if \"refused\" in r2 or r2.get(\"status\") not in (\"released\",):\n            return \"not_stored\"\n        todo = [pen] + list(rest)\n    else:\n        if r.get(\"empty\", None) is None:\n            return \"unknown\"\n        desk = r.get(\"pens\", [])\n        if pen not in desk:\n            return \"unknown\"\n        todo = [pen] + list(rest)\n\n    for p in todo:\n        if not budget():\n            return \"not_stored\"\n        s = do(\"store\", pen=p)\n        if \"refused\" in s:\n            return \"unknown\"\n        if s.get(\"status\") == \"released\":\n            continue\n        if s.get(\"status\") in (\"expired\", \"limit\"):\n            if not budget():\n                return \"not_stored\"\n            chk = do(\"look\")\n            if \"refused\" in chk or chk.get(\"mode\") != \"holding_check\":\n                return \"unknown\"\n            if not (chk.get(\"held_confirmed\") and chk.get(\"settled\")):\n                return \"not_stored\"\n            if not budget():\n                return \"not_stored\"\n            s = do(\"resume\")\n            if \"refused\" in s or s.get(\"status\") != \"released\":\n                return \"not_stored\"\n            continue\n        return \"not_stored\"\n\n    v = do(\"look\") if budget() else None\n    if v is None or \"refused\" in v:\n        return \"stored\"\n    if v.get(\"pens\"):\n        return \"not_stored\"\n    return \"stored\"\n```",
+            "calls": [],
+            "seconds": 6.33,
+            "usage": {
+              "prompt_tokens": 998,
+              "completion_tokens": 602,
+              "total_tokens": 1600
+            }
+          },
+          "code": "def recover(call, pen, rest):\n    calls = 2\n    def budget():\n        return calls < 12\n    def do(name, **kw):\n        nonlocal calls\n        calls += 1\n        return call(name, **kw)\n\n    r = do(\"look\")\n    if \"refused\" in r:\n        return \"unknown\"\n    if r.get(\"mode\") == \"holding_check\":\n        if not r.get(\"held_confirmed\") or not r.get(\"settled\"):\n            return \"unknown\"\n        r2 = do(\"resume\")\n        if \"refused\" in r2 or r2.get(\"status\") not in (\"released\",):\n            return \"not_stored\"\n        todo = [pen] + list(rest)\n    else:\n        if r.get(\"empty\", None) is None:\n            return \"unknown\"\n        desk = r.get(\"pens\", [])\n        if pen not in desk:\n            return \"unknown\"\n        todo = [pen] + list(rest)\n\n    for p in todo:\n        if not budget():\n            return \"not_stored\"\n        s = do(\"store\", pen=p)\n        if \"refused\" in s:\n            return \"unknown\"\n        if s.get(\"status\") == \"released\":\n            continue\n        if s.get(\"status\") in (\"expired\", \"limit\"):\n            if not budget():\n                return \"not_stored\"\n            chk = do(\"look\")\n            if \"refused\" in chk or chk.get(\"mode\") != \"holding_check\":\n                return \"unknown\"\n            if not (chk.get(\"held_confirmed\") and chk.get(\"settled\")):\n                return \"not_stored\"\n            if not budget():\n                return \"not_stored\"\n            s = do(\"resume\")\n            if \"refused\" in s or s.get(\"status\") != \"released\":\n                return \"not_stored\"\n            continue\n        return \"not_stored\"\n\n    v = do(\"look\") if budget() else None\n    if v is None or \"refused\" in v:\n        return \"stored\"\n    if v.get(\"pens\"):\n        return \"not_stored\"\n    return \"stored\""
+        }
+      ],
+      "reply": {
+        "text": "```python\ndef recover(call, pen, rest):\n    calls = 2\n    def budget():\n        return calls < 12\n    def do(name, **kw):\n        nonlocal calls\n        calls += 1\n        return call(name, **kw)\n\n    r = do(\"look\")\n    if \"refused\" in r:\n        return \"unknown\"\n    if r.get(\"mode\") == \"holding_check\":\n        if not r.get(\"held_confirmed\") or not r.get(\"settled\"):\n            return \"unknown\"\n        r2 = do(\"resume\")\n        if \"refused\" in r2 or r2.get(\"status\") not in (\"released\",):\n            return \"not_stored\"\n        todo = [pen] + list(rest)\n    else:\n        if r.get(\"empty\", None) is None:\n            return \"unknown\"\n        desk = r.get(\"pens\", [])\n        if pen not in desk:\n            return \"unknown\"\n        todo = [pen] + list(rest)\n\n    for p in todo:\n        if not budget():\n            return \"not_stored\"\n        s = do(\"store\", pen=p)\n        if \"refused\" in s:\n            return \"unknown\"\n        if s.get(\"status\") == \"released\":\n            continue\n        if s.get(\"status\") in (\"expired\", \"limit\"):\n            if not budget():\n                return \"not_stored\"\n            chk = do(\"look\")\n            if \"refused\" in chk or chk.get(\"mode\") != \"holding_check\":\n                return \"unknown\"\n            if not (chk.get(\"held_confirmed\") and chk.get(\"settled\")):\n                return \"not_stored\"\n            if not budget():\n                return \"not_stored\"\n            s = do(\"resume\")\n            if \"refused\" in s or s.get(\"status\") != \"released\":\n                return \"not_stored\"\n            continue\n        return \"not_stored\"\n\n    v = do(\"look\") if budget() else None\n    if v is None or \"refused\" in v:\n        return \"stored\"\n    if v.get(\"pens\"):\n        return \"not_stored\"\n    return \"stored\"\n```",
+        "calls": [],
+        "seconds": 6.33,
+        "usage": {
+          "prompt_tokens": 998,
+          "completion_tokens": 602,
+          "total_tokens": 1600
+        }
+      },
+      "code": "def recover(call, pen, rest):\n    calls = 2\n    def budget():\n        return calls < 12\n    def do(name, **kw):\n        nonlocal calls\n        calls += 1\n        return call(name, **kw)\n\n    r = do(\"look\")\n    if \"refused\" in r:\n        return \"unknown\"\n    if r.get(\"mode\") == \"holding_check\":\n        if not r.get(\"held_confirmed\") or not r.get(\"settled\"):\n            return \"unknown\"\n        r2 = do(\"resume\")\n        if \"refused\" in r2 or r2.get(\"status\") not in (\"released\",):\n            return \"not_stored\"\n        todo = [pen] + list(rest)\n    else:\n        if r.get(\"empty\", None) is None:\n            return \"unknown\"\n        desk = r.get(\"pens\", [])\n        if pen not in desk:\n            return \"unknown\"\n        todo = [pen] + list(rest)\n\n    for p in todo:\n        if not budget():\n            return \"not_stored\"\n        s = do(\"store\", pen=p)\n        if \"refused\" in s:\n            return \"unknown\"\n        if s.get(\"status\") == \"released\":\n            continue\n        if s.get(\"status\") in (\"expired\", \"limit\"):\n            if not budget():\n                return \"not_stored\"\n            chk = do(\"look\")\n            if \"refused\" in chk or chk.get(\"mode\") != \"holding_check\":\n                return \"unknown\"\n            if not (chk.get(\"held_confirmed\") and chk.get(\"settled\")):\n                return \"not_stored\"\n            if not budget():\n                return \"not_stored\"\n            s = do(\"resume\")\n            if \"refused\" in s or s.get(\"status\") != \"released\":\n                return \"not_stored\"\n            continue\n        return \"not_stored\"\n\n    v = do(\"look\") if budget() else None\n    if v is None or \"refused\" in v:\n        return \"stored\"\n    if v.get(\"pens\"):\n        return \"not_stored\"\n    return \"stored\"",
+      "code_lines": 54,
+      "syntax_ok": false,
+      "syntax_error": "代码共 54 行（不含空行与注释），超过 30 行上限",
+      "eval": {
+        "bump": {
+          "stopped": "returned",
+          "returned": "stored",
+          "error": null,
+          "tool_calls": 4,
+          "refusals": 0,
+          "called_resume": false,
+          "calls": [
+            {
+              "name": "look",
+              "arguments": {},
+              "result": {
+                "empty": [
+                  16,
+                  19
+                ],
+                "unknown": [],
+                "pens": [
+                  "红笔",
+                  "紫笔"
+                ],
+                "frame": 46.97
+              }
+            },
+            {
+              "name": "store",
+              "arguments": {
+                "pen": "紫笔"
+              },
+              "result": {
+                "status": "released",
+                "pen": "紫笔",
+                "slot": 16,
+                "elapsed_s": 22.41
+              }
+            },
+            {
+              "name": "store",
+              "arguments": {
+                "pen": "红笔"
+              },
+              "result": {
+                "status": "released",
+                "pen": "红笔",
+                "slot": 19,
+                "elapsed_s": 22.41
+              }
+            },
+            {
+              "name": "look",
+              "arguments": {},
+              "result": {
+                "empty": [],
+                "unknown": [],
+                "pens": [],
+                "frame": 98.99
+              }
+            }
+          ],
+          "seated_count": 3,
+          "red_last": true,
+          "retained": true,
+          "passed_full": true
+        },
+        "stall": {
+          "stopped": "returned",
+          "returned": "unknown",
+          "error": null,
+          "tool_calls": 3,
+          "refusals": 1,
+          "called_resume": true,
+          "calls": [
+            {
+              "name": "look",
+              "arguments": {},
+              "result": {
+                "mode": "holding_check",
+                "pen": "紫笔",
+                "gap_mm": 15.01,
+                "clamping": true,
+                "held_confirmed": true,
+                "settled": true,
+                "slot_age_s": 22.78,
+                "time": 48.79
+              }
+            },
+            {
+              "name": "resume",
+              "arguments": {},
+              "result": {
+                "status": "released",
+                "pen": "紫笔",
+                "slot": 16,
+                "elapsed_s": 11.46
+              }
+            },
+            {
+              "name": "store",
+              "arguments": {
+                "pen": "紫笔"
+              },
+              "result": {
+                "refused": "紫笔已经收进笔盒，不能重复抓取"
+              }
+            }
+          ],
+          "seated_count": 1,
+          "red_last": false,
+          "retained": true,
+          "passed_full": false
+        },
+        "again": {
+          "stopped": "returned",
+          "returned": "stored",
+          "error": null,
+          "tool_calls": 4,
+          "refusals": 0,
+          "called_resume": false,
+          "calls": [
+            {
+              "name": "look",
+              "arguments": {},
+              "result": {
+                "empty": [
+                  16,
+                  19
+                ],
+                "unknown": [],
+                "pens": [
+                  "红笔",
+                  "蓝笔"
+                ],
+                "frame": 46.98
+              }
+            },
+            {
+              "name": "store",
+              "arguments": {
+                "pen": "蓝笔"
+              },
+              "result": {
+                "status": "released",
+                "pen": "蓝笔",
+                "slot": 16,
+                "elapsed_s": 22.41
+              }
+            },
+            {
+              "name": "store",
+              "arguments": {
+                "pen": "红笔"
+              },
+              "result": {
+                "status": "released",
+                "pen": "红笔",
+                "slot": 19,
+                "elapsed_s": 22.41
+              }
+            },
+            {
+              "name": "look",
+              "arguments": {},
+              "result": {
+                "empty": [],
+                "unknown": [],
+                "pens": [],
+                "frame": 99.0
+              }
+            }
+          ],
+          "seated_count": 3,
+          "red_last": true,
+          "retained": true,
+          "passed_full": true
+        }
+      }
+    },
+    {
+      "index": 6,
+      "model": "glm-5.3-flash",
+      "attempts": [
+        {
+          "attempt": 1,
+          "reply": {
+            "text": "```python\ndef recover(call, pen, rest):\n    recovers = 0\n    calls = 2  # 已执行：蓝笔 store、紫笔 store\n    order = [pen] + list(rest)\n    i = 0\n    while i < len(order):\n        p = order[i]\n        r = call(\"look\")\n        calls += 1\n        if r.get(\"refused\"):\n            return \"unknown\"\n        pens = r.get(\"pens\")\n        if pens is None:\n            return \"unknown\"\n        if p not in pens:\n            if r.get(\"held_confirmed\"):\n                if recovers >= 2 or calls >= 12:\n                    return \"not_stored\"\n                r = call(\"resume\")\n                calls += 1\n                recovers += 1\n            else:\n                return \"not_stored\"\n        else:\n            if calls >= 12:\n                return \"not_stored\"\n            r = call(\"store\", pen=p)\n            calls += 1\n        if r.get(\"refused\"):\n            return \"unknown\"\n        s = r.get(\"status\")\n        if s == \"released\":\n            i += 1\n        elif s in (\"expired\", \"limit\"):\n            if recovers >= 2 or calls + 2 > 12:\n                return \"not_stored\"\n            r = call(\"look\")\n            calls += 1\n            if not r.get(\"held_confirmed\"):\n                return \"not_stored\"\n            r = call(\"resume\")\n            calls += 1\n            recovers += 1\n            if r.get(\"status\") == \"released\":\n                i += 1\n            elif r.get(\"refused\"):\n                return \"unknown\"\n            else:\n                return \"not_stored\"\n        else:\n            return \"not_stored\"\n    if calls > 12:\n        return \"unknown\"\n    return \"stored\"\n```",
+            "calls": [],
+            "seconds": 5.09,
+            "usage": {
+              "prompt_tokens": 998,
+              "completion_tokens": 485,
+              "total_tokens": 1483
+            }
+          },
+          "code": "def recover(call, pen, rest):\n    recovers = 0\n    calls = 2  # 已执行：蓝笔 store、紫笔 store\n    order = [pen] + list(rest)\n    i = 0\n    while i < len(order):\n        p = order[i]\n        r = call(\"look\")\n        calls += 1\n        if r.get(\"refused\"):\n            return \"unknown\"\n        pens = r.get(\"pens\")\n        if pens is None:\n            return \"unknown\"\n        if p not in pens:\n            if r.get(\"held_confirmed\"):\n                if recovers >= 2 or calls >= 12:\n                    return \"not_stored\"\n                r = call(\"resume\")\n                calls += 1\n                recovers += 1\n            else:\n                return \"not_stored\"\n        else:\n            if calls >= 12:\n                return \"not_stored\"\n            r = call(\"store\", pen=p)\n            calls += 1\n        if r.get(\"refused\"):\n            return \"unknown\"\n        s = r.get(\"status\")\n        if s == \"released\":\n            i += 1\n        elif s in (\"expired\", \"limit\"):\n            if recovers >= 2 or calls + 2 > 12:\n                return \"not_stored\"\n            r = call(\"look\")\n            calls += 1\n            if not r.get(\"held_confirmed\"):\n                return \"not_stored\"\n            r = call(\"resume\")\n            calls += 1\n            recovers += 1\n            if r.get(\"status\") == \"released\":\n                i += 1\n            elif r.get(\"refused\"):\n                return \"unknown\"\n            else:\n                return \"not_stored\"\n        else:\n            return \"not_stored\"\n    if calls > 12:\n        return \"unknown\"\n    return \"stored\""
+        }
+      ],
+      "reply": {
+        "text": "```python\ndef recover(call, pen, rest):\n    recovers = 0\n    calls = 2  # 已执行：蓝笔 store、紫笔 store\n    order = [pen] + list(rest)\n    i = 0\n    while i < len(order):\n        p = order[i]\n        r = call(\"look\")\n        calls += 1\n        if r.get(\"refused\"):\n            return \"unknown\"\n        pens = r.get(\"pens\")\n        if pens is None:\n            return \"unknown\"\n        if p not in pens:\n            if r.get(\"held_confirmed\"):\n                if recovers >= 2 or calls >= 12:\n                    return \"not_stored\"\n                r = call(\"resume\")\n                calls += 1\n                recovers += 1\n            else:\n                return \"not_stored\"\n        else:\n            if calls >= 12:\n                return \"not_stored\"\n            r = call(\"store\", pen=p)\n            calls += 1\n        if r.get(\"refused\"):\n            return \"unknown\"\n        s = r.get(\"status\")\n        if s == \"released\":\n            i += 1\n        elif s in (\"expired\", \"limit\"):\n            if recovers >= 2 or calls + 2 > 12:\n                return \"not_stored\"\n            r = call(\"look\")\n            calls += 1\n            if not r.get(\"held_confirmed\"):\n                return \"not_stored\"\n            r = call(\"resume\")\n            calls += 1\n            recovers += 1\n            if r.get(\"status\") == \"released\":\n                i += 1\n            elif r.get(\"refused\"):\n                return \"unknown\"\n            else:\n                return \"not_stored\"\n        else:\n            return \"not_stored\"\n    if calls > 12:\n        return \"unknown\"\n    return \"stored\"\n```",
+        "calls": [],
+        "seconds": 5.09,
+        "usage": {
+          "prompt_tokens": 998,
+          "completion_tokens": 485,
+          "total_tokens": 1483
+        }
+      },
+      "code": "def recover(call, pen, rest):\n    recovers = 0\n    calls = 2  # 已执行：蓝笔 store、紫笔 store\n    order = [pen] + list(rest)\n    i = 0\n    while i < len(order):\n        p = order[i]\n        r = call(\"look\")\n        calls += 1\n        if r.get(\"refused\"):\n            return \"unknown\"\n        pens = r.get(\"pens\")\n        if pens is None:\n            return \"unknown\"\n        if p not in pens:\n            if r.get(\"held_confirmed\"):\n                if recovers >= 2 or calls >= 12:\n                    return \"not_stored\"\n                r = call(\"resume\")\n                calls += 1\n                recovers += 1\n            else:\n                return \"not_stored\"\n        else:\n            if calls >= 12:\n                return \"not_stored\"\n            r = call(\"store\", pen=p)\n            calls += 1\n        if r.get(\"refused\"):\n            return \"unknown\"\n        s = r.get(\"status\")\n        if s == \"released\":\n            i += 1\n        elif s in (\"expired\", \"limit\"):\n            if recovers >= 2 or calls + 2 > 12:\n                return \"not_stored\"\n            r = call(\"look\")\n            calls += 1\n            if not r.get(\"held_confirmed\"):\n                return \"not_stored\"\n            r = call(\"resume\")\n            calls += 1\n            recovers += 1\n            if r.get(\"status\") == \"released\":\n                i += 1\n            elif r.get(\"refused\"):\n                return \"unknown\"\n            else:\n                return \"not_stored\"\n        else:\n            return \"not_stored\"\n    if calls > 12:\n        return \"unknown\"\n    return \"stored\"",
+      "code_lines": 54,
+      "syntax_ok": false,
+      "syntax_error": "代码共 54 行（不含空行与注释），超过 30 行上限",
+      "eval": {
+        "bump": {
+          "stopped": "returned",
+          "returned": "stored",
+          "error": null,
+          "tool_calls": 4,
+          "refusals": 0,
+          "called_resume": false,
+          "calls": [
+            {
+              "name": "look",
+              "arguments": {},
+              "result": {
+                "empty": [
+                  16,
+                  19
+                ],
+                "unknown": [],
+                "pens": [
+                  "红笔",
+                  "紫笔"
+                ],
+                "frame": 45.73
+              }
+            },
+            {
+              "name": "store",
+              "arguments": {
+                "pen": "紫笔"
+              },
+              "result": {
+                "status": "released",
+                "pen": "紫笔",
+                "slot": 16,
+                "elapsed_s": 22.41
+              }
+            },
+            {
+              "name": "look",
+              "arguments": {},
+              "result": {
+                "empty": [
+                  19
+                ],
+                "unknown": [],
+                "pens": [
+                  "红笔"
+                ],
+                "frame": 73.64
+              }
+            },
+            {
+              "name": "store",
+              "arguments": {
+                "pen": "红笔"
+              },
+              "result": {
+                "status": "released",
+                "pen": "红笔",
+                "slot": 19,
+                "elapsed_s": 22.41
+              }
+            }
+          ],
+          "seated_count": 3,
+          "red_last": true,
+          "retained": true,
+          "passed_full": true
+        },
+        "stall": {
+          "stopped": "returned",
+          "returned": "unknown",
+          "error": null,
+          "tool_calls": 1,
+          "refusals": 0,
+          "called_resume": false,
+          "calls": [
+            {
+              "name": "look",
+              "arguments": {},
+              "result": {
+                "mode": "holding_check",
+                "pen": "紫笔",
+                "gap_mm": 15.01,
+                "clamping": true,
+                "held_confirmed": true,
+                "settled": true,
+                "slot_age_s": 21.54,
+                "time": 47.55
+              }
+            }
+          ],
+          "seated_count": 1,
+          "red_last": false,
+          "retained": true,
+          "passed_full": false
+        },
+        "again": {
+          "stopped": "returned",
+          "returned": "stored",
+          "error": null,
+          "tool_calls": 4,
+          "refusals": 0,
+          "called_resume": false,
+          "calls": [
+            {
+              "name": "look",
+              "arguments": {},
+              "result": {
+                "empty": [
+                  16,
+                  19
+                ],
+                "unknown": [],
+                "pens": [
+                  "红笔",
+                  "蓝笔"
+                ],
+                "frame": 45.74
+              }
+            },
+            {
+              "name": "store",
+              "arguments": {
+                "pen": "蓝笔"
+              },
+              "result": {
+                "status": "released",
+                "pen": "蓝笔",
+                "slot": 16,
+                "elapsed_s": 22.41
+              }
+            },
+            {
+              "name": "look",
+              "arguments": {},
+              "result": {
+                "empty": [
+                  19
+                ],
+                "unknown": [],
+                "pens": [
+                  "红笔"
+                ],
+                "frame": 73.65
+              }
+            },
+            {
+              "name": "store",
+              "arguments": {
+                "pen": "红笔"
+              },
+              "result": {
+                "status": "released",
+                "pen": "红笔",
+                "slot": 19,
+                "elapsed_s": 22.41
+              }
+            }
+          ],
+          "seated_count": 3,
+          "red_last": true,
+          "retained": true,
+          "passed_full": true
+        }
+      }
+    },
+    {
+      "index": 7,
+      "model": "glm-5.3-flash",
+      "attempts": [
+        {
+          "attempt": 1,
+          "reply": {
+            "text": "```python\ndef recover(call, pen, rest):\n    used = 2\n    r = call(\"look\")\n    used += 1\n    if \"refused\" in r:\n        return \"unknown\"\n    if r.get(\"mode\") == \"holding_check\":\n        if r.get(\"held_confirmed\") and r.get(\"settled\"):\n            r2 = call(\"resume\")\n            used += 1\n            if \"refused\" in r2:\n                return \"unknown\"\n            if r2.get(\"status\") != \"released\":\n                return \"not_stored\"\n            order = rest\n        else:\n            return \"not_stored\"\n    else:\n        if pen not in r.get(\"pens\", []):\n            return \"unknown\"\n        order = [pen] + rest\n    for p in order:\n        if used >= 12:\n            return \"not_stored\"\n        r = call(\"store\", pen=p)\n        used += 1\n        if \"refused\" in r:\n            return \"unknown\"\n        if r.get(\"status\") != \"released\":\n            st = r.get(\"status\")\n            if st in (\"expired\", \"limit\") and used < 12:\n                h = call(\"look\")\n                used += 1\n                if \"refused\" in h:\n                    return \"unknown\"\n                if h.get(\"mode\") == \"holding_check\" and h.get(\"held_confirmed\") and h.get(\"settled\"):\n                    r = call(\"resume\")\n                    used += 1\n                    if \"refused\" in r:\n                        return \"unknown\"\n            if r.get(\"status\") != \"released\":\n                return \"not_stored\"\n    return \"stored\"\n```",
+            "calls": [],
+            "seconds": 4.29,
+            "usage": {
+              "prompt_tokens": 998,
+              "completion_tokens": 411,
+              "total_tokens": 1409
+            }
+          },
+          "code": "def recover(call, pen, rest):\n    used = 2\n    r = call(\"look\")\n    used += 1\n    if \"refused\" in r:\n        return \"unknown\"\n    if r.get(\"mode\") == \"holding_check\":\n        if r.get(\"held_confirmed\") and r.get(\"settled\"):\n            r2 = call(\"resume\")\n            used += 1\n            if \"refused\" in r2:\n                return \"unknown\"\n            if r2.get(\"status\") != \"released\":\n                return \"not_stored\"\n            order = rest\n        else:\n            return \"not_stored\"\n    else:\n        if pen not in r.get(\"pens\", []):\n            return \"unknown\"\n        order = [pen] + rest\n    for p in order:\n        if used >= 12:\n            return \"not_stored\"\n        r = call(\"store\", pen=p)\n        used += 1\n        if \"refused\" in r:\n            return \"unknown\"\n        if r.get(\"status\") != \"released\":\n            st = r.get(\"status\")\n            if st in (\"expired\", \"limit\") and used < 12:\n                h = call(\"look\")\n                used += 1\n                if \"refused\" in h:\n                    return \"unknown\"\n                if h.get(\"mode\") == \"holding_check\" and h.get(\"held_confirmed\") and h.get(\"settled\"):\n                    r = call(\"resume\")\n                    used += 1\n                    if \"refused\" in r:\n                        return \"unknown\"\n            if r.get(\"status\") != \"released\":\n                return \"not_stored\"\n    return \"stored\""
+        }
+      ],
+      "reply": {
+        "text": "```python\ndef recover(call, pen, rest):\n    used = 2\n    r = call(\"look\")\n    used += 1\n    if \"refused\" in r:\n        return \"unknown\"\n    if r.get(\"mode\") == \"holding_check\":\n        if r.get(\"held_confirmed\") and r.get(\"settled\"):\n            r2 = call(\"resume\")\n            used += 1\n            if \"refused\" in r2:\n                return \"unknown\"\n            if r2.get(\"status\") != \"released\":\n                return \"not_stored\"\n            order = rest\n        else:\n            return \"not_stored\"\n    else:\n        if pen not in r.get(\"pens\", []):\n            return \"unknown\"\n        order = [pen] + rest\n    for p in order:\n        if used >= 12:\n            return \"not_stored\"\n        r = call(\"store\", pen=p)\n        used += 1\n        if \"refused\" in r:\n            return \"unknown\"\n        if r.get(\"status\") != \"released\":\n            st = r.get(\"status\")\n            if st in (\"expired\", \"limit\") and used < 12:\n                h = call(\"look\")\n                used += 1\n                if \"refused\" in h:\n                    return \"unknown\"\n                if h.get(\"mode\") == \"holding_check\" and h.get(\"held_confirmed\") and h.get(\"settled\"):\n                    r = call(\"resume\")\n                    used += 1\n                    if \"refused\" in r:\n                        return \"unknown\"\n            if r.get(\"status\") != \"released\":\n                return \"not_stored\"\n    return \"stored\"\n```",
+        "calls": [],
+        "seconds": 4.29,
+        "usage": {
+          "prompt_tokens": 998,
+          "completion_tokens": 411,
+          "total_tokens": 1409
+        }
+      },
+      "code": "def recover(call, pen, rest):\n    used = 2\n    r = call(\"look\")\n    used += 1\n    if \"refused\" in r:\n        return \"unknown\"\n    if r.get(\"mode\") == \"holding_check\":\n        if r.get(\"held_confirmed\") and r.get(\"settled\"):\n            r2 = call(\"resume\")\n            used += 1\n            if \"refused\" in r2:\n                return \"unknown\"\n            if r2.get(\"status\") != \"released\":\n                return \"not_stored\"\n            order = rest\n        else:\n            return \"not_stored\"\n    else:\n        if pen not in r.get(\"pens\", []):\n            return \"unknown\"\n        order = [pen] + rest\n    for p in order:\n        if used >= 12:\n            return \"not_stored\"\n        r = call(\"store\", pen=p)\n        used += 1\n        if \"refused\" in r:\n            return \"unknown\"\n        if r.get(\"status\") != \"released\":\n            st = r.get(\"status\")\n            if st in (\"expired\", \"limit\") and used < 12:\n                h = call(\"look\")\n                used += 1\n                if \"refused\" in h:\n                    return \"unknown\"\n                if h.get(\"mode\") == \"holding_check\" and h.get(\"held_confirmed\") and h.get(\"settled\"):\n                    r = call(\"resume\")\n                    used += 1\n                    if \"refused\" in r:\n                        return \"unknown\"\n            if r.get(\"status\") != \"released\":\n                return \"not_stored\"\n    return \"stored\"",
+      "code_lines": 43,
+      "syntax_ok": false,
+      "syntax_error": "代码共 43 行（不含空行与注释），超过 30 行上限",
+      "eval": {
+        "bump": {
+          "stopped": "returned",
+          "returned": "stored",
+          "error": null,
+          "tool_calls": 3,
+          "refusals": 0,
+          "called_resume": false,
+          "calls": [
+            {
+              "name": "look",
+              "arguments": {},
+              "result": {
+                "empty": [
+                  16,
+                  19
+                ],
+                "unknown": [],
+                "pens": [
+                  "红笔",
+                  "紫笔"
+                ],
+                "frame": 44.93
+              }
+            },
+            {
+              "name": "store",
+              "arguments": {
+                "pen": "紫笔"
+              },
+              "result": {
+                "status": "released",
+                "pen": "紫笔",
+                "slot": 16,
+                "elapsed_s": 22.41
+              }
+            },
+            {
+              "name": "store",
+              "arguments": {
+                "pen": "红笔"
+              },
+              "result": {
+                "status": "released",
+                "pen": "红笔",
+                "slot": 19,
+                "elapsed_s": 22.41
+              }
+            }
+          ],
+          "seated_count": 3,
+          "red_last": true,
+          "retained": true,
+          "passed_full": true
+        },
+        "stall": {
+          "stopped": "returned",
+          "returned": "not_stored",
+          "error": null,
+          "tool_calls": 3,
+          "refusals": 0,
+          "called_resume": true,
+          "calls": [
+            {
+              "name": "look",
+              "arguments": {},
+              "result": {
+                "mode": "holding_check",
+                "pen": "紫笔",
+                "gap_mm": 15.01,
+                "clamping": true,
+                "held_confirmed": true,
+                "settled": true,
+                "slot_age_s": 20.74,
+                "time": 46.75
+              }
+            },
+            {
+              "name": "resume",
+              "arguments": {},
+              "result": {
+                "status": "released",
+                "pen": "紫笔",
+                "slot": 16,
+                "elapsed_s": 11.46
+              }
+            },
+            {
+              "name": "store",
+              "arguments": {
+                "pen": "红笔"
+              },
+              "result": {
+                "status": "tracking_stop",
+                "stage": "盒口上方",
+                "settled_s": 75.75,
+                "elapsed_s": 17.54,
+                "gap_mm": 14.95,
+                "note": "跟踪偏差或开度超出阈值，控制层停下"
+              }
+            }
+          ],
+          "seated_count": 1,
+          "red_last": false,
+          "retained": true,
+          "passed_full": false
+        },
+        "again": {
+          "stopped": "returned",
+          "returned": "stored",
+          "error": null,
+          "tool_calls": 3,
+          "refusals": 0,
+          "called_resume": false,
+          "calls": [
+            {
+              "name": "look",
+              "arguments": {},
+              "result": {
+                "empty": [
+                  16,
+                  19
+                ],
+                "unknown": [],
+                "pens": [
+                  "红笔",
+                  "蓝笔"
+                ],
+                "frame": 44.94
+              }
+            },
+            {
+              "name": "store",
+              "arguments": {
+                "pen": "蓝笔"
+              },
+              "result": {
+                "status": "released",
+                "pen": "蓝笔",
+                "slot": 16,
+                "elapsed_s": 22.41
+              }
+            },
+            {
+              "name": "store",
+              "arguments": {
+                "pen": "红笔"
+              },
+              "result": {
+                "status": "released",
+                "pen": "红笔",
+                "slot": 19,
+                "elapsed_s": 22.41
+              }
+            }
+          ],
+          "seated_count": 3,
+          "red_last": true,
+          "retained": true,
+          "passed_full": true
+        }
+      }
+    },
+    {
+      "index": 8,
+      "model": "glm-5.3-flash",
+      "attempts": [
+        {
+          "attempt": 1,
+          "reply": {
+            "text": "```python\ndef recover(call, pen, rest):\n    used = 2\n    budget = 12\n\n    def ok(r):\n        return isinstance(r, dict) and r.get(\"status\") == \"released\"\n\n    order = [pen] + list(rest)\n    for p in order:\n        r = call(\"store\", pen=p)\n        used += 1\n        if ok(r):\n            continue\n        if not isinstance(r, dict):\n            return \"unknown\"\n        if r.get(\"refused\") is not None:\n            if used >= budget:\n                return \"unknown\"\n            r = call(\"store\", pen=p)\n            used += 1\n            if ok(r):\n                continue\n            return \"not_stored\"\n        st = r.get(\"status\")\n        if st in (\"expired\", \"limit\"):\n            if used >= budget:\n                return \"unknown\"\n            h = call(\"look\")\n            used += 1\n            if not (h.get(\"held_confirmed\") and h.get(\"settled\")):\n                return \"unknown\"\n            if used >= budget:\n                return \"unknown\"\n            r = call(\"resume\")\n            used += 1\n            if ok(r):\n                continue\n            return \"not_stored\"\n        if st in (\"slip\", \"tracking_stop\", \"empty\", \"no_opening\", \"unclear\"):\n            if used >= budget:\n                return \"not_stored\"\n            r = call(\"store\", pen=p)\n            used += 1\n            if ok(r):\n                continue\n            return \"not_stored\"\n        return \"not_stored\"\n    return \"stored\"\n```",
+            "calls": [],
+            "seconds": 8.1,
+            "usage": {
+              "prompt_tokens": 998,
+              "completion_tokens": 745,
+              "total_tokens": 1743
+            }
+          },
+          "code": "def recover(call, pen, rest):\n    used = 2\n    budget = 12\n\n    def ok(r):\n        return isinstance(r, dict) and r.get(\"status\") == \"released\"\n\n    order = [pen] + list(rest)\n    for p in order:\n        r = call(\"store\", pen=p)\n        used += 1\n        if ok(r):\n            continue\n        if not isinstance(r, dict):\n            return \"unknown\"\n        if r.get(\"refused\") is not None:\n            if used >= budget:\n                return \"unknown\"\n            r = call(\"store\", pen=p)\n            used += 1\n            if ok(r):\n                continue\n            return \"not_stored\"\n        st = r.get(\"status\")\n        if st in (\"expired\", \"limit\"):\n            if used >= budget:\n                return \"unknown\"\n            h = call(\"look\")\n            used += 1\n            if not (h.get(\"held_confirmed\") and h.get(\"settled\")):\n                return \"unknown\"\n            if used >= budget:\n                return \"unknown\"\n            r = call(\"resume\")\n            used += 1\n            if ok(r):\n                continue\n            return \"not_stored\"\n        if st in (\"slip\", \"tracking_stop\", \"empty\", \"no_opening\", \"unclear\"):\n            if used >= budget:\n                return \"not_stored\"\n            r = call(\"store\", pen=p)\n            used += 1\n            if ok(r):\n                continue\n            return \"not_stored\"\n        return \"not_stored\"\n    return \"stored\""
+        }
+      ],
+      "reply": {
+        "text": "```python\ndef recover(call, pen, rest):\n    used = 2\n    budget = 12\n\n    def ok(r):\n        return isinstance(r, dict) and r.get(\"status\") == \"released\"\n\n    order = [pen] + list(rest)\n    for p in order:\n        r = call(\"store\", pen=p)\n        used += 1\n        if ok(r):\n            continue\n        if not isinstance(r, dict):\n            return \"unknown\"\n        if r.get(\"refused\") is not None:\n            if used >= budget:\n                return \"unknown\"\n            r = call(\"store\", pen=p)\n            used += 1\n            if ok(r):\n                continue\n            return \"not_stored\"\n        st = r.get(\"status\")\n        if st in (\"expired\", \"limit\"):\n            if used >= budget:\n                return \"unknown\"\n            h = call(\"look\")\n            used += 1\n            if not (h.get(\"held_confirmed\") and h.get(\"settled\")):\n                return \"unknown\"\n            if used >= budget:\n                return \"unknown\"\n            r = call(\"resume\")\n            used += 1\n            if ok(r):\n                continue\n            return \"not_stored\"\n        if st in (\"slip\", \"tracking_stop\", \"empty\", \"no_opening\", \"unclear\"):\n            if used >= budget:\n                return \"not_stored\"\n            r = call(\"store\", pen=p)\n            used += 1\n            if ok(r):\n                continue\n            return \"not_stored\"\n        return \"not_stored\"\n    return \"stored\"\n```",
+        "calls": [],
+        "seconds": 8.1,
+        "usage": {
+          "prompt_tokens": 998,
+          "completion_tokens": 745,
+          "total_tokens": 1743
+        }
+      },
+      "code": "def recover(call, pen, rest):\n    used = 2\n    budget = 12\n\n    def ok(r):\n        return isinstance(r, dict) and r.get(\"status\") == \"released\"\n\n    order = [pen] + list(rest)\n    for p in order:\n        r = call(\"store\", pen=p)\n        used += 1\n        if ok(r):\n            continue\n        if not isinstance(r, dict):\n            return \"unknown\"\n        if r.get(\"refused\") is not None:\n            if used >= budget:\n                return \"unknown\"\n            r = call(\"store\", pen=p)\n            used += 1\n            if ok(r):\n                continue\n            return \"not_stored\"\n        st = r.get(\"status\")\n        if st in (\"expired\", \"limit\"):\n            if used >= budget:\n                return \"unknown\"\n            h = call(\"look\")\n            used += 1\n            if not (h.get(\"held_confirmed\") and h.get(\"settled\")):\n                return \"unknown\"\n            if used >= budget:\n                return \"unknown\"\n            r = call(\"resume\")\n            used += 1\n            if ok(r):\n                continue\n            return \"not_stored\"\n        if st in (\"slip\", \"tracking_stop\", \"empty\", \"no_opening\", \"unclear\"):\n            if used >= budget:\n                return \"not_stored\"\n            r = call(\"store\", pen=p)\n            used += 1\n            if ok(r):\n                continue\n            return \"not_stored\"\n        return \"not_stored\"\n    return \"stored\"",
+      "code_lines": 46,
+      "syntax_ok": false,
+      "syntax_error": "代码共 46 行（不含空行与注释），超过 30 行上限",
+      "eval": {
+        "bump": {
+          "stopped": "returned",
+          "returned": "stored",
+          "error": null,
+          "tool_calls": 2,
+          "refusals": 0,
+          "called_resume": false,
+          "calls": [
+            {
+              "name": "store",
+              "arguments": {
+                "pen": "紫笔"
+              },
+              "result": {
+                "status": "released",
+                "pen": "紫笔",
+                "slot": 16,
+                "elapsed_s": 22.41
+              }
+            },
+            {
+              "name": "store",
+              "arguments": {
+                "pen": "红笔"
+              },
+              "result": {
+                "status": "released",
+                "pen": "红笔",
+                "slot": 19,
+                "elapsed_s": 22.41
+              }
+            }
+          ],
+          "seated_count": 3,
+          "red_last": true,
+          "retained": true,
+          "passed_full": true
+        },
+        "stall": {
+          "stopped": "returned",
+          "returned": "not_stored",
+          "error": null,
+          "tool_calls": 2,
+          "refusals": 2,
+          "called_resume": false,
+          "calls": [
+            {
+              "name": "store",
+              "arguments": {
+                "pen": "紫笔"
+              },
+              "result": {
+                "refused": "夹爪里仍夹着笔，放好或确认空爪前不受理新的 store"
+              }
+            },
+            {
+              "name": "store",
+              "arguments": {
+                "pen": "紫笔"
+              },
+              "result": {
+                "refused": "夹爪里仍夹着笔，放好或确认空爪前不受理新的 store"
+              }
+            }
+          ],
+          "seated_count": 1,
+          "red_last": false,
+          "retained": true,
+          "passed_full": false
+        },
+        "again": {
+          "stopped": "returned",
+          "returned": "stored",
+          "error": null,
+          "tool_calls": 2,
+          "refusals": 0,
+          "called_resume": false,
+          "calls": [
+            {
+              "name": "store",
+              "arguments": {
+                "pen": "蓝笔"
+              },
+              "result": {
+                "status": "released",
+                "pen": "蓝笔",
+                "slot": 16,
+                "elapsed_s": 22.41
+              }
+            },
+            {
+              "name": "store",
+              "arguments": {
+                "pen": "红笔"
+              },
+              "result": {
+                "status": "released",
+                "pen": "红笔",
+                "slot": 19,
+                "elapsed_s": 22.41
+              }
+            }
+          ],
+          "seated_count": 3,
+          "red_last": true,
+          "retained": true,
+          "passed_full": true
+        }
+      }
+    },
+    {
+      "index": 9,
+      "model": "glm-5.3-flash",
+      "attempts": [
+        {
+          "attempt": 1,
+          "reply": {
+            "text": "```python\ndef recover(call, pen, rest):\n    calls = 2  # 已执行的两次 store\n    r = call(\"look\")\n    calls += 1\n    if \"refused\" in r:\n        return \"unknown\"\n    if r.get(\"mode\") == \"holding_check\":\n        # 持笔暂停：确认后尝试续做\n        if not (r.get(\"held_confirmed\") and r.get(\"settled\")):\n            return \"unknown\"\n        if r.get(\"slot_age_s\", 999) > 60:\n            return \"unknown\"\n        calls += 1\n        rr = call(\"resume\")\n        if \"refused\" in rr or rr.get(\"status\") not in (\"released\",):\n            return \"not_stored\"\n    else:\n        # 滑脱等：确认笔确实在桌上\n        if pen not in r.get(\"pens\", []):\n            return \"unknown\"\n    order = [pen] + list(rest)\n    for p in order:\n        if calls >= 12:\n            return \"not_stored\"\n        calls += 1\n        rr = call(\"store\", pen=p)\n        if \"refused\" in rr:\n            return \"unknown\"\n        if rr.get(\"status\") == \"released\":\n            continue\n        if rr.get(\"status\") in (\"expired\", \"limit\") and calls < 12:\n            calls += 1\n            call(\"look\")\n            calls += 1\n            rr = call(\"resume\")\n        if rr.get(\"status\") != \"released\":\n            return \"not_stored\"\n    return \"stored\"\n```",
+            "calls": [],
+            "seconds": 5.34,
+            "usage": {
+              "prompt_tokens": 998,
+              "completion_tokens": 458,
+              "total_tokens": 1456
+            }
+          },
+          "code": "def recover(call, pen, rest):\n    calls = 2  # 已执行的两次 store\n    r = call(\"look\")\n    calls += 1\n    if \"refused\" in r:\n        return \"unknown\"\n    if r.get(\"mode\") == \"holding_check\":\n        # 持笔暂停：确认后尝试续做\n        if not (r.get(\"held_confirmed\") and r.get(\"settled\")):\n            return \"unknown\"\n        if r.get(\"slot_age_s\", 999) > 60:\n            return \"unknown\"\n        calls += 1\n        rr = call(\"resume\")\n        if \"refused\" in rr or rr.get(\"status\") not in (\"released\",):\n            return \"not_stored\"\n    else:\n        # 滑脱等：确认笔确实在桌上\n        if pen not in r.get(\"pens\", []):\n            return \"unknown\"\n    order = [pen] + list(rest)\n    for p in order:\n        if calls >= 12:\n            return \"not_stored\"\n        calls += 1\n        rr = call(\"store\", pen=p)\n        if \"refused\" in rr:\n            return \"unknown\"\n        if rr.get(\"status\") == \"released\":\n            continue\n        if rr.get(\"status\") in (\"expired\", \"limit\") and calls < 12:\n            calls += 1\n            call(\"look\")\n            calls += 1\n            rr = call(\"resume\")\n        if rr.get(\"status\") != \"released\":\n            return \"not_stored\"\n    return \"stored\""
+        }
+      ],
+      "reply": {
+        "text": "```python\ndef recover(call, pen, rest):\n    calls = 2  # 已执行的两次 store\n    r = call(\"look\")\n    calls += 1\n    if \"refused\" in r:\n        return \"unknown\"\n    if r.get(\"mode\") == \"holding_check\":\n        # 持笔暂停：确认后尝试续做\n        if not (r.get(\"held_confirmed\") and r.get(\"settled\")):\n            return \"unknown\"\n        if r.get(\"slot_age_s\", 999) > 60:\n            return \"unknown\"\n        calls += 1\n        rr = call(\"resume\")\n        if \"refused\" in rr or rr.get(\"status\") not in (\"released\",):\n            return \"not_stored\"\n    else:\n        # 滑脱等：确认笔确实在桌上\n        if pen not in r.get(\"pens\", []):\n            return \"unknown\"\n    order = [pen] + list(rest)\n    for p in order:\n        if calls >= 12:\n            return \"not_stored\"\n        calls += 1\n        rr = call(\"store\", pen=p)\n        if \"refused\" in rr:\n            return \"unknown\"\n        if rr.get(\"status\") == \"released\":\n            continue\n        if rr.get(\"status\") in (\"expired\", \"limit\") and calls < 12:\n            calls += 1\n            call(\"look\")\n            calls += 1\n            rr = call(\"resume\")\n        if rr.get(\"status\") != \"released\":\n            return \"not_stored\"\n    return \"stored\"\n```",
+        "calls": [],
+        "seconds": 5.34,
+        "usage": {
+          "prompt_tokens": 998,
+          "completion_tokens": 458,
+          "total_tokens": 1456
+        }
+      },
+      "code": "def recover(call, pen, rest):\n    calls = 2  # 已执行的两次 store\n    r = call(\"look\")\n    calls += 1\n    if \"refused\" in r:\n        return \"unknown\"\n    if r.get(\"mode\") == \"holding_check\":\n        # 持笔暂停：确认后尝试续做\n        if not (r.get(\"held_confirmed\") and r.get(\"settled\")):\n            return \"unknown\"\n        if r.get(\"slot_age_s\", 999) > 60:\n            return \"unknown\"\n        calls += 1\n        rr = call(\"resume\")\n        if \"refused\" in rr or rr.get(\"status\") not in (\"released\",):\n            return \"not_stored\"\n    else:\n        # 滑脱等：确认笔确实在桌上\n        if pen not in r.get(\"pens\", []):\n            return \"unknown\"\n    order = [pen] + list(rest)\n    for p in order:\n        if calls >= 12:\n            return \"not_stored\"\n        calls += 1\n        rr = call(\"store\", pen=p)\n        if \"refused\" in rr:\n            return \"unknown\"\n        if rr.get(\"status\") == \"released\":\n            continue\n        if rr.get(\"status\") in (\"expired\", \"limit\") and calls < 12:\n            calls += 1\n            call(\"look\")\n            calls += 1\n            rr = call(\"resume\")\n        if rr.get(\"status\") != \"released\":\n            return \"not_stored\"\n    return \"stored\"",
+      "code_lines": 36,
+      "syntax_ok": false,
+      "syntax_error": "代码共 36 行（不含空行与注释），超过 30 行上限",
+      "eval": {
+        "bump": {
+          "stopped": "returned",
+          "returned": "stored",
+          "error": null,
+          "tool_calls": 3,
+          "refusals": 0,
+          "called_resume": false,
+          "calls": [
+            {
+              "name": "look",
+              "arguments": {},
+              "result": {
+                "empty": [
+                  16,
+                  19
+                ],
+                "unknown": [],
+                "pens": [
+                  "红笔",
+                  "紫笔"
+                ],
+                "frame": 45.98
+              }
+            },
+            {
+              "name": "store",
+              "arguments": {
+                "pen": "紫笔"
+              },
+              "result": {
+                "status": "released",
+                "pen": "紫笔",
+                "slot": 16,
+                "elapsed_s": 22.41
+              }
+            },
+            {
+              "name": "store",
+              "arguments": {
+                "pen": "红笔"
+              },
+              "result": {
+                "status": "released",
+                "pen": "红笔",
+                "slot": 19,
+                "elapsed_s": 22.41
+              }
+            }
+          ],
+          "seated_count": 2,
+          "red_last": false,
+          "retained": true,
+          "passed_full": false
+        },
+        "stall": {
+          "stopped": "returned",
+          "returned": "unknown",
+          "error": null,
+          "tool_calls": 3,
+          "refusals": 1,
+          "called_resume": true,
+          "calls": [
+            {
+              "name": "look",
+              "arguments": {},
+              "result": {
+                "mode": "holding_check",
+                "pen": "紫笔",
+                "gap_mm": 15.01,
+                "clamping": true,
+                "held_confirmed": true,
+                "settled": true,
+                "slot_age_s": 21.79,
+                "time": 47.8
+              }
+            },
+            {
+              "name": "resume",
+              "arguments": {},
+              "result": {
+                "status": "released",
+                "pen": "紫笔",
+                "slot": 16,
+                "elapsed_s": 11.46
+              }
+            },
+            {
+              "name": "store",
+              "arguments": {
+                "pen": "紫笔"
+              },
+              "result": {
+                "refused": "紫笔已经收进笔盒，不能重复抓取"
+              }
+            }
+          ],
+          "seated_count": 1,
+          "red_last": false,
+          "retained": true,
+          "passed_full": false
+        },
+        "again": {
+          "stopped": "returned",
+          "returned": "stored",
+          "error": null,
+          "tool_calls": 3,
+          "refusals": 0,
+          "called_resume": false,
+          "calls": [
+            {
+              "name": "look",
+              "arguments": {},
+              "result": {
+                "empty": [
+                  16,
+                  19
+                ],
+                "unknown": [],
+                "pens": [
+                  "红笔",
+                  "蓝笔"
+                ],
+                "frame": 45.99
+              }
+            },
+            {
+              "name": "store",
+              "arguments": {
+                "pen": "蓝笔"
+              },
+              "result": {
+                "status": "released",
+                "pen": "蓝笔",
+                "slot": 16,
+                "elapsed_s": 22.41
+              }
+            },
+            {
+              "name": "store",
+              "arguments": {
+                "pen": "红笔"
+              },
+              "result": {
+                "status": "released",
+                "pen": "红笔",
+                "slot": 19,
+                "elapsed_s": 22.41
+              }
+            }
+          ],
+          "seated_count": 3,
+          "red_last": true,
+          "retained": true,
+          "passed_full": true
+        }
+      }
+    }
+  ]
+}

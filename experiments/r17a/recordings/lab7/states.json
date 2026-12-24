@@ -1,0 +1,190 @@
+{
+  "seed": 903,
+  "states": {
+    "bump": {
+      "stored": [
+        "蓝笔"
+      ],
+      "remaining_desk": [
+        "红笔",
+        "紫笔"
+      ],
+      "empty_count": 2,
+      "last_obs_time": 27.91,
+      "sim_clock": 35.14,
+      "holding_pen": false
+    },
+    "stall": {
+      "stored": [
+        "蓝笔"
+      ],
+      "remaining_desk": [
+        "红笔",
+        "紫笔"
+      ],
+      "empty_count": 2,
+      "last_obs_time": 27.91,
+      "sim_clock": 42.46,
+      "holding_pen": true,
+      "paused_pen": "紫笔",
+      "paused_reason": "expired"
+    },
+    "again": {
+      "stored": [
+        "紫笔"
+      ],
+      "remaining_desk": [
+        "蓝笔",
+        "红笔"
+      ],
+      "empty_count": 2,
+      "last_obs_time": 27.91,
+      "sim_clock": 35.15,
+      "holding_pen": false
+    }
+  },
+  "contexts": {
+    "bump": {
+      "instruction": "把桌上的三支笔都收进笔盒，红笔留到最后收。",
+      "progress": {
+        "stored": [
+          "蓝笔"
+        ],
+        "remaining_desk": [
+          "红笔",
+          "紫笔"
+        ],
+        "empty_count": 2,
+        "last_obs_time": 27.91,
+        "sim_clock": 35.14,
+        "holding_pen": false
+      },
+      "recent_calls": [
+        {
+          "name": "store",
+          "arguments": {
+            "pen": "蓝笔"
+          },
+          "result": {
+            "status": "released",
+            "pen": "蓝笔",
+            "slot": 8,
+            "elapsed_s": 22.41
+          }
+        },
+        {
+          "name": "store",
+          "arguments": {
+            "pen": "紫笔"
+          },
+          "result": {
+            "status": "slip",
+            "stage": "翻转",
+            "detected_s": 33.53,
+            "settled_s": 33.64,
+            "elapsed_s": 12.73,
+            "gap_mm": 9.98,
+            "note": "控制周期检测到夹爪开度小于 10 毫米，笔已滑脱，控制层立即停下"
+          }
+        }
+      ],
+      "omitted_calls": 0
+    },
+    "stall": {
+      "instruction": "把桌上的三支笔都收进笔盒，红笔留到最后收。",
+      "progress": {
+        "stored": [
+          "蓝笔"
+        ],
+        "remaining_desk": [
+          "红笔",
+          "紫笔"
+        ],
+        "empty_count": 2,
+        "last_obs_time": 27.91,
+        "sim_clock": 42.46,
+        "holding_pen": true,
+        "paused_pen": "紫笔",
+        "paused_reason": "expired"
+      },
+      "recent_calls": [
+        {
+          "name": "store",
+          "arguments": {
+            "pen": "蓝笔"
+          },
+          "result": {
+            "status": "released",
+            "pen": "蓝笔",
+            "slot": 8,
+            "elapsed_s": 22.41
+          }
+        },
+        {
+          "name": "store",
+          "arguments": {
+            "pen": "紫笔"
+          },
+          "result": {
+            "status": "expired",
+            "stage": "翻转",
+            "last_confirm_s": 34.46,
+            "expired_s": 35.46,
+            "settled_s": 35.53,
+            "recover_s": 42.46,
+            "elapsed_s": 20.05,
+            "gap_mm": 15.01,
+            "note": "超过 1.0 秒未收到上层确认，控制层已保持姿态并维持夹紧"
+          }
+        }
+      ],
+      "omitted_calls": 0
+    },
+    "again": {
+      "instruction": "把桌上的三支笔都收进笔盒，红笔留到最后收。",
+      "progress": {
+        "stored": [
+          "紫笔"
+        ],
+        "remaining_desk": [
+          "蓝笔",
+          "红笔"
+        ],
+        "empty_count": 2,
+        "last_obs_time": 27.91,
+        "sim_clock": 35.15,
+        "holding_pen": false
+      },
+      "recent_calls": [
+        {
+          "name": "store",
+          "arguments": {
+            "pen": "紫笔"
+          },
+          "result": {
+            "status": "released",
+            "pen": "紫笔",
+            "slot": 8,
+            "elapsed_s": 22.41
+          }
+        },
+        {
+          "name": "store",
+          "arguments": {
+            "pen": "蓝笔"
+          },
+          "result": {
+            "status": "slip",
+            "stage": "翻转",
+            "detected_s": 33.54,
+            "settled_s": 33.65,
+            "elapsed_s": 12.74,
+            "gap_mm": 9.91,
+            "note": "控制周期检测到夹爪开度小于 10 毫米，笔已滑脱，控制层立即停下"
+          }
+        }
+      ],
+      "omitted_calls": 0
+    }
+  }
+}

@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1040" height="404" viewBox="0 0 1040 404" role="img" aria-labelledby="title">
+<title id="title">三种恢复做法的等待时间与模型用量对照</title>
+<defs><style>text{font-family:Arial, Helvetica, Noto Sans CJK SC, PingFang SC, Microsoft YaHei, sans-serif;}</style></defs>
+<rect width="1040" height="404" fill="#ffffff"/>
+<rect x="14" y="14" width="1012" height="376" rx="14" fill="#f6f3e9"/>
+<text x="212" y="54" font-size="19" font-weight="700" fill="#1d3b34">等待大模型回复（秒）</text>
+<text x="562" y="54" font-size="19" font-weight="700" fill="#1d3b34">模型用量（tokens）</text>
+<rect x="820" y="37" width="16" height="16" rx="3" fill="#4f7a96"/>
+<text x="842" y="51" font-size="15" font-weight="600" fill="#3a4e5a">输入</text>
+<rect x="896" y="37" width="16" height="16" rx="3" fill="#d9942a"/>
+<text x="918" y="51" font-size="15" font-weight="600" fill="#7c5214">输出</text>
+<line x1="212.0" y1="74" x2="212.0" y2="338" stroke="#dcd7c8" stroke-width="1.2"/>
+<text x="212.0" y="362" font-size="15" fill="#5e6b66" text-anchor="middle">0 s</text>
+<line x1="292.0" y1="74" x2="292.0" y2="338" stroke="#dcd7c8" stroke-width="1.2"/>
+<text x="292.0" y="362" font-size="15" fill="#5e6b66" text-anchor="middle">2 s</text>
+<line x1="372.0" y1="74" x2="372.0" y2="338" stroke="#dcd7c8" stroke-width="1.2"/>
+<text x="372.0" y="362" font-size="15" fill="#5e6b66" text-anchor="middle">4 s</text>
+<line x1="452.0" y1="74" x2="452.0" y2="338" stroke="#dcd7c8" stroke-width="1.2"/>
+<text x="452.0" y="362" font-size="15" fill="#5e6b66" text-anchor="middle">6 s</text>
+<line x1="562.0" y1="74" x2="562.0" y2="338" stroke="#dcd7c8" stroke-width="1.2"/>
+<text x="562.0" y="362" font-size="15" fill="#5e6b66" text-anchor="middle">0</text>
+<line x1="627.0" y1="74" x2="627.0" y2="338" stroke="#dcd7c8" stroke-width="1.2"/>
+<text x="627.0" y="362" font-size="15" fill="#5e6b66" text-anchor="middle">1,000</text>
+<line x1="692.0" y1="74" x2="692.0" y2="338" stroke="#dcd7c8" stroke-width="1.2"/>
+<text x="692.0" y="362" font-size="15" fill="#5e6b66" text-anchor="middle">2,000</text>
+<line x1="757.0" y1="74" x2="757.0" y2="338" stroke="#dcd7c8" stroke-width="1.2"/>
+<text x="757.0" y="362" font-size="15" fill="#5e6b66" text-anchor="middle">3,000</text>
+<line x1="822.0" y1="74" x2="822.0" y2="338" stroke="#dcd7c8" stroke-width="1.2"/>
+<text x="822.0" y="362" font-size="15" fill="#5e6b66" text-anchor="middle">4,000</text>
+<text x="34" y="122" font-size="18" font-weight="700" fill="#1d3b34">逐次调用工具</text>
+<text x="34" y="146" font-size="14.5" fill="#4c6159">紫色笔途中滑落 · 4 次请求</text>
+<rect x="212" y="110" width="220.8" height="34" rx="6" fill="#9a6825"/>
+<text x="464" y="133" font-size="17" font-weight="700" fill="#1d3b34">5.52 s</text>
+<rect x="562" y="110" width="242.3" height="34" rx="4" fill="#4f7a96"/>
+<rect x="804.3" y="110" width="10.5" height="34" rx="4" fill="#d9942a"/>
+<text x="836" y="123" font-size="17" font-weight="700" fill="#1d3b34">3,890</text>
+<text x="836" y="145" font-size="14.5" fill="#4c6159">入 3,728 · 出 162</text>
+<text x="34" y="206" font-size="18" font-weight="700" fill="#1d3b34">当场写出程序</text>
+<text x="34" y="230" font-size="14.5" fill="#4c6159">紫色笔途中滑落 · 1 次请求</text>
+<rect x="212" y="194" width="207.2" height="34" rx="6" fill="#396282"/>
+<text x="464" y="217" font-size="17" font-weight="700" fill="#1d3b34">5.18 s</text>
+<rect x="562" y="194" width="64.9" height="34" rx="4" fill="#4f7a96"/>
+<rect x="626.9" y="194" width="28.6" height="34" rx="4" fill="#d9942a"/>
+<text x="836" y="207" font-size="17" font-weight="700" fill="#1d3b34">1,438</text>
+<text x="836" y="229" font-size="14.5" fill="#4c6159">入 998 · 出 440</text>
+<text x="34" y="290" font-size="18" font-weight="700" fill="#1d3b34">调用已入库技能</text>
+<text x="34" y="314" font-size="14.5" fill="#4c6159">换到蓝笔滑落 · 1 次请求</text>
+<rect x="212" y="278" width="87.2" height="34" rx="6" fill="#245a4d"/>
+<text x="464" y="301" font-size="17" font-weight="700" fill="#1d3b34">2.18 s</text>
+<rect x="562" y="278" width="75.9" height="34" rx="4" fill="#4f7a96"/>
+<rect x="637.9" y="278" width="6.0" height="34" rx="4" fill="#d9942a"/>
+<text x="836" y="291" font-size="17" font-weight="700" fill="#1d3b34">1,247</text>
+<text x="836" y="313" font-size="14.5" fill="#4c6159">入 1,168 · 出 79</text>
+</svg>

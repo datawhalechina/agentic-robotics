@@ -1,0 +1,87 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1040" height="472" viewBox="0 0 1040 472" role="img" aria-labelledby="title">
+<title id="title">技能包经过四层入库检查由试用变为已验证的流程</title>
+<defs><style>text{font-family:Arial, Helvetica, Noto Sans CJK SC, PingFang SC, Microsoft YaHei, sans-serif;}</style></defs>
+<rect width="1040" height="472" fill="#ffffff"/>
+<rect x="14" y="14" width="1012" height="444" rx="14" fill="#f6f3e9"/>
+
+<!-- Left: Skill package -->
+<rect x="32" y="42" width="234" height="388" rx="12" fill="#ffffff" stroke="#245a4d" stroke-width="2.4"/>
+<rect x="32" y="42" width="234" height="50" rx="12" fill="#245a4d"/>
+<rect x="32" y="78" width="234" height="14" fill="#245a4d"/>
+<text x="149" y="74" font-size="18" font-weight="700" fill="#ffffff" text-anchor="middle">技能包 recover-after-slip/</text>
+
+<rect x="48" y="110" width="202" height="66" rx="8" fill="#eef5f2" stroke="#b9d1c7" stroke-width="1.5"/>
+<text x="62" y="136" font-size="16" font-weight="700" fill="#1d3b34">SKILL.md</text>
+<text x="62" y="161" font-size="15" fill="#3a5349">名称、描述与使用说明</text>
+
+<rect x="48" y="188" width="202" height="66" rx="8" fill="#eef5f2" stroke="#b9d1c7" stroke-width="1.5"/>
+<text x="62" y="214" font-size="16" font-weight="700" fill="#1d3b34">manifest.json</text>
+<text x="62" y="239" font-size="15" fill="#3a5349">机型、依赖、前后置条件</text>
+
+<rect x="48" y="266" width="202" height="66" rx="8" fill="#eef5f2" stroke="#b9d1c7" stroke-width="1.5"/>
+<text x="62" y="292" font-size="16" font-weight="700" fill="#1d3b34">recover.py</text>
+<text x="62" y="317" font-size="15" fill="#3a5349">大模型原稿（38 行）</text>
+
+<rect x="48" y="344" width="202" height="66" rx="8" fill="#fdf6e6" stroke="#dfc17a" stroke-width="1.5"/>
+<text x="62" y="370" font-size="16" font-weight="700" fill="#7c5214">records/</text>
+<text x="62" y="395" font-size="15" fill="#7c5214">初始为空 → 状态：试用</text>
+
+<!-- Arrow into 4 layers -->
+<line x1="266" y1="236" x2="298" y2="236" stroke="#245a4d" stroke-width="3"/>
+<polygon points="298,229 312,236 298,243" fill="#245a4d"/>
+
+<!-- Middle: 4-layer checks -->
+<rect x="314" y="42" width="444" height="388" rx="12" fill="#ffffff" stroke="#396282" stroke-width="2.4"/>
+<rect x="314" y="42" width="444" height="50" rx="12" fill="#396282"/>
+<rect x="314" y="78" width="444" height="14" fill="#396282"/>
+<text x="536" y="74" font-size="18" font-weight="700" fill="#ffffff" text-anchor="middle">四层入库检查（由轻到重）</text>
+
+<rect x="330" y="110" width="412" height="66" rx="8" fill="#f3f7fa" stroke="#c3d4e2" stroke-width="1.5"/>
+<circle cx="356" cy="143" r="15" fill="#396282"/>
+<text x="356" y="149" font-size="15" font-weight="700" fill="#ffffff" text-anchor="middle">1</text>
+<text x="382" y="135" font-size="16" font-weight="700" fill="#1e384d">完整检查</text>
+<text x="382" y="160" font-size="15" fill="#3b5368">文件齐全，清单可读取，语法与表达式通过检查</text>
+
+<rect x="330" y="188" width="412" height="66" rx="8" fill="#f3f7fa" stroke="#c3d4e2" stroke-width="1.5"/>
+<circle cx="356" cy="221" r="15" fill="#396282"/>
+<text x="356" y="227" font-size="15" font-weight="700" fill="#ffffff" text-anchor="middle">2</text>
+<text x="382" y="213" font-size="16" font-weight="700" fill="#1e384d">依赖核对</text>
+<text x="382" y="238" font-size="15" fill="#3b5368">适用机型 r17a，依赖工具 look、store、resume 齐全</text>
+
+<rect x="330" y="266" width="412" height="66" rx="8" fill="#f3f7fa" stroke="#c3d4e2" stroke-width="1.5"/>
+<circle cx="356" cy="299" r="15" fill="#396282"/>
+<text x="356" y="305" font-size="15" font-weight="700" fill="#ffffff" text-anchor="middle">3</text>
+<text x="382" y="291" font-size="16" font-weight="700" fill="#1e384d">试运行</text>
+<text x="382" y="316" font-size="14.5" fill="#3b5368">紫色笔滑落 3/3 且后置条件通过；持笔被前置条件拒绝</text>
+
+<rect x="330" y="344" width="412" height="66" rx="8" fill="#f3f7fa" stroke="#c3d4e2" stroke-width="1.5"/>
+<circle cx="356" cy="377" r="15" fill="#396282"/>
+<text x="356" y="383" font-size="15" font-weight="700" fill="#ffffff" text-anchor="middle">4</text>
+<text x="382" y="369" font-size="16" font-weight="700" fill="#1e384d">回归验证</text>
+<text x="382" y="394" font-size="15" fill="#3b5368">正常收笔时提供本技能，3/3 落底且未错误调用</text>
+
+<!-- Arrow to Verified -->
+<line x1="758" y1="152" x2="790" y2="152" stroke="#245a4d" stroke-width="3"/>
+<polygon points="790,145 804,152 790,159" fill="#245a4d"/>
+
+<!-- Right top: Verified -->
+<rect x="806" y="42" width="202" height="196" rx="12" fill="#e9f5ef" stroke="#245a4d" stroke-width="2.4"/>
+<rect x="806" y="42" width="202" height="48" rx="12" fill="#245a4d"/>
+<rect x="806" y="76" width="202" height="14" fill="#245a4d"/>
+<text x="907" y="73" font-size="18" font-weight="700" fill="#ffffff" text-anchor="middle">状态：已验证</text>
+<text x="822" y="122" font-size="15.5" font-weight="600" fill="#1d3b34">写入 r17a-1.0.0.json</text>
+<text x="822" y="152" font-size="15" fill="#325046">附技能包内容摘要值</text>
+<text x="822" y="182" font-size="15" fill="#325046">提供给大模型选用</text>
+<text x="822" y="212" font-size="14" fill="#4f6d63">（按版本和机型记录）</text>
+
+<!-- Arrow down to Tamper / Fallback -->
+<line x1="907" y1="238" x2="907" y2="262" stroke="#982648" stroke-width="2.5" stroke-dasharray="5,4"/>
+<polygon points="900,262 907,274 914,262" fill="#982648"/>
+
+<!-- Right bottom: Back to Trial -->
+<rect x="806" y="276" width="202" height="154" rx="12" fill="#fdf1f3" stroke="#982648" stroke-width="2"/>
+<text x="907" y="308" font-size="17" font-weight="700" fill="#982648" text-anchor="middle">改代码后未重新验证</text>
+<text x="822" y="340" font-size="15" fill="#5e2a39">内容摘要与记录不符</text>
+<text x="822" y="370" font-size="15" fill="#5e2a39">自动退回“试用”状态</text>
+<text x="822" y="400" font-size="15" fill="#5e2a39">停止提供给大模型</text>
+</svg>

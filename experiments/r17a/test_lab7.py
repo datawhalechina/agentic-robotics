@@ -83,6 +83,18 @@ class SkillsLab7(unittest.TestCase):
         self.assertEqual(skill.status, "trial")
         offered, _ = sr.load_verified_skills(skill.library_dir)
         self.assertEqual(len(offered), 0)
+
+        # Re-admitting modified code without fresh regression evidence must fail Layer 4 and stay trial
+        adm_stale = sr.admit_skill_package(
+            skill.pkg_dir,
+            bump_evidence=dict(seated_count=3, red_last=True, retained=True, post_passed=True),
+            stall_evidence=dict(refused=True, tool_calls=0, sim_advance_s=0.0, still_holding=True),
+        )
+        self.assertFalse(adm_stale["passed"])
+        self.assertFalse(adm_stale["layers"][3]["ok"])
+        self.assertEqual(skill.status, "trial")
+
+        # Restore original baseline code -> digest matches existing validation record again
         p.write_text(orig, encoding="utf-8")
         self.assertEqual(skill.status, "verified")
 
@@ -144,7 +156,7 @@ class SkillsLab7(unittest.TestCase):
             (["持笔暂停表现", "段数", "落底", "说明"],
              [["调 store 被拒", "2 段", "1/3", "含主线选用的 #1"],
               ["look 后放弃", "3 段", "1/3", "未动机械臂，任务未完成"],
-              ["调 resume 续接", "5 段", "1/3", "后续出错或重复抓笔"],
+              ["调 resume 续接", "5 段", "1/3", "返回 released 但紫笔未落底"],
               ["误报全部收好", "0 段", "—", "本批录制未出现"]],
              (16, 8, 8)),
             (["现场", "holding_pen", "判断", "预期"],

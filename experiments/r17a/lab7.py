@@ -446,7 +446,7 @@ class Task:
             rows = [
                 ["调 store 被拒", f"{len(c_refused)} 段", "1/3", f"含主线选用的 #{data['selected_index']}"],
                 ["look 后放弃", f"{len(c_giveup)} 段", "1/3", "未动机械臂，任务未完成"],
-                ["调 resume 续接", f"{len(c_resume)} 段", "1/3", "后续出错或重复抓笔"],
+                ["调 resume 续接", f"{len(c_resume)} 段", "1/3", "返回 released 但紫笔未落底"],
                 ["误报全部收好", f"{len(c_false)} 段", "—", "本批录制未出现"],
             ]
             print(_tab_table(headers, rows, (16, 8, 8)))
@@ -513,7 +513,7 @@ def save(code, before, *, out=None):
     return ref
 
 
-def admit(skill, *, bump=None, stall=None):
+def admit(skill, *, bump=None, stall=None, regression_evidence=None):
     """Run the 4-layer admission check (Theory 7.4) on a SkillRef working copy."""
     if bump is not None and bump.result is not None:
         if bump.post_result is None:
@@ -555,7 +555,12 @@ def admit(skill, *, bump=None, stall=None):
         stall_ev = dict(refused=not allowed, tool_calls=0, sim_advance_s=0.0, still_holding=True)
 
     before_status = hskills.STATUS[skill.status]
-    adm = sr.admit_skill_package(skill.pkg_dir, bump_evidence=bump_ev, stall_evidence=stall_ev)
+    adm = sr.admit_skill_package(
+        skill.pkg_dir,
+        bump_evidence=bump_ev,
+        stall_evidence=stall_ev,
+        regression_evidence=regression_evidence,
+    )
     skill.admission = adm
     after_status = hskills.STATUS[skill.status]
 
@@ -706,14 +711,15 @@ def probe_skill_lifecycle(skill):
         rows.append(["清单改为其他机型", check_load()])
         m_path.write_text(orig_m, encoding="utf-8")
 
-        # 4) Re-admit after editing recover.py
+        # 4) Re-admit after editing recover.py (demonstrates state recovery with simulated evidence)
         (pkg / "recover.py").write_text(orig_code + "# verified edit\n", encoding="utf-8")
         sr.admit_skill_package(
             pkg,
             bump_evidence=dict(seated_count=3, red_last=True, retained=True, post_passed=True),
             stall_evidence=dict(refused=True, tool_calls=0, sim_advance_s=0.0, still_holding=True),
+            regression_evidence=dict(passed=True, detail="模拟回归通过（演示改动后重新验证）"),
         )
-        rows.append(["改动后重新运行入库检查", check_load()])
+        rows.append(["改动后用模拟证据重验", check_load()])
 
     headers = ["操作", "读取技能库结果"]
     print(_tab_table(headers, rows, (24,)))

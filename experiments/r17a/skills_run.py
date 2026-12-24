@@ -402,8 +402,8 @@ name: {name}
 description: {description}
 ---
 1. 调用前先由 Harness 核对前置条件 `{precondition}`，确认夹爪已空。
-2. 调用 `{tool}(pen, rest)`，依次查看现场、重新抓取滑落的笔并收完其余待收的笔。
-3. 程序返回 `"stored"` 后由 Harness 自动核对三项后置条件；任一项不成立或中途再次停下时，停止并如实汇报。
+2. 调用 `{tool}(pen, rest)`，由技能程序重新抓取滑落的笔并收完其余待收的笔。若途中出现异常，程序会查看现场并在允许次数内处理。
+3. 程序返回 `"stored"` 后由 Harness 自动核对三项后置条件。任一项不成立或在允许次数内仍未收好时，停止并如实汇报。
 """
 
 SKILL_DESCRIPTION = (
@@ -450,7 +450,7 @@ def build_skill_package(library_root, code_text, precondition, *,
         ),
         scope=dict(
             precondition=precondition,
-            hold_condition="由控制层在 store 内部每 2 毫秒核对夹爪开度与跟踪偏差",
+            hold_condition="由控制层在 store 内部每 2 毫秒检查一次夹爪开度以发现滑脱，并在动作段结束时检查跟踪偏差",
             postconditions=[
                 "三支笔的 store 均返回过 released",
                 "夹爪已空（holding_pen 为 False）",
@@ -535,16 +535,36 @@ def admit_skill_package(pkg_dir, *, bump_evidence=None, stall_evidence=None,
     )
     layers.append(dict(layer=3, name="试运行", ok=ok3, detail=detail3))
 
-    # Layer 4: Regression (normal 3-pen sorting with skill offered still succeeds cleanly)
+    # Layer 4: Regression (normal 3-pen sorting with skill offered still succeeds cleanly).
+    # Bundled regression.json is bound to the baseline recorded program; modified or newly
+    # generated code must provide fresh regression_evidence instead of reusing old records.
     if regression_evidence is None:
         reg_path = RECORDINGS / "regression.json"
-        if reg_path.is_file():
-            regression_evidence = json.loads(reg_path.read_text(encoding="utf-8"))
+        prog_path = RECORDINGS / "programs.json"
+        current_code = (pkg_dir / manifest["entry"]["file"]).read_text(encoding="utf-8").strip()
+        baseline_code = None
+        if prog_path.is_file():
+            pdata = json.loads(prog_path.read_text(encoding="utf-8"))
+            sel = pdata.get("selected_index", 1)
+            entries = pdata.get("entries", [])
+            if 0 <= sel < len(entries):
+                baseline_code = entries[sel]["code"].strip()
+        if reg_path.is_file() and baseline_code is not None and current_code == baseline_code:
+            reg = json.loads(reg_path.read_text(encoding="utf-8"))
+            regression_evidence = dict(
+                reg,
+                detail="沿用随仓库附带的回归测试记录（当前代码与基准版本一致），无中断连收三支笔 3/3 落底、红笔最后收、没有错误调用技能",
+            )
+        elif reg_path.is_file():
+            regression_evidence = dict(
+                passed=False,
+                detail="代码已变更，尚未针对当前版本运行回归测试，不能沿用旧版本的回归记录",
+            )
         else:
             regression_evidence = dict(passed=False, detail="缺少回归验证记录")
     ok4 = bool(regression_evidence.get("passed"))
     detail4 = regression_evidence.get("detail") or (
-        f"无中断连收提供本技能，{regression_evidence.get('seated_count', 3)}/3 落底、红笔最后收、未误调技能"
+        f"无中断连收三支笔，{regression_evidence.get('seated_count', 3)}/3 落底、红笔最后收、没有错误调用技能"
         if ok4 else "回归未通过"
     )
     layers.append(dict(layer=4, name="回归", ok=ok4, detail=detail4))

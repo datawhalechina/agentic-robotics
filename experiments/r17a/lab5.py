@@ -407,20 +407,63 @@ def summary():
                         f"{rule.get('recoveries', 0)}/{RECOVERY_LIMIT}", "0"])
     print(_tab_table(headers, rows, (16, 8, 8, 8, 8)))
 
-    # Also compare state+recent-2 vs full-history estimated input tokens on the longest main-line run (hidden).
+    # Also compare state+recent-2 vs state+full-history estimated input tokens on the longest main-line run (hidden).
     import llm
     from harness.state import State
     hid = recording("hidden", MAIN_INSTRUCTION)
+    now = [hid.get("opening_time", 1.45)]
+    st = State(lambda: now[0])
+    matched = {}
+    events = [dict(e) for e in hid.get("state_log", [])]
+
+    def _apply_events(t_limit):
+        for ev in events:
+            if ev["time"] <= t_limit + 1e-6 and not ev.get("_done"):
+                ev["_done"] = True
+                p, kind = ev["pen"], ev["event"]
+                if kind == "opening":
+                    st.note(p, dict(where=ev["where"]), ev["source"], ev["time"], "上次拍照后未被挪动", status=ev["status"])
+                    matched[p] = ev["opening_index"]
+                    st.progress["stage"] = "已建好三支笔的起始记录"
+                elif kind == "matched":
+                    st.note(p, dict(where="桌面"), "observed", ev["time"], "上次拍照后未被挪动", status="visible")
+                    matched[p] = ev["candidate"]
+                elif kind == "hidden":
+                    st.hide(p)
+                    matched.pop(p, None)
+                elif kind == "stored":
+                    slot = ev.get("slot", 8)
+                    st.note(p, dict(where=f"{slot} 号位", slot=slot), ev.get("source", "inferred"), ev["time"],
+                            "已松爪抬起，待复拍笔盒确认", status=ev.get("status", "unknown"))
+                    matched.pop(p, None)
+                elif kind == "confirmed_in_box":
+                    slot = ev.get("slot", 8)
+                    st.note(p, dict(where=f"{slot} 号位", slot=slot), "observed", ev["time"],
+                            "拍笔盒已确认该空位有笔", status="visible")
+                    matched.pop(p, None)
+
     hist, est_short, est_full = [], 0, 0
     for turn in hid["turns"]:
-        m_s, t_s = prompt(MAIN_INSTRUCTION, hist, State(lambda: 0.0), recent=2)
-        m_f, t_f = prompt(MAIN_INSTRUCTION, hist, State(lambda: 0.0), recent=None)
+        now[0] = turn["times"][0]
+        _apply_events(now[0])
+        m_s, t_s = prompt(MAIN_INSTRUCTION, hist, st, matched=matched, recent=2)
+        m_f, t_f = prompt(MAIN_INSTRUCTION, hist, st, matched=matched, recent=None)
         est_short += llm.estimate_tokens(m_s, t_s)
         est_full += llm.estimate_tokens(m_f, t_f)
         call = turn["reply"]["calls"][0]
-        hist.append(dict(**call, result=turn["result"]))
+        res = turn["result"]
+        if call["name"] == "look_box":
+            st.progress["box_empty"] = res.get("empty", [])
+            st.progress["box_time"] = res.get("box_time")
+            st.progress["stage"] = "已查笔盒，待拍桌面"
+        elif call["name"] == "look_desk":
+            st.progress["desk_time"] = res.get("frame")
+            st.progress["stage"] = "已对上桌面与状态记录" if not res.get("hidden") else "有笔未拍全，待决定是否补拍"
+        elif call["name"] == "store":
+            st.progress["stage"] = "已执行抓放，待复拍确认"
+        hist.append(dict(**call, result=res))
     print(f"\n输入对比（漏拍回合共 {len(hid['turns'])} 次决策，估算输入）："
-          f"状态+最近 2 次约 {est_short:,} tokens，保留全部历史约 {est_full:,} tokens")
+          f"状态+最近 2 次约 {est_short:,} tokens，状态+全部历史约 {est_full:,} tokens")
     picture("summary.svg")
 
 

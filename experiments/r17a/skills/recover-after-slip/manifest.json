@@ -40,7 +40,7 @@
   },
   "scope": {
     "precondition": "not state[\"holding_pen\"]",
-    "hold_condition": "由控制层在 store 内部每 2 毫秒核对夹爪开度与跟踪偏差",
+    "hold_condition": "由控制层在 store 内部每 2 毫秒检查一次夹爪开度以发现滑脱，并在动作段结束时检查跟踪偏差",
     "postconditions": [
       "三支笔的 store 均返回过 released",
       "夹爪已空（holding_pen 为 False）",

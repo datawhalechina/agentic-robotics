@@ -6,11 +6,16 @@
 
 ## 首次准备
 
-从[课程仓库](https://github.com/datawhalechina/agentic-robotics)获取课程代码。
+在终端里克隆[课程仓库](https://github.com/datawhalechina/agentic-robotics)并进入仓库根目录：
+
+```bash
+git clone https://github.com/datawhalechina/agentic-robotics.git
+cd agentic-robotics
+```
 
 ### 启用课程环境并安装依赖
 
-请先安装 Python 3.12 和 Git。下面的命令适用于 Bash 或 zsh。
+请先安装 Python 3.12 和 Git。下面的命令适用于 macOS 与 Linux 的 Bash 或 zsh（Windows 暂未实测）。
 
 在终端里进入仓库根目录，依次运行以下命令，创建并启用课程环境，再安装实验需要的软件包。如果已经创建过 `experiments/.venv`，可以跳过第一行。
 
@@ -28,7 +33,7 @@ python -m pip install -r simulation/unitree-r17a/requirements.txt
 python simulation/unitree-r17a/assets.py
 ```
 
-程序会下载机械臂、腕部相机和支架的模型以及马克笔场景，在本地生成支架网格。已有的文件会直接复用。如果下载中断，恢复网络连接后再运行一次这条命令。
+程序会下载机械臂、腕部相机和支架的模型以及马克笔场景，在本地生成支架网格。已有的文件会直接复用。如果下载中断，恢复网络连接后再运行一次这条命令。如果无法访问 Google Drive，可以手动获取腕部相机支架文件并放到 `experiments/models/realsense/dex1.step`，再重新运行 `assets.py`，程序会直接校验并使用这个本地文件。
 
 看到下面三条提示，说明模型已经准备好了。每条提示后面还会显示本机的文件路径。
 
@@ -66,7 +71,7 @@ export MUJOCO_GL=egl
 python -m jupyterlab
 ```
 
-仿真结果会直接打印在 Notebook 单元格或终端里，不会自动弹出实时渲染窗口。如果只想从终端运行，每篇实验的第 1 步也都附有对应的命令行入口。
+仿真结果会直接打印在 Notebook 单元格或终端里，不会自动弹出实时渲染窗口。打开 Notebook 后，选中第一个代码单元格，按 `Shift + Enter` 执行，等下方出现输出后再依次运行后面的单元格。如果只想从终端运行，每篇实验的第 1 步也都附有对应的命令行入口。
 
 <a id="troubleshooting"></a>
 
@@ -74,7 +79,7 @@ python -m jupyterlab
 
 ### 运行后暂时没有输出
 
-如果程序仍在运行，请再等一会儿。我们在 macOS 上运行实验 2 时，等待约 10 秒才出现第一组反馈（使用终端命令行时，这期间只看得到首行的记录目录路径）。
+如果程序仍在运行，请再等一会儿。我们在 macOS 上运行实验 2 时，等待约 10 秒才出现第一批输出；实验 5 到实验 7 的单个单元格可能需要运行 20 到 40 秒（使用终端命令行时，这期间只看得到前几行提示）。
 
 ### macOS 报错退出
 
@@ -88,6 +93,6 @@ mujoco.cgl.cgl.CGLError: invalid CoreGraphics connection
 
 ### 重新运行后看哪份记录？
 
-在 Notebook 里重新执行 `run = lab1.run()`（或 `lab2.run()` / `lab3.start(...)` / `lab4.start(...)` / `lab5.start(...)` / `lab6.start(...)` / `lab7.start(...)`）后，变量会自动指向新生成的记录目录。如果使用终端命令行重跑，等各组反馈和末行提示都出现后，直接运行末行给出的新命令即可。
+在 Notebook 里重新执行 `run = lab1.run()`（或 `lab2.run()` / `lab3.start(...)` / `lab4.start(...)` / `lab5.start(...)` / `lab6.start(...)` / `lab7.start(...)`）后，变量会自动指向新生成的记录目录。如果使用终端命令行重跑，实验 1 和实验 2（`run 1`、`run 2`）会在末尾打印供继续查看记录的新命令，直接复制运行即可；实验 3 到实验 7（`lab3` 到 `lab7`）会一次跑完主线并直接打印全部结果。
 
 [返回系列首页](index.md)

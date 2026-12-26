@@ -91,6 +91,9 @@ def budget_notes(label, text):
 def check_page(folder, page, known, problems):
     label = f"{folder.name} ({page.name})" if page.name.endswith("-results.md") else folder.name
     text = page.read_text(encoding="utf-8")
+    if text.startswith("<!-- 由 experiments/so101/"):
+        print(f"{label}: 已迁至 SO-101 Notebook，请改用 dev/check_so101.py 核对")
+        return
     blocks = re.findall(r"```(\w*)\n(.*?)```", text, flags=re.S)
     if (folder / "reset.py").exists():   # 实验 7 起：页面上的命令会留下文件，核对之前先恢复原状
         subprocess.run([sys.executable, "reset.py"], cwd=folder, capture_output=True)

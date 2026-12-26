@@ -14,6 +14,7 @@ if _EXP not in sys.path:
 
 from so101.common import RECORDINGS_DIR, _ensure_experiments_on_path
 from so101.render import (
+    SVG_AUTHOR_METADATA,
     SVG_FONT_FAMILY,
     compose_side_by_side_frame,
     composite_svg,
@@ -93,7 +94,7 @@ def _capture_case6_side_by_side_video(rec_raw, rec_gate, out_path, width=440, he
     def add_pair(l_im, r_im, status, repeat=1):
         frame = compose_side_by_side_frame(
             l_im, r_im, left_lbl, right_lbl, status,
-            subtitle_on_top=True, header_h=86,
+            subtitle_on_top=True,
         )
         for _ in range(repeat):
             composed.append(frame)
@@ -125,7 +126,7 @@ def _capture_case6_side_by_side_video(rec_raw, rec_gate, out_path, width=440, he
     for lt, lim in left_p["action"]:
         add_pair(
             lim, r_hold_im,
-            f"执行对比（左 {lt:4.2f} s / 右 {r_hold_t:4.2f} s）：左栏直接下降，右栏指令被门控拒绝，机械臂停在原处",
+            f"对比（左 {lt:4.2f} s / 右 {r_hold_t:4.2f} s）：左栏下降，右栏指令被门控拒绝，机械臂停在原处",
             repeat=1,
         )
 
@@ -133,7 +134,7 @@ def _capture_case6_side_by_side_video(rec_raw, rec_gate, out_path, width=440, he
     l_end_t, l_end_im = left_p["action"][-1]
     add_pair(
         l_end_im, r_hold_im,
-        f"定格：回放结束（左 {l_end_t:4.2f} s / 右 {r_hold_t:4.2f} s），左栏推偏红色积木 10 mm，右栏红色积木位移为 0",
+        f"定格（左 {l_end_t:4.2f} s / 右 {r_hold_t:4.2f} s）：左栏推偏红色积木 10 mm，右栏红色积木位移为 0",
         repeat=22,
     )
     return encode_mp4(composed, out_path, fps=14, crf=25)
@@ -280,93 +281,95 @@ def _render_silent_collisions(out_path):
 
 
 def _render_gate_layers_svg(out_path):
-    """生成图 2：四层入口门控简洁矢量 SVG（拆分工具调用请求与当前观测两张独立输入卡，<style> 无双引号，去尾换行）。"""
+    """生成图 2：四层入口门控简洁矢量 SVG（理论篇统一视觉风格，拆分工具调用请求与当前观测，<style> 无双引号，去尾换行）。"""
     svg = "\n".join([
-        '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 434">',
-        f"<style>.t{{font-family:{SVG_FONT_FAMILY};fill:#1e293b}}"
+        '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 924 456">',
+        SVG_AUTHOR_METADATA,
+        f"<style>.t{{font-family:{SVG_FONT_FAMILY};fill:#183c34}}"
         f".h{{font-size:17px;font-weight:700}}"
         f".sec{{font-size:13.5px;font-weight:700}}"
-        f".sub{{font-size:13.5px;fill:#475569}}"
-        f".code{{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12.5px;fill:#334155}}"
+        f".sub{{font-size:13.5px;fill:#496358}}"
+        f".code{{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12.5px;fill:#607167}}"
         f".badge{{font-size:13.5px;font-weight:700;fill:#ffffff}}"
-        f".rej{{font-size:13px;font-weight:700;fill:#991b1b}}"
-        f".pass{{font-size:13px;font-weight:700;fill:#166534}}"
-        f".fail{{font-size:13px;font-weight:700;fill:#991b1b}}</style>",
+        f".rej{{font-size:13px;font-weight:700;fill:#a83b2d}}"
+        f".pass{{font-size:13px;font-weight:700;fill:#183c34}}"
+        f".fail{{font-size:13px;font-weight:700;fill:#a83b2d}}</style>",
         '<defs>'
-        '<marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">'
-        '<path d="M 0 1 L 8 5 L 0 9 z" fill="#475569"/></marker>'
-        '<marker id="oarr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">'
-        '<path d="M 0 1 L 8 5 L 0 9 z" fill="#ea580c"/></marker>'
-        '<marker id="garr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">'
-        '<path d="M 0 1 L 8 5 L 0 9 z" fill="#166534"/></marker>'
-        '<marker id="rarr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">'
-        '<path d="M 0 1 L 8 5 L 0 9 z" fill="#991b1b"/></marker>'
+        '<marker id="arr" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="7" markerHeight="7" orient="auto">'
+        '<path d="M 2 2 L 10 6 L 2 10" fill="none" stroke="#496358" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></marker>'
+        '<marker id="oarr" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="7" markerHeight="7" orient="auto">'
+        '<path d="M 2 2 L 10 6 L 2 10" fill="none" stroke="#8b6228" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></marker>'
+        '<marker id="garr" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="7" markerHeight="7" orient="auto">'
+        '<path d="M 2 2 L 10 6 L 2 10" fill="none" stroke="#2d6a58" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></marker>'
+        '<marker id="rarr" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="7" markerHeight="7" orient="auto">'
+        '<path d="M 2 2 L 10 6 L 2 10" fill="none" stroke="#a83b2d" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></marker>'
         '</defs>',
-        '<rect width="900" height="434" rx="12" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>',
+        '<rect width="924" height="456" fill="#ffffff"/>',
+        '<rect x="12" y="12" width="900" height="432" rx="14" fill="#f6f3e9"/>',
         # 左侧输入卡片 1：工具调用请求（由调用方发出）
-        '<rect x="20" y="76" width="168" height="128" rx="10" fill="#ffffff" stroke="#64748b" stroke-width="1.6"/>',
-        '<text x="104" y="108" text-anchor="middle" class="t h">工具调用请求</text>',
-        '<line x1="36" y1="122" x2="172" y2="122" stroke="#e2e8f0" stroke-width="1.2"/>',
-        '<text x="104" y="150" text-anchor="middle" class="code">name + arguments</text>',
-        '<text x="104" y="176" text-anchor="middle" class="t sub">工具名称与参数</text>',
-        '<line x1="188" y1="140" x2="226" y2="140" stroke="#475569" stroke-width="2.2" marker-end="url(#arr)"/>',
+        '<rect x="30" y="86" width="168" height="128" rx="10" fill="#ffffff" stroke="#94a99a" stroke-width="1.5"/>',
+        '<text x="114" y="118" text-anchor="middle" class="t h">工具调用请求</text>',
+        '<line x1="46" y1="132" x2="182" y2="132" stroke="#e2dfd3" stroke-width="1.2"/>',
+        '<text x="114" y="160" text-anchor="middle" class="code" style="fill:#183c34">name + arguments</text>',
+        '<text x="114" y="186" text-anchor="middle" class="t sub">工具名称与参数</text>',
+        '<line x1="198" y1="150" x2="236" y2="150" stroke="#496358" stroke-width="2.1" marker-end="url(#arr)"/>',
         # 左侧输入卡片 2：当前观测（独立来自机器人侧，直连第 4 层）
-        '<rect x="20" y="238" width="168" height="100" rx="10" fill="#fff7ed" stroke="#ea580c" stroke-width="1.5"/>',
-        '<text x="104" y="268" text-anchor="middle" class="t h" style="font-size:16px;fill:#9a3412">当前观测</text>',
-        '<line x1="36" y1="280" x2="172" y2="280" stroke="#fed7aa" stroke-width="1.2"/>',
-        '<text x="104" y="303" text-anchor="middle" class="code">observation</text>',
-        '<text x="104" y="325" text-anchor="middle" class="t sub">来自机器人当前状态</text>',
+        '<rect x="30" y="248" width="168" height="100" rx="10" fill="#f2e7d2" stroke="#8b6228" stroke-width="1.5"/>',
+        '<text x="114" y="278" text-anchor="middle" class="t h" style="font-size:16px">当前观测</text>',
+        '<line x1="46" y1="290" x2="182" y2="290" stroke="#d5c09b" stroke-width="1.2"/>',
+        '<text x="114" y="313" text-anchor="middle" class="code" style="fill:#6b4c1e">observation</text>',
+        '<text x="114" y="335" text-anchor="middle" class="t sub">来自机器人当前状态</text>',
         # 主体：四层入口门控容器
-        '<rect x="234" y="18" width="646" height="332" rx="10" fill="#ffffff" stroke="#64748b" stroke-width="1.6"/>',
-        '<text x="256" y="45" class="t h">四层入口门控</text>',
-        '<text x="372" y="45" class="code">check(tools, name, arguments, observation, rules)</text>',
-        # 分组 A：Harness 前三层
-        '<rect x="252" y="58" width="610" height="172" rx="8" fill="#eff6ff" fill-opacity="0.55" stroke="#93c5fd" stroke-width="1.4"/>',
-        '<text x="266" y="78" class="t sec" style="fill:#1d4ed8">Harness 通用检查（02/gate.py，直接读取工具定义，换机器人不改）</text>',
+        '<rect x="244" y="28" width="648" height="332" rx="12" fill="#ffffff" stroke="#94a99a" stroke-width="1.5"/>',
+        '<text x="266" y="55" class="t h">四层入口门控</text>',
+        '<text x="382" y="55" class="code">check(tools, name, arguments, observation, rules)</text>',
+        # 分组 A：Harness 前三层（浅绿框）
+        '<rect x="262" y="68" width="612" height="172" rx="10" fill="#ebf2ed" stroke="#7c9885" stroke-width="1.4"/>',
+        '<text x="276" y="88" class="t sec" style="fill:#183c34">Harness 通用检查（02/gate.py，直接读取工具定义，换机器人不改）</text>',
         # Layer 1
-        '<rect x="266" y="88" width="388" height="40" rx="6" fill="#ffffff" stroke="#bfdbfe" stroke-width="1.2"/>',
-        '<rect x="276" y="96" width="24" height="24" rx="5" fill="#2563eb"/>',
-        '<text x="288" y="113" text-anchor="middle" class="t badge">1</text>',
-        '<text x="310" y="113" class="t h" style="font-size:14.5px">工具名称</text>',
-        '<text x="382" y="113" class="t sub">核对是否在工具清单中</text>',
-        '<rect x="664" y="91" width="186" height="34" rx="6" fill="#fee2e2" stroke="#fca5a5" stroke-width="1.2"/>',
-        '<text x="757" y="113" text-anchor="middle" class="t rej">拦 用例 1（名称拼写错）</text>',
+        '<rect x="276" y="98" width="390" height="40" rx="7" fill="#ffffff" stroke="#a6bca9" stroke-width="1.2"/>',
+        '<rect x="286" y="106" width="24" height="24" rx="5" fill="#183c34"/>',
+        '<text x="298" y="123" text-anchor="middle" class="t badge">1</text>',
+        '<text x="320" y="123" class="t h" style="font-size:14.5px">工具名称</text>',
+        '<text x="392" y="123" class="t sub">核对是否在工具清单中</text>',
+        '<rect x="676" y="101" width="186" height="34" rx="6" fill="#f7e7e4" stroke="#d89b93" stroke-width="1.2"/>',
+        '<text x="769" y="123" text-anchor="middle" class="t rej">拦 用例 1（名称拼写错）</text>',
         # Layer 2
-        '<rect x="266" y="135" width="388" height="40" rx="6" fill="#ffffff" stroke="#bfdbfe" stroke-width="1.2"/>',
-        '<rect x="276" y="143" width="24" height="24" rx="5" fill="#2563eb"/>',
-        '<text x="288" y="160" text-anchor="middle" class="t badge">2</text>',
-        '<text x="310" y="160" class="t h" style="font-size:14.5px">参数清单</text>',
-        '<text x="382" y="160" class="t sub">检查是否缺失必填项或有多余参数</text>',
-        '<rect x="664" y="138" width="186" height="34" rx="6" fill="#fee2e2" stroke="#fca5a5" stroke-width="1.2"/>',
-        '<text x="757" y="160" text-anchor="middle" class="t rej">拦 用例 2（缺少参数 z）</text>',
+        '<rect x="276" y="145" width="390" height="40" rx="7" fill="#ffffff" stroke="#a6bca9" stroke-width="1.2"/>',
+        '<rect x="286" y="153" width="24" height="24" rx="5" fill="#183c34"/>',
+        '<text x="298" y="170" text-anchor="middle" class="t badge">2</text>',
+        '<text x="320" y="170" class="t h" style="font-size:14.5px">参数清单</text>',
+        '<text x="392" y="170" class="t sub">检查是否缺失必填项或有多余参数</text>',
+        '<rect x="676" y="148" width="186" height="34" rx="6" fill="#f7e7e4" stroke="#d89b93" stroke-width="1.2"/>',
+        '<text x="769" y="170" text-anchor="middle" class="t rej">拦 用例 2（缺少参数 z）</text>',
         # Layer 3
-        '<rect x="266" y="182" width="388" height="40" rx="6" fill="#ffffff" stroke="#bfdbfe" stroke-width="1.2"/>',
-        '<rect x="276" y="190" width="24" height="24" rx="5" fill="#2563eb"/>',
-        '<text x="288" y="207" text-anchor="middle" class="t badge">3</text>',
-        '<text x="310" y="207" class="t h" style="font-size:14.5px">类型与范围</text>',
-        '<text x="394" y="207" class="t sub">核对类型、枚举值与数值上下限</text>',
-        '<rect x="664" y="185" width="186" height="34" rx="6" fill="#fee2e2" stroke="#fca5a5" stroke-width="1.2"/>',
-        '<text x="757" y="207" text-anchor="middle" class="t rej">拦 用例 3、4（z 越界）</text>',
-        # 分组 B：机器人第 4 层前提
-        '<rect x="252" y="238" width="610" height="100" rx="8" fill="#fff7ed" fill-opacity="0.7" stroke="#fdba74" stroke-width="1.4"/>',
-        '<line x1="188" y1="288" x2="250" y2="288" stroke="#ea580c" stroke-width="2.2" marker-end="url(#oarr)"/>',
-        '<text x="266" y="258" class="t sec" style="fill:#c2410c">机器人前提条件（robots/so101/tools.py，依赖当前观测与运动学）</text>',
-        '<rect x="266" y="266" width="388" height="62" rx="6" fill="#ffffff" stroke="#fed7aa" stroke-width="1.2"/>',
-        '<rect x="276" y="285" width="24" height="24" rx="5" fill="#ea580c"/>',
-        '<text x="288" y="302" text-anchor="middle" class="t badge">4</text>',
-        '<text x="310" y="290" class="t h" style="font-size:14px">逆运动学可达（within_reach）</text>',
-        '<text x="310" y="314" class="t h" style="font-size:14px">低于 40 mm 须张开（open_when_low）</text>',
-        '<rect x="664" y="267" width="186" height="28" rx="6" fill="#fee2e2" stroke="#fca5a5" stroke-width="1.2"/>',
-        '<text x="757" y="286" text-anchor="middle" class="t rej">拦 用例 5（离底座太近）</text>',
-        '<rect x="664" y="300" width="186" height="28" rx="6" fill="#fee2e2" stroke="#fca5a5" stroke-width="1.2"/>',
-        '<text x="757" y="319" text-anchor="middle" class="t rej">拦 用例 6（夹爪闭合下降）</text>',
+        '<rect x="276" y="192" width="390" height="40" rx="7" fill="#ffffff" stroke="#a6bca9" stroke-width="1.2"/>',
+        '<rect x="286" y="200" width="24" height="24" rx="5" fill="#183c34"/>',
+        '<text x="298" y="217" text-anchor="middle" class="t badge">3</text>',
+        '<text x="320" y="217" class="t h" style="font-size:14.5px">类型与范围</text>',
+        '<text x="404" y="217" class="t sub">核对类型、枚举值与数值上下限</text>',
+        '<rect x="676" y="195" width="186" height="34" rx="6" fill="#f7e7e4" stroke="#d89b93" stroke-width="1.2"/>',
+        '<text x="769" y="217" text-anchor="middle" class="t rej">拦 用例 3、4（z 越界）</text>',
+        # 分组 B：机器人第 4 层前提（浅棕框）
+        '<rect x="262" y="248" width="612" height="100" rx="10" fill="#f2e7d2" stroke="#8b6228" stroke-width="1.4"/>',
+        '<line x1="198" y1="298" x2="258" y2="298" stroke="#8b6228" stroke-width="2.1" marker-end="url(#oarr)"/>',
+        '<text x="276" y="268" class="t sec" style="fill:#8b6228">机器人前提条件（robots/so101/tools.py，依赖当前观测与运动学）</text>',
+        '<rect x="276" y="276" width="390" height="62" rx="7" fill="#ffffff" stroke="#c8b38f" stroke-width="1.2"/>',
+        '<rect x="286" y="295" width="24" height="24" rx="5" fill="#8b6228"/>',
+        '<text x="298" y="312" text-anchor="middle" class="t badge">4</text>',
+        '<text x="320" y="300" class="t h" style="font-size:14px">逆运动学可达（within_reach）</text>',
+        '<text x="320" y="324" class="t h" style="font-size:14px">低于 40 mm 须张开（open_when_low）</text>',
+        '<rect x="676" y="277" width="186" height="28" rx="6" fill="#f7e7e4" stroke="#d89b93" stroke-width="1.2"/>',
+        '<text x="769" y="296" text-anchor="middle" class="t rej">拦 用例 5（离底座太近）</text>',
+        '<rect x="676" y="310" width="186" height="28" rx="6" fill="#f7e7e4" stroke="#d89b93" stroke-width="1.2"/>',
+        '<text x="769" y="329" text-anchor="middle" class="t rej">拦 用例 6（夹爪闭合下降）</text>',
         # 底部两个结果出口
-        '<line x1="394" y1="350" x2="394" y2="372" stroke="#166534" stroke-width="2" marker-end="url(#garr)"/>',
-        '<line x1="723" y1="350" x2="723" y2="372" stroke="#991b1b" stroke-width="2" marker-end="url(#rarr)"/>',
-        '<rect x="234" y="378" width="320" height="40" rx="8" fill="#dcfce7" stroke="#86efac" stroke-width="1.4"/>',
-        '<text x="394" y="403" text-anchor="middle" class="t pass">全部通过 → 执行工具函数，返回 accepted=true</text>',
-        '<rect x="566" y="378" width="314" height="40" rx="8" fill="#fee2e2" stroke="#fca5a5" stroke-width="1.4"/>',
-        '<text x="723" y="403" text-anchor="middle" class="t fail">任一层不通过 → 拒绝并写执行记录（不改参数）</text>',
+        '<line x1="404" y1="360" x2="404" y2="382" stroke="#2d6a58" stroke-width="2.1" marker-end="url(#garr)"/>',
+        '<line x1="734" y1="360" x2="734" y2="382" stroke="#a83b2d" stroke-width="2.1" marker-end="url(#rarr)"/>',
+        '<rect x="244" y="388" width="320" height="40" rx="8" fill="#e6f0e9" stroke="#8eb09b" stroke-width="1.4"/>',
+        '<text x="404" y="413" text-anchor="middle" class="t pass">全部通过 → 执行工具函数，返回 accepted=true</text>',
+        '<rect x="576" y="388" width="316" height="40" rx="8" fill="#f7e7e4" stroke="#d89b93" stroke-width="1.4"/>',
+        '<text x="734" y="413" text-anchor="middle" class="t fail">任一层不通过 → 拒绝并写执行记录（不改参数）</text>',
         "</svg>",
     ])
     Path(out_path).write_text(svg.rstrip("\n"), encoding="utf-8")

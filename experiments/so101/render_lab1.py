@@ -14,6 +14,7 @@ if _EXP not in sys.path:
 
 from so101.common import RECORDINGS_DIR, _ensure_experiments_on_path
 from so101.render import (
+    SVG_AUTHOR_METADATA,
     SVG_FONT_FAMILY,
     compose_single_frame,
     composite_svg,
@@ -24,7 +25,7 @@ from so101.render import (
 )
 
 
-def _capture_lab1_seed51_video(record_path, out_path, width=680, height=440, sample_every=32):
+def _capture_lab1_seed51_video(record_path, out_path, width=760, height=480, sample_every=32):
     """渲染种子 51 动作回放 H.264 MP4（第 3 步下降、第 4 步闭合、第 8 步松手各定格停顿，顶部双行字幕防遮挡）。"""
     _ensure_experiments_on_path()
     from robots import so101
@@ -58,9 +59,9 @@ def _capture_lab1_seed51_video(record_path, out_path, width=680, height=440, sam
         10: "第 10 步  收回机械臂",
     }
     pause_captions = {
-        3: ("定格：第 3 步结束（3.83 s）", "夹爪停在 19.2 mm，三维位置误差 9.0 mm，活动夹指压住绿色积木边缘"),
-        4: ("定格：第 4 步结束（4.43 s）", "闭合宽度 33.0 mm 正常，夹指合拢时把绿色积木带偏 20.8 mm"),
-        8: ("定格：第 8 步结束（7.24 s）", "按开局旧坐标松手，下方已空，红色积木滑落到桌垫上"),
+        3: ("定格：第 3 步结束（3.83 s）", "停在 19.2 mm，三维位置误差 9.0 mm，活动夹指压住绿色积木"),
+        4: ("定格：第 4 步结束（4.43 s）", "开口宽度 33.0 mm 正常，合拢时把绿色积木带偏 20.8 mm"),
+        8: ("定格：第 8 步结束（7.24 s）", "在旧坐标处松手，下方已空，红色积木滑落到桌垫上"),
     }
 
     frames = []
@@ -227,55 +228,57 @@ def render_lab1_assets(out_dir=None, state_seed1=None, state_seed51=None, rec_se
         composite_svg(comb, svg_fin).save(fin_path)
         generated["finals_1_51.png"] = fin_path
 
-    # 3. grader_rules.svg：独立评分器交接边界与三条判据（<style> 禁用双引号，无尾换行）
+    # 3. grader_rules.svg：独立评分器交接边界与三条判据（理论篇统一视觉风格，<style> 无双引号，无尾换行）
     svg_grader = "\n".join([
-        '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 336">',
-        f"<style>.t{{font-family:{SVG_FONT_FAMILY};fill:#1e293b}}"
+        '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 356">',
+        SVG_AUTHOR_METADATA,
+        f"<style>.t{{font-family:{SVG_FONT_FAMILY};fill:#183c34}}"
         f".h{{font-size:18px;font-weight:700}}"
-        f".sub{{font-size:14px;fill:#475569}}"
-        f".code{{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12.5px;fill:#334155}}"
+        f".sub{{font-size:14px;fill:#496358}}"
+        f".code{{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12.5px;fill:#607167}}"
         f".badge{{font-size:14px;font-weight:700;fill:#ffffff}}"
-        f".pass{{font-size:15px;font-weight:700;fill:#166534}}"
-        f".fail{{font-size:15px;font-weight:700;fill:#991b1b}}</style>",
-        '<defs><marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">'
-        '<path d="M 0 1 L 8 5 L 0 9 z" fill="#475569"/></marker></defs>',
-        '<rect width="880" height="336" rx="12" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>',
-        '<rect x="22" y="34" width="246" height="196" rx="10" fill="#ffffff" stroke="#94a3b8" stroke-width="1.6"/>',
-        '<text x="145" y="66" text-anchor="middle" class="t h">执行脚本</text>',
-        '<text x="145" y="88" text-anchor="middle" class="code">01/run.py</text>',
-        '<line x1="42" y1="104" x2="248" y2="104" stroke="#e2e8f0" stroke-width="1.2"/>',
-        '<text x="145" y="130" text-anchor="middle" class="t sub">按固定顺序执行 10 个动作</text>',
-        '<text x="145" y="154" text-anchor="middle" class="t sub">跑完即打印“完成”</text>',
-        '<rect x="34" y="174" width="222" height="38" rx="6" fill="#eff6ff" stroke="#93c5fd" stroke-width="1.2"/>',
-        '<text x="145" y="197" text-anchor="middle" class="code">run.json + final_state.npy</text>',
-        '<line x1="322" y1="22" x2="322" y2="314" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="6 5"/>',
-        '<rect x="270" y="256" width="104" height="44" rx="6" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1"/>',
-        '<text x="322" y="275" text-anchor="middle" class="t sub">互不调用</text>',
-        '<text x="322" y="293" text-anchor="middle" class="t sub">仅文件交接</text>',
-        '<line x1="268" y1="193" x2="374" y2="193" stroke="#475569" stroke-width="2" marker-end="url(#arr)"/>',
-        '<rect x="382" y="24" width="474" height="288" rx="10" fill="#ffffff" stroke="#2563eb" stroke-width="1.8"/>',
-        '<text x="406" y="54" class="t h">独立评分器</text>',
-        '<text x="510" y="54" class="code">grader/stack.py</text>',
-        '<text x="836" y="54" text-anchor="end" class="t sub">依次核验三条判据</text>',
-        '<rect x="404" y="72" width="430" height="54" rx="8" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.3"/>',
-        '<rect x="418" y="86" width="28" height="26" rx="6" fill="#2563eb"/>',
-        '<text x="432" y="104" text-anchor="middle" class="t badge">1</text>',
-        '<text x="460" y="95" class="t h" style="font-size:15px">在正上方（on_green）</text>',
-        '<text x="460" y="116" class="t sub">中心水平偏差 ≤ 10 mm，高度差 32 ± 5 mm</text>',
-        '<rect x="404" y="138" width="430" height="54" rx="8" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.3"/>',
-        '<rect x="418" y="152" width="28" height="26" rx="6" fill="#2563eb"/>',
-        '<text x="432" y="170" text-anchor="middle" class="t badge">2</text>',
-        '<text x="460" y="161" class="t h" style="font-size:15px">夹爪完全脱离（not held）</text>',
-        '<text x="460" y="182" class="t sub">机械臂夹爪与红色积木之间无接触</text>',
-        '<rect x="404" y="204" width="430" height="54" rx="8" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.3"/>',
-        '<rect x="418" y="218" width="28" height="26" rx="6" fill="#2563eb"/>',
-        '<text x="432" y="236" text-anchor="middle" class="t badge">3</text>',
-        '<text x="460" y="227" class="t h" style="font-size:15px">继续仿真 1 秒后停稳（HOLD = 1.0 s）</text>',
-        '<text x="460" y="248" class="t sub">继续仿真 1.0 s 后仍在上方，且中心位移 ≤ 1 mm</text>',
-        '<rect x="404" y="270" width="210" height="28" rx="6" fill="#dcfce7" stroke="#86efac" stroke-width="1.2"/>',
-        '<text x="509" y="289" text-anchor="middle" class="t pass">三条全通过 → 判成功</text>',
-        '<rect x="624" y="270" width="210" height="28" rx="6" fill="#fee2e2" stroke="#fca5a5" stroke-width="1.2"/>',
-        '<text x="729" y="289" text-anchor="middle" class="t fail">任一条不满足 → 判失败</text>',
+        f".pass{{font-size:15px;font-weight:700;fill:#183c34}}"
+        f".fail{{font-size:15px;font-weight:700;fill:#a83b2d}}</style>",
+        '<defs><marker id="arr" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="7" markerHeight="7" orient="auto">'
+        '<path d="M 2 2 L 10 6 L 2 10" fill="none" stroke="#496358" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></marker></defs>',
+        '<rect width="900" height="356" fill="#ffffff"/>',
+        '<rect x="12" y="12" width="876" height="332" rx="14" fill="#f6f3e9"/>',
+        '<rect x="30" y="44" width="246" height="196" rx="10" fill="#ffffff" stroke="#94a99a" stroke-width="1.5"/>',
+        '<text x="153" y="76" text-anchor="middle" class="t h">执行脚本</text>',
+        '<text x="153" y="98" text-anchor="middle" class="code">01/run.py</text>',
+        '<line x1="50" y1="114" x2="256" y2="114" stroke="#e2dfd3" stroke-width="1.2"/>',
+        '<text x="153" y="140" text-anchor="middle" class="t sub">按固定顺序执行 10 个动作</text>',
+        '<text x="153" y="164" text-anchor="middle" class="t sub">跑完即打印“完成”</text>',
+        '<rect x="42" y="184" width="222" height="38" rx="7" fill="#f6f3e9" stroke="#94a99a" stroke-width="1.2"/>',
+        '<text x="153" y="207" text-anchor="middle" class="code" style="fill:#183c34">run.json + final_state.npy</text>',
+        '<line x1="330" y1="30" x2="330" y2="326" stroke="#94a99a" stroke-width="1.5" stroke-dasharray="6 5"/>',
+        '<rect x="278" y="266" width="104" height="44" rx="7" fill="#ffffff" stroke="#94a99a" stroke-width="1.2"/>',
+        '<text x="330" y="285" text-anchor="middle" class="t sub">互不调用</text>',
+        '<text x="330" y="303" text-anchor="middle" class="t sub">仅文件交接</text>',
+        '<line x1="276" y1="203" x2="380" y2="203" stroke="#496358" stroke-width="2.1" marker-end="url(#arr)"/>',
+        '<rect x="390" y="34" width="478" height="288" rx="12" fill="#f2e7d2" stroke="#8b6228" stroke-width="1.6"/>',
+        '<text x="414" y="64" class="t h">独立评分器</text>',
+        '<text x="518" y="64" class="code">grader/stack.py</text>',
+        '<text x="846" y="64" text-anchor="end" class="t sub" style="fill:#8b6228;font-weight:600">依次核验三条判据</text>',
+        '<rect x="412" y="82" width="434" height="54" rx="8" fill="#ffffff" stroke="#c8b38f" stroke-width="1.3"/>',
+        '<rect x="426" y="96" width="28" height="26" rx="6" fill="#183c34"/>',
+        '<text x="440" y="114" text-anchor="middle" class="t badge">1</text>',
+        '<text x="468" y="105" class="t h" style="font-size:15px">在正上方（on_green）</text>',
+        '<text x="468" y="126" class="t sub">中心水平偏差 ≤ 10 mm，高度差 32 ± 5 mm</text>',
+        '<rect x="412" y="148" width="434" height="54" rx="8" fill="#ffffff" stroke="#c8b38f" stroke-width="1.3"/>',
+        '<rect x="426" y="162" width="28" height="26" rx="6" fill="#183c34"/>',
+        '<text x="440" y="180" text-anchor="middle" class="t badge">2</text>',
+        '<text x="468" y="171" class="t h" style="font-size:15px">夹爪完全脱离（not held）</text>',
+        '<text x="468" y="192" class="t sub">机械臂夹爪与红色积木之间无接触</text>',
+        '<rect x="412" y="214" width="434" height="54" rx="8" fill="#ffffff" stroke="#c8b38f" stroke-width="1.3"/>',
+        '<rect x="426" y="228" width="28" height="26" rx="6" fill="#183c34"/>',
+        '<text x="440" y="246" text-anchor="middle" class="t badge">3</text>',
+        '<text x="468" y="237" class="t h" style="font-size:15px">继续仿真 1 秒后停稳（HOLD = 1.0 s）</text>',
+        '<text x="468" y="258" class="t sub">继续仿真 1.0 s 后仍在上方，且中心位移 ≤ 1 mm</text>',
+        '<rect x="412" y="280" width="212" height="28" rx="6" fill="#e6f0e9" stroke="#8eb09b" stroke-width="1.2"/>',
+        '<text x="518" y="299" text-anchor="middle" class="t pass">三条全通过 → 判成功</text>',
+        '<rect x="634" y="280" width="212" height="28" rx="6" fill="#f7e7e4" stroke="#d89b93" stroke-width="1.2"/>',
+        '<text x="740" y="299" text-anchor="middle" class="t fail">任一条不满足 → 判失败</text>',
         "</svg>",
     ])
     grader_path = out_dir / "grader_rules.svg"

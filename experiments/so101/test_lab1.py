@@ -157,12 +157,15 @@ class Lab1Tests(unittest.TestCase):
                 self.assertTrue(exported.is_file())
                 self.assertEqual(exported.read_bytes(), src.read_bytes())
 
-            # SVG <style> 无双引号、无尾换行
+            # SVG <style> 无双引号、无尾换行、含 Dublin Core 作者署名元数据
             svg_raw = (ASSETS_01 / "grader_rules.svg").read_text(encoding="utf-8")
             self.assertFalse(svg_raw.endswith("\n"), "SVG 不应包含末尾换行")
             style_match = re.search(r"<style>(.*?)</style>", svg_raw, flags=re.S)
             self.assertIsNotNone(style_match)
             self.assertNotIn('"', style_match.group(1))
+            self.assertIn("<dc:creator>Bo Kang</dc:creator>", svg_raw)
+            self.assertIn("<dc:relation>https://bokang.io</dc:relation>", svg_raw)
+            self.assertIn("<dc:rights>CC BY-NC-SA 4.0</dc:rights>", svg_raw)
 
             # 5 张图的图注紧跟对应图片/视频
             for fig_no, name in enumerate(expected, 1):

@@ -28,6 +28,13 @@ CJK_FONT_CANDIDATES = (
     "/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc",
 )
 SVG_FONT_FAMILY = "Hiragino Sans GB, Noto Sans CJK SC, Noto Sans CJK TC, STHeiti, sans-serif"
+SVG_AUTHOR_METADATA = (
+    '<metadata xmlns:dc="http://purl.org/dc/elements/1.1/">'
+    "<dc:creator>Bo Kang</dc:creator>"
+    "<dc:relation>https://bokang.io</dc:relation>"
+    "<dc:rights>CC BY-NC-SA 4.0</dc:rights>"
+    "</metadata>"
+)
 
 
 def load_font(size):
@@ -218,18 +225,19 @@ def encode_mp4(images, out_path, fps=14, crf=24):
     return out_path
 
 
-def compose_single_frame(im, header_text, sub_text, header_h=84):
-    """单栏视频帧：标题与说明统一放顶部双行栏，底部完全留白以避开浏览器播放控制条遮挡。"""
+def compose_single_frame(im, header_text, sub_text, header_h=98):
+    """单栏视频帧：大字号高对比标题与说明统一放顶部双行栏（24px/22px），底部全留白防遮挡。"""
     w, h = im.size
-    canvas = Image.new("RGB", (w, header_h + h), (32, 37, 41))
+    canvas = Image.new("RGB", (w, header_h + h), (24, 30, 36))
     canvas.paste(im, (0, header_h))
     draw = ImageDraw.Draw(canvas)
-    font_head = load_font(21)
-    font_sub = load_font(18)
-    draw.rectangle([0, 0, w, header_h], fill=(32, 37, 41))
-    draw.line([0, header_h - 1, w, header_h - 1], fill=(58, 66, 74), width=1)
-    draw.text((18, 12), header_text, fill=(248, 250, 252), font=font_head)
-    draw.text((18, 47), sub_text, fill=(216, 224, 232), font=font_sub)
+    font_head = load_font(24)
+    font_sub = load_font(22)
+    draw.rectangle([0, 0, w, header_h], fill=(24, 30, 36))
+    draw.line([0, 48, w, 48], fill=(52, 62, 72), width=1)
+    draw.line([0, header_h - 1, w, header_h - 1], fill=(70, 82, 94), width=1)
+    draw.text((18, 11), header_text, fill=(255, 255, 255), font=font_head)
+    draw.text((18, 60), sub_text, fill=(241, 245, 249), font=font_sub)
     return canvas
 
 
@@ -244,31 +252,31 @@ def compose_side_by_side_frame(
     status_text,
     *,
     subtitle_on_top=True,
-    header_h=86,
+    header_h=98,
     footer_h=44,
 ):
     """双栏对比视频帧。
 
-    默认 subtitle_on_top=True：将左右分栏标题与全局进度说明均放在顶部双行暗色栏，
-    底部完全留白，避免浏览器 <video controls> 控制条遮挡字幕。
+    默认 subtitle_on_top=True：将左右分栏标题与全局进度说明均放在大字号高对比顶部双行暗色栏
+    （24px/22px），底部完全留白，避免浏览器 <video controls> 控制条遮挡字幕。
     """
     w_one, h_one = left_im.size
     gap = 4
     total_w = w_one * 2 + gap
-    font_head = load_font(21)
-    font_sub = load_font(18)
+    font_head = load_font(24)
+    font_sub = load_font(22)
 
     if subtitle_on_top:
-        canvas = Image.new("RGB", (total_w, header_h + h_one), (32, 37, 41))
+        canvas = Image.new("RGB", (total_w, header_h + h_one), (24, 30, 36))
         canvas.paste(left_im, (0, header_h))
         canvas.paste(right_im, (w_one + gap, header_h))
         draw = ImageDraw.Draw(canvas)
-        draw.rectangle([0, 0, total_w, header_h], fill=(32, 37, 41))
-        draw.line([0, 44, total_w, 44], fill=(48, 55, 62), width=1)
-        draw.line([0, header_h - 1, total_w, header_h - 1], fill=(58, 66, 74), width=1)
-        draw.text((16, 11), left_label, fill=(248, 250, 252), font=font_head)
-        draw.text((w_one + gap + 16, 11), right_label, fill=(248, 250, 252), font=font_head)
-        draw.text((16, 54), status_text, fill=(216, 224, 232), font=font_sub)
+        draw.rectangle([0, 0, total_w, header_h], fill=(24, 30, 36))
+        draw.line([0, 48, total_w, 48], fill=(52, 62, 72), width=1)
+        draw.line([0, header_h - 1, total_w, header_h - 1], fill=(70, 82, 94), width=1)
+        draw.text((16, 11), left_label, fill=(255, 255, 255), font=font_head)
+        draw.text((w_one + gap + 16, 11), right_label, fill=(255, 255, 255), font=font_head)
+        draw.text((16, 60), status_text, fill=(241, 245, 249), font=font_sub)
         return canvas
 
     # 兼容旧调用（底部字幕模式）

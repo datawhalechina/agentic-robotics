@@ -58,7 +58,7 @@ def _picture(name):
         elif path.suffix == ".mp4":
             fig = Video(
                 filename=str(path), embed=True, mimetype="video/mp4",
-                html_attributes="controls playsinline width=560",
+                html_attributes="controls playsinline width=760",
             )
         else:
             fig = Image(filename=str(path))

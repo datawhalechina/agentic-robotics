@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 344">
+<metadata xmlns:dc="http://purl.org/dc/elements/1.1/"><dc:creator>Bo Kang</dc:creator><dc:relation>https://bokang.io</dc:relation><dc:rights>CC BY-NC-SA 4.0</dc:rights></metadata>
+<style>.t{font-family:Hiragino Sans GB, Noto Sans CJK SC, Noto Sans CJK TC, STHeiti, sans-serif;fill:#183c34}.h{font-size:16px;font-weight:700;fill:#183c34}.s{font-size:13.5px;fill:#496358}.v{font-size:14px;font-weight:700;fill:#183c34}.amb{font-size:13.5px;font-weight:700;fill:#8b6228}.rej{font-size:12.5px;font-weight:700;fill:#a83b2d}</style>
+<rect width="880" height="344" fill="#ffffff"/>
+<rect x="12" y="12" width="856" height="320" rx="14" fill="#f6f3e9"/>
+<text x="34" y="46" class="t h">种子 4 发给大模型的纯文本字符数（按不同历史长度）</text>
+<line x1="224" y1="64" x2="224" y2="196" stroke="#94a99a" stroke-width="1.4"/>
+<line x1="338.0" y1="64" x2="338.0" y2="196" stroke="#d1d8d0" stroke-width="1" stroke-dasharray="3 3"/>
+<line x1="452.0" y1="64" x2="452.0" y2="196" stroke="#d1d8d0" stroke-width="1" stroke-dasharray="3 3"/>
+<line x1="566.0" y1="64" x2="566.0" y2="196" stroke="#d1d8d0" stroke-width="1" stroke-dasharray="3 3"/>
+<line x1="680.0" y1="64" x2="680.0" y2="196" stroke="#d1d8d0" stroke-width="1" stroke-dasharray="3 3"/>
+<text x="212" y="87" text-anchor="end" class="t s">第 21 轮 · 最近 3 步</text>
+<rect x="224.0" y="70" width="49.1" height="24" rx="6" fill="#d8b47c" stroke="#8b6228" stroke-width="1.2"/>
+<text x="698" y="87" class="t amb">968 字符</text>
+<text x="212" y="120" text-anchor="end" class="t s">第 21 轮 · 最近 12 步</text>
+<rect x="224.0" y="103" width="111.7" height="24" rx="6" fill="#183c34"/>
+<text x="698" y="120" class="t v">2201 字符</text>
+<text x="212" y="153" text-anchor="end" class="t s">第 60 轮 · 最近 12 步</text>
+<rect x="224.0" y="136" width="117.0" height="24" rx="6" fill="#183c34"/>
+<text x="698" y="153" class="t v">2305 字符</text>
+<text x="212" y="186" text-anchor="end" class="t s">第 60 轮 · 3 步 / 全部</text>
+<rect x="224.0" y="169" width="456.0" height="24" rx="6" fill="#e5e1d5" stroke="#94a99a" stroke-width="1"/>
+<rect x="224.0" y="169" width="52.9" height="24" rx="6" fill="#d8b47c" stroke="#8b6228" stroke-width="1.2"/>
+<text x="698" y="186" class="t v">1042 / 8984 字符</text>
+<line x1="34" y1="214" x2="846" y2="214" stroke="#d9d5c8" stroke-width="1.2"/>
+<text x="34" y="240" class="t h">第 21 轮可见的历史步骤（第 11 步首次落空，第 20 步再次落空）</text>
+<text x="463.4" y="260" text-anchor="middle" class="t rej">第 11 步</text>
+<text x="668.6" y="260" text-anchor="middle" class="t v" style="font-size:12.5px">第 20 步</text>
+<text x="212" y="285" text-anchor="end" class="t s">最近 3 步（第 18–20 步）</text>
+<rect x="224.0" y="269" width="456.0" height="22" rx="6" fill="#ffffff" stroke="#c8b38f" stroke-width="1.2"/>
+<rect x="611.6" y="269" width="68.4" height="22" rx="6" fill="#d8b47c" stroke="#8b6228" stroke-width="1.2"/>
+<text x="698" y="285" class="t amb">看不到第 11 步</text>
+<text x="212" y="317" text-anchor="end" class="t s">最近 12 步（第 9–20 步）</text>
+<rect x="224.0" y="301" width="456.0" height="22" rx="6" fill="#ffffff" stroke="#94a99a" stroke-width="1.2"/>
+<rect x="406.4" y="301" width="273.6" height="22" rx="6" fill="#183c34"/>
+<text x="698" y="317" class="t v">同时看到第 11 与 20 步</text>
+<line x1="463.4" y1="264" x2="463.4" y2="326" stroke="#a83b2d" stroke-width="2" stroke-dasharray="4 3"/>
+<line x1="668.6" y1="264" x2="668.6" y2="326" stroke="#183c34" stroke-width="1.6" stroke-dasharray="4 3"/>
+<circle cx="463.4" cy="280" r="5" fill="#a83b2d" stroke="#ffffff" stroke-width="1.6"/>
+<circle cx="463.4" cy="312" r="5" fill="#a83b2d" stroke="#ffffff" stroke-width="1.6"/>
+<circle cx="668.6" cy="280" r="4.6" fill="#183c34" stroke="#ffffff" stroke-width="1.6"/>
+<circle cx="668.6" cy="312" r="4.6" fill="#183c34" stroke="#ffffff" stroke-width="1.6"/>
+</svg>

@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 276">
+<metadata xmlns:dc="http://purl.org/dc/elements/1.1/"><dc:creator>Bo Kang</dc:creator><dc:relation>https://bokang.io</dc:relation><dc:rights>CC BY-NC-SA 4.0</dc:rights></metadata>
+<style>.t{font-family:Hiragino Sans GB, Noto Sans CJK SC, Noto Sans CJK TC, STHeiti, sans-serif;fill:#183c34}.h{font-size:17px;font-weight:700;fill:#183c34}.sub{font-size:13.5px;fill:#496358}.tag{font-size:13px;font-weight:700;fill:#496358}.amb{font-size:13px;font-weight:700;fill:#8b6228}.rej{font-size:12.5px;font-weight:700;fill:#a83b2d}.bar{font-size:13px;font-weight:700;fill:#183c34}</style>
+<defs><marker id="arr-ink" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="6.5" markerHeight="6.5" orient="auto"><path d="M 2 2 L 10 6 L 2 10" fill="none" stroke="#183c34" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></marker><marker id="arr-amb" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="6.5" markerHeight="6.5" orient="auto"><path d="M 2 2 L 10 6 L 2 10" fill="none" stroke="#8b6228" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></marker><marker id="arr-sage" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="6.5" markerHeight="6.5" orient="auto"><path d="M 2 2 L 10 6 L 2 10" fill="none" stroke="#496358" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></marker></defs>
+<rect width="880" height="276" fill="#ffffff"/>
+<rect x="12" y="12" width="856" height="252" rx="14" fill="#f6f3e9"/>
+<rect x="28" y="28" width="552" height="220" rx="12" fill="#fcfaf4" stroke="#94a99a" stroke-width="1.5" stroke-dasharray="6 4"/>
+<text x="48" y="54" class="t tag">单回合内使用（短期记忆）</text>
+<rect x="48" y="72" width="234" height="104" rx="10" fill="#e6f0e9" stroke="#183c34" stroke-width="1.8"/>
+<text x="165" y="102" text-anchor="middle" class="t h">1. 状态</text>
+<text x="165" y="128" text-anchor="middle" class="t sub">当前积木位置与是否有效</text>
+<text x="165" y="156" text-anchor="middle" class="t rej">可能碰动就作废，被挡则保留</text>
+<rect x="326" y="72" width="234" height="104" rx="10" fill="#ffffff" stroke="#94a99a" stroke-width="1.6"/>
+<text x="443" y="102" text-anchor="middle" class="t h">2. 历史</text>
+<text x="443" y="128" text-anchor="middle" class="t sub">本回合做过的步骤与结果</text>
+<text x="443" y="156" text-anchor="middle" class="t amb">裁得太短会漏掉失败线索</text>
+<line x1="326" y1="124" x2="286" y2="124" stroke="#496358" stroke-width="1.9" marker-end="url(#arr-sage)"/>
+<text x="306" y="116" text-anchor="middle" class="t sub" style="font-size:12px">更新</text>
+<rect x="48" y="196" width="512" height="34" rx="8" fill="#ffffff" stroke="#183c34" stroke-width="1.4"/>
+<text x="304" y="218" text-anchor="middle" class="t bar">代码直接读状态 · 大模型读“完整状态 + 最近历史 + 相关经验”</text>
+<line x1="165" y1="176" x2="165" y2="194" stroke="#183c34" stroke-width="1.8" marker-end="url(#arr-ink)"/>
+<line x1="443" y1="176" x2="443" y2="194" stroke="#496358" stroke-width="1.8" marker-end="url(#arr-sage)"/>
+<line x1="600" y1="26" x2="600" y2="250" stroke="#94a99a" stroke-width="1.5" stroke-dasharray="5 5"/>
+<line x1="580" y1="124" x2="622" y2="124" stroke="#8b6228" stroke-width="2.1" marker-end="url(#arr-amb)"/>
+<rect x="626" y="28" width="226" height="220" rx="12" fill="#f2e7d2" stroke="#8b6228" stroke-width="1.8"/>
+<text x="739" y="56" text-anchor="middle" class="t amb">跨回合留存（长期记忆）</text>
+<rect x="644" y="74" width="190" height="156" rx="10" fill="#ffffff" stroke="#c8ad7f" stroke-width="1.4"/>
+<text x="739" y="108" text-anchor="middle" class="t h">3. 经验</text>
+<text x="739" y="138" text-anchor="middle" class="t sub">带条件的做法与出处</text>
+<text x="739" y="164" text-anchor="middle" class="t sub">不记具体场景坐标</text>
+<text x="739" y="202" text-anchor="middle" class="t amb">须经人工审核后复用</text>
+</svg>

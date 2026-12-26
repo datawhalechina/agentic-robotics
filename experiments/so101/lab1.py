@@ -431,7 +431,7 @@ def before_release(seed=1):
 
 def build_assets():
     """在隔离临时目录实跑实验 1 案例，生成 recordings/lab1/ 全部 5 份视觉素材。"""
-    from so101.render import render_lab1_assets
+    from so101.render_lab1 import render_lab1_assets
 
     with run_legacy("01", "run_with_record.py", ["1"]) as r1, \
          run_legacy("01", "run_with_record.py", ["51"]) as r51:
@@ -441,6 +441,10 @@ def build_assets():
             state_seed51=r51.final_state_path,
             rec_seed51=r51.record_path,
         )
+
+
+CLI_HELP = "实验 1 评分器与执行记录（全主线或指定选做）"
+CLI_TASKS = ("more", "hold", "assets")
 
 
 def run_lesson(task_name=None):

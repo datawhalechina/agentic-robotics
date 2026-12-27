@@ -36,14 +36,14 @@ class ExportSO101Tests(unittest.TestCase):
             cell_type="markdown",
             metadata={},
             source=[
-                "请先看[实验准备](../../docs/simulation/setup.md#环境配置与验证)，"
+                "请先看[实验准备](../../docs/simulation/so101/setup.md#环境配置与验证)，"
                 "代码见[`grader/stack.py`](../../experiments/grader/stack.py)。\n\n",
                 "<details>\n<summary>运行方式（无需密钥）</summary>\n\n离线直接跑。\n\n</details>\n",
             ],
         )
         page, _, _ = render_lab(1, {"cells": [md_cell]}, repo_url="")
         self.assertIn("[实验准备](setup.md#环境配置与验证)", page)
-        self.assertIn("[`grader/stack.py`](../../experiments/grader/stack.py)", page)
+        self.assertIn("[`grader/stack.py`](../../../experiments/grader/stack.py)", page)
         self.assertIn("::: details 运行方式（无需密钥）\n离线直接跑。\n:::", page)
         self.assertNotIn("<details>", page)
         self.assertNotIn("../../docs/", page)
@@ -107,15 +107,14 @@ class ExportSO101Tests(unittest.TestCase):
         page, assets, _ = render_lab(5, {"cells": cells})
         self.assertEqual(
             set(p.as_posix() for p in assets),
-            {"figs/so101/05/scene.png", "figs/so101/05/ring.svg", "figs/so101/05/compare_594.mp4"},
+            {"figs/experiment-05/scene.png", "figs/experiment-05/ring.svg", "figs/experiment-05/compare_594.mp4"},
         )
-        # 绝不落入旧只读目录 figs/experiment-05/
-        self.assertNotIn("figs/experiment-05", page)
-        self.assertEqual(assets[Path("figs/so101/05/scene.png")], png_bytes)
-        self.assertEqual(assets[Path("figs/so101/05/ring.svg")], svg_text.encode())
-        self.assertEqual(assets[Path("figs/so101/05/compare_594.mp4")], mp4_bytes)
-        self.assertIn("![实验 5 桌面俯视图](./figs/so101/05/scene.png)", page)
-        self.assertIn('src="./figs/so101/05/compare_594.mp4" aria-label="594 号对比回放"', page)
+        self.assertNotIn("figs/so101/", page)
+        self.assertEqual(assets[Path("figs/experiment-05/scene.png")], png_bytes)
+        self.assertEqual(assets[Path("figs/experiment-05/ring.svg")], svg_text.encode())
+        self.assertEqual(assets[Path("figs/experiment-05/compare_594.mp4")], mp4_bytes)
+        self.assertIn("![实验 5 桌面俯视图](./figs/experiment-05/scene.png)", page)
+        self.assertIn('src="./figs/experiment-05/compare_594.mp4" aria-label="594 号对比回放"', page)
 
     def test_reject_incomplete_or_bad_output(self):
         cell = dict(cell_type="code", source="lab1.scene()", metadata={"so101_alt": "桌面"})
@@ -127,7 +126,8 @@ class ExportSO101Tests(unittest.TestCase):
         self.assertEqual(sorted(LABS), [1, 2, 3, 4, 5, 6, 7])
         for lab_id, cfg in LABS.items():
             self.assertIsNotNone(cfg["reference"], f"Lab {lab_id} must declare a reference main.txt")
-            self.assertTrue(cfg["figs_rel"].as_posix().startswith("figs/so101/"))
+            self.assertEqual(cfg["page"], ROOT / f"docs/simulation/so101/experiment-0{lab_id}.md")
+            self.assertEqual(cfg["figs_rel"].as_posix(), f"figs/experiment-0{lab_id}")
 
     def test_convert_details_standalone(self):
         raw = "<details>\n<summary>标题</summary>\n\n第一行\n第二行\n\n</details>"

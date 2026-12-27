@@ -8,36 +8,40 @@
     "collapsed": false,
     "items": [
       {
-        "text": "实验准备与运行说明",
-        "link": "/simulation/setup"
+        "text": "系列首页",
+        "link": "/simulation/so101/"
+      },
+      {
+        "text": "实验准备",
+        "link": "/simulation/so101/setup"
       },
       {
         "text": "实验 1 评分器和执行记录",
-        "link": "/simulation/experiment-01"
+        "link": "/simulation/so101/experiment-01"
       },
       {
         "text": "实验 2 工具和门控",
-        "link": "/simulation/experiment-02"
+        "link": "/simulation/so101/experiment-02"
       },
       {
         "text": "实验 3 编排",
-        "link": "/simulation/experiment-03"
+        "link": "/simulation/so101/experiment-03"
       },
       {
         "text": "实验 4 监控与恢复",
-        "link": "/simulation/experiment-04"
+        "link": "/simulation/so101/experiment-04"
       },
       {
         "text": "实验 5 记忆",
-        "link": "/simulation/experiment-05"
+        "link": "/simulation/so101/experiment-05"
       },
       {
         "text": "实验 6 分层系统",
-        "link": "/simulation/experiment-06"
+        "link": "/simulation/so101/experiment-06"
       },
       {
-        "text": "实验 7 技能",
-        "link": "/simulation/experiment-07"
+        "text": "实验 7 技能与技能库",
+        "link": "/simulation/so101/experiment-07"
       }
     ]
   },

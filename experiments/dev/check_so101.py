@@ -6,14 +6,12 @@
   python experiments/dev/check_so101.py 1 --out-dir <草稿目录> # 校验草稿导出目录
 
 检查四项：
-1. export_so101.py N --check：Notebook、导出 Markdown 与 figs/so101/0N/ 逐字节一致。
+1. export_so101.py N --check：Notebook、导出 Markdown 与 docs/simulation/so101/figs/experiment-0N/ 逐字节一致。
 2. 单元测试：experiments/dev/test_export_so101.py 与各章 experiments/so101/test_labN.py。
 3. 媒体体积：check_media.py 校验全部教程图片/视频不超过 1 MB。
-4. 旧图完好：docs/simulation/figs/experiment-01..07/ 原有 54 张旧图完整未删（若存在基线清单则一并验 SHA-256）。
+4. 组队学习配图完好：若仓库含 team-learning/01-harness-so101/figs/，核对 18 张独立配图完整存在。
 """
 import argparse
-import hashlib
-import json
 import subprocess
 import sys
 from pathlib import Path
@@ -22,8 +20,26 @@ DEV_DIR = Path(__file__).resolve().parent
 EXPERIMENTS = DEV_DIR.parent
 REPO = EXPERIMENTS.parent
 SO101_DIR = EXPERIMENTS / "so101"
-DOCS_SIM = REPO / "docs/simulation"
-PROTECTED_MANIFEST = DEV_DIR / "baseline/so101/protected_figs.json"
+TEAM_LEARNING_FIGS = (
+    "experiment-01/map-exp01.svg",
+    "experiment-02/gate-checks.svg",
+    "experiment-02/map-exp02.svg",
+    "experiment-02/opening-gate.gif",
+    "experiment-02/silent-collisions.svg",
+    "experiment-03/loop-turn.svg",
+    "experiment-03/map-exp03.svg",
+    "experiment-04/map-exp04.svg",
+    "experiment-04/seed-16-confirm.gif",
+    "experiment-04/timeout-compare.svg",
+    "experiment-05/caution-ring.svg",
+    "experiment-05/map-exp05.svg",
+    "experiment-05/opening-memory.gif",
+    "experiment-06/chase.svg",
+    "experiment-06/four-clocks.svg",
+    "experiment-06/layers.svg",
+    "experiment-06/map-exp06.svg",
+    "experiment-06/opening-belt.gif",
+)
 
 if str(DEV_DIR) not in sys.path:
     sys.path.insert(0, str(DEV_DIR))
@@ -48,33 +64,21 @@ def _run(cmd, label, problems):
     return True
 
 
-def check_legacy_figs(problems):
-    figs_root = DOCS_SIM / "figs"
-    total = 0
-    for i in range(1, 8):
-        folder = figs_root / f"experiment-0{i}"
-        if not folder.is_dir():
-            problems.append(f"legacy_figs: 缺少旧图目录 {folder.relative_to(REPO)}")
-            continue
-        total += sum(1 for p in folder.rglob("*") if p.is_file() and not p.name.startswith("."))
-    if total < 54:
-        problems.append(f"legacy_figs: 原有旧图数量不足（当前 {total}，应至少 54 张）")
-
-    if PROTECTED_MANIFEST.is_file():
-        manifest = json.loads(PROTECTED_MANIFEST.read_text(encoding="utf-8"))
-        for rel, meta in manifest.get("protected_figs", {}).items():
-            fig = REPO / rel
-            if not fig.is_file():
-                problems.append(f"legacy_figs: 缺少受保护旧图 {rel}")
-                continue
-            if hashlib.sha256(fig.read_bytes()).hexdigest() != meta["sha256"]:
-                problems.append(f"legacy_figs: 受保护旧图被修改 {rel}")
+def check_team_learning_figs(problems):
+    tl_root = REPO / "team-learning/01-harness-so101"
+    if not tl_root.is_dir():
+        return
+    figs_root = tl_root / "figs"
+    for rel in TEAM_LEARNING_FIGS:
+        fig = figs_root / rel
+        if not fig.is_file() or fig.stat().st_size == 0:
+            problems.append(f"team_learning_figs: 缺少配图 {fig.relative_to(REPO)}")
 
 
 def main():
     parser = argparse.ArgumentParser(description="独立核对 SO-101 Notebook 实验导出、测试与媒体。")
     parser.add_argument("labs", nargs="*", type=int, choices=range(1, 8), help="仅核对指定实验编号（如 1 2）")
-    parser.add_argument("--out-dir", help="核对草稿导出目录，而非正式 docs/simulation/experiment-0N.md")
+    parser.add_argument("--out-dir", help="核对草稿导出目录，而非正式 docs/simulation/so101/experiment-0N.md")
     parser.add_argument("--skip-tests", action="store_true", help="跳过较慢的仿真单测，仅跑导出与静态检查")
     args = parser.parse_args()
 
@@ -85,7 +89,7 @@ def main():
 
     py = sys.executable  # 保留虚拟环境软链，绝不 .resolve()
     problems = list(check_media.problems())
-    check_legacy_figs(problems)
+    check_team_learning_figs(problems)
 
     # 1. 导出一致性核对（export_so101.py --check）
     for lab_id in targets:
@@ -107,7 +111,7 @@ def main():
     if problems:
         print("\n".join(problems))
         sys.exit(1)
-    mode = f"草稿目录 {args.out_dir}" if args.out_dir else "正式路径 docs/simulation/"
+    mode = f"草稿目录 {args.out_dir}" if args.out_dir else "正式路径 docs/simulation/so101/"
     print(f"SO-101 Notebook 核对通过（实验 {targets}，{mode}）")
 
 

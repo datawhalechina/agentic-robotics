@@ -146,6 +146,8 @@
 
 到这里，第一部分介绍完了 Harness 在执行任务时的五个方面。[5.4 节](./chapter-05.md#sec-5-4)已经说明，以往任务里有效的做法可以整理成技能，供以后的任务直接调用。从[第 7 章](./chapter-07.md)起进入第二部分，介绍怎样保存和修订技能。
 
+本章有两项随章实验，任选一项即可。你可以看 [SO-101 怎样拆分慢速决策与高频下层来抓取传送带上的积木](../simulation/so101/experiment-06.md)，也可以看 [R1-7A 怎样在连续收三支笔时提前请求大模型并应对连接中断](../simulation/unitree-r17a/experiment-06.md)。
+
 ## 参考文献
 
 1. Wang Z, Dang Y, Shi X, 等. [JustRUA: A Controlled Study of GPT-6 Robot-Use Agents](https://arxiv.org/abs/2611.16009). arXiv:2611.16009, 2026.

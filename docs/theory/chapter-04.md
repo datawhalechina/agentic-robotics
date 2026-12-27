@@ -120,6 +120,8 @@
 
 恢复只在当前这次任务里起作用。执行中得到的信息，例如物体的位置和失败过的做法，如果不保存下来，后面的步骤和以后的任务都用不上。[下一章](./chapter-05.md)介绍怎样保存和使用这些信息。
 
+本章有两项随章实验，任选一项即可。你可以看 [SO-101 怎样在动作后核查效果、处理超时并在结束前再次确认](../simulation/so101/experiment-04.md)，也可以看 [R1-7A 怎样发现卡在隔条上的笔、重新对齐并应对相机卡帧](../simulation/unitree-r17a/experiment-04.md)。
+
 ## 参考文献
 
 1. ROS 2 设计文档. [Actions](https://design.ros2.org/articles/actions.html).

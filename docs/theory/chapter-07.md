@@ -190,6 +190,8 @@ description: 把夹爪里的积木放到另一块积木上。夹爪已经夹着�
 
 入库以后，技能还会在使用中暴露出问题。[下一章](./chapter-08.md)介绍怎样根据失败的记录修订技能和 Harness 的其他部分，以及怎样判断一次修订是否值得保留。
 
+本章有两项随章实验，任选一项即可。你可以看 [SO-101 怎样把按实测高度放置积木的做法整理成技能并经四层检查入库](../simulation/so101/experiment-07.md)，也可以看 [R1-7A 怎样把当场写出的恢复程序补齐条件与检查后收入技能库](../simulation/unitree-r17a/experiment-07.md)。
+
 ## 参考文献
 
 1. Gao H, Zeng J, Zhou A, 等. [HexaShell: A Universal Harness for Robot Coding Agents in Simulation and the Real World](https://arxiv.org/abs/2610.23479). arXiv:2610.23479, 2026.

@@ -4,10 +4,10 @@
 1. CLI、02.ipynb、导出草稿 Markdown text 块与 main.txt 四方逐字节一致（全程用临时目录）。
 2. 主线非空终端输出行数严格落在 40–50 行预算内。
 3. 全部主线与选做 8 字符制表对照表在 CJK 字宽 1.50–2.00 下零漂移。
-4. 正文零破折号、零分号、无未转换 <details>、不引用只读旧图目录 figs/experiment-02。
+4. 正文零破折号、零分号、无未转换 <details>、媒体路径指向 figs/experiment-02。
 5. 4 份视觉素材齐全、均 < 1 MB、与 Notebook 内嵌逐字节一致；SVG <style> 无双引号且无尾换行。
 6. 全部离线选做（try、boundary、try_call、relax_z_limit）与辅助查看函数离线可跑且返回 None，
-   零污染 experiments/02/、robots/so101/tools.py 与 54 张受保护旧图（兼容源仓与公开仓）。
+   零污染 experiments/02/、robots/so101/tools.py 与组队学习独立配图（兼容源仓与公开仓）。
 """
 from contextlib import redirect_stdout
 import hashlib
@@ -35,7 +35,6 @@ BOOK_02 = SO101_DIR / "02.ipynb"
 ASSETS_02 = SO101_DIR / "recordings/lab2"
 LEGACY_02 = EXPERIMENTS / "02"
 SO101_TOOLS_PY = EXPERIMENTS / "robots/so101/tools.py"
-PROTECTED_MANIFEST = EXPERIMENTS / "dev/baseline/so101/protected_figs.json"
 
 
 def _extract_text_blocks(md_text):
@@ -122,7 +121,7 @@ class Lab2Tests(unittest.TestCase):
             self.assertNotIn("——", prose)
             self.assertNotIn("；", prose)
             self.assertNotIn("<details>", page)
-            self.assertNotIn("figs/experiment-02", page)
+            self.assertNotIn("figs/so101/", page)
 
             # 8 字符制表位零漂移
             tab_blocks = _extract_tab_blocks(cli_out)
@@ -160,14 +159,14 @@ class Lab2Tests(unittest.TestCase):
             )
             self.assertEqual(
                 {p.as_posix() for p in assets},
-                {f"figs/so101/02/{name}" for name in expected},
+                {f"figs/experiment-02/{name}" for name in expected},
             )
             for name in expected:
                 src = ASSETS_02 / name
                 self.assertTrue(src.is_file(), f"缺少源素材：{src}")
                 self.assertLess(src.stat().st_size, 1_000_000, f"{name} 超过 1 MB")
-                self.assertEqual(assets[Path(f"figs/so101/02/{name}")], src.read_bytes())
-                exported = draft_dir / f"figs/so101/02/{name}"
+                self.assertEqual(assets[Path(f"figs/experiment-02/{name}")], src.read_bytes())
+                exported = draft_dir / f"figs/experiment-02/{name}"
                 self.assertTrue(exported.is_file())
                 self.assertEqual(exported.read_bytes(), src.read_bytes())
 
@@ -189,24 +188,20 @@ class Lab2Tests(unittest.TestCase):
                     vid_no += 1
                     self.assertRegex(
                         page,
-                        rf'src="\./figs/so101/02/{re.escape(name)}"[^>]*>.*?</video>\n</div>\n\n视频 {vid_no}　',
+                        rf'src="\./figs/experiment-02/{re.escape(name)}"[^>]*>.*?</video>\n</div>\n\n视频 {vid_no}　',
                     )
                 else:
                     fig_no += 1
                     self.assertRegex(
                         page,
-                        rf"!\[[^\n\]]+\]\(\./figs/so101/02/{re.escape(name)}\)\n\n图 {fig_no}　",
+                        rf"!\[[^\n\]]+\]\(\./figs/experiment-02/{re.escape(name)}\)\n\n图 {fig_no}　",
                     )
 
     def test_optionals_helpers_and_zero_pollution(self):
         before_02 = _snapshot_tree(LEGACY_02)
         before_tools = hashlib.sha256(SO101_TOOLS_PY.read_bytes()).hexdigest()
-        legacy_figs_root = REPO / "docs/simulation/figs"
-        before_legacy_figs = {
-            rel: h
-            for i in range(1, 8)
-            for rel, h in _snapshot_tree(legacy_figs_root / f"experiment-0{i}").items()
-        }
+        tl_figs_root = REPO / "team-learning/01-harness-so101/figs"
+        before_tl_figs = _snapshot_tree(tl_figs_root)
 
         # 1. CLI 选做 try 与 boundary 均离线可跑且制表表零漂移
         for sub, expected_snippets in (
@@ -239,26 +234,17 @@ class Lab2Tests(unittest.TestCase):
         self.assertIn("名称  move_gripper", out)
         self.assertIn("种子 51 完整调用记录（共 12 次", out)
 
-        # 3. 确认 experiments/02/、robots/so101/tools.py 与 54 张受保护旧图零污染
+        # 3. 确认 experiments/02/、robots/so101/tools.py 与组队学习独立配图零污染
         self.assertEqual(_snapshot_tree(LEGACY_02), before_02, "选做运行污染了 experiments/02/")
         self.assertEqual(
             hashlib.sha256(SO101_TOOLS_PY.read_bytes()).hexdigest(),
             before_tools,
             "选做运行改动了 robots/so101/tools.py",
         )
-        after_legacy_figs = {
-            rel: h
-            for i in range(1, 8)
-            for rel, h in _snapshot_tree(legacy_figs_root / f"experiment-0{i}").items()
-        }
-        self.assertGreaterEqual(len(after_legacy_figs), 54, "docs/simulation/figs/experiment-01..07/ 旧图数量不足 54 张")
-        self.assertEqual(after_legacy_figs, before_legacy_figs, "运行污染了原有实验旧图")
-        if PROTECTED_MANIFEST.is_file():
-            manifest = json.loads(PROTECTED_MANIFEST.read_text(encoding="utf-8"))
-            for rel, meta in manifest["protected_figs"].items():
-                fig = REPO / rel
-                self.assertTrue(fig.is_file(), f"缺少受保护旧图：{rel}")
-                self.assertEqual(hashlib.sha256(fig.read_bytes()).hexdigest(), meta["sha256"])
+        after_tl_figs = _snapshot_tree(tl_figs_root)
+        if tl_figs_root.is_dir():
+            self.assertEqual(len(after_tl_figs), 18, "team-learning/01-harness-so101/figs/ 配图数量应为 18 张")
+            self.assertEqual(after_tl_figs, before_tl_figs, "运行污染了组队学习配图")
 
 
 if __name__ == "__main__":

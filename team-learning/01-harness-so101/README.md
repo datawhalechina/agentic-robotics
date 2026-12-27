@@ -59,11 +59,11 @@ jupyter lab team-learning/01-harness-so101/00_setup.ipynb
 | 任务 | 学习内容 | 建议用时 | 学习目标 | 对应教程 |
 | --- | --- | --- | --- | --- |
 | [**准备**](./00_setup.ipynb) | 环境配置 | 开始前 | 运行一次叠积木仿真，查看整个过程的动图。 | [实验总览](https://datawhalechina.github.io/agentic-robotics/simulation/) |
-| [**Task01**](./task01.ipynb) | 评分与执行记录 | 2 天 | 用独立评分器检查积木是否叠稳，再从执行记录中找出失败的原因。 | [第 1 章](https://datawhalechina.github.io/agentic-robotics/theory/chapter-01.html) / [实验 1](https://datawhalechina.github.io/agentic-robotics/simulation/experiment-01.html) |
-| [**Task02**](./task02.ipynb) | 工具与门控 | 2 天 | 为工具设置参数范围和使用条件，在机械臂开始移动前拦截不合理的指令。 | [第 2 章](https://datawhalechina.github.io/agentic-robotics/theory/chapter-02.html) / [实验 2](https://datawhalechina.github.io/agentic-robotics/simulation/experiment-02.html) |
-| [**Task03**](./task03.ipynb) | 任务编排 | 3 天 | 让程序或大模型根据上一步的执行结果调整下一步动作，并为尝试次数设定上限。 | [第 3 章](https://datawhalechina.github.io/agentic-robotics/theory/chapter-03.html) / [实验 3](https://datawhalechina.github.io/agentic-robotics/simulation/experiment-03.html) |
-| [**Task04**](./task04.ipynb) | 监控与恢复 | 3 天 | 检查动作是否达到了预期效果。遇到积木滑落或动作超时，判断应该重试还是停止。 | [第 4 章](https://datawhalechina.github.io/agentic-robotics/theory/chapter-04.html) / [实验 4](https://datawhalechina.github.io/agentic-robotics/simulation/experiment-04.html) |
-| [**Task05**](./task05.ipynb) | 记忆 | 3 天 | 判断何时可以沿用积木的旧坐标，何时需要重新测量，再从记录中总结可供下次参考的经验。 | [第 5 章](https://datawhalechina.github.io/agentic-robotics/theory/chapter-05.html) / [实验 5](https://datawhalechina.github.io/agentic-robotics/simulation/experiment-05.html) |
-| [**Task06**](./task06.ipynb) | 分层系统 | 2 天 | 让机械臂跟踪并抓取传送带上的积木。分别关闭下层控制和任务结束前的检查，观察两次实验中各自出现了什么问题。 | [第 6 章](https://datawhalechina.github.io/agentic-robotics/theory/chapter-06.html) / [实验 6](https://datawhalechina.github.io/agentic-robotics/simulation/experiment-06.html) |
+| [**Task01**](./task01.ipynb) | 评分与执行记录 | 2 天 | 用独立评分器检查积木是否叠稳，再从执行记录中找出失败的原因。 | [第 1 章](https://datawhalechina.github.io/agentic-robotics/theory/chapter-01.html) / [实验 1](https://datawhalechina.github.io/agentic-robotics/simulation/so101/experiment-01.html) |
+| [**Task02**](./task02.ipynb) | 工具与门控 | 2 天 | 为工具设置参数范围和使用条件，在机械臂开始移动前拦截不合理的指令。 | [第 2 章](https://datawhalechina.github.io/agentic-robotics/theory/chapter-02.html) / [实验 2](https://datawhalechina.github.io/agentic-robotics/simulation/so101/experiment-02.html) |
+| [**Task03**](./task03.ipynb) | 任务编排 | 3 天 | 让程序或大模型根据上一步的执行结果调整下一步动作，并为尝试次数设定上限。 | [第 3 章](https://datawhalechina.github.io/agentic-robotics/theory/chapter-03.html) / [实验 3](https://datawhalechina.github.io/agentic-robotics/simulation/so101/experiment-03.html) |
+| [**Task04**](./task04.ipynb) | 监控与恢复 | 3 天 | 检查动作是否达到了预期效果。遇到积木滑落或动作超时，判断应该重试还是停止。 | [第 4 章](https://datawhalechina.github.io/agentic-robotics/theory/chapter-04.html) / [实验 4](https://datawhalechina.github.io/agentic-robotics/simulation/so101/experiment-04.html) |
+| [**Task05**](./task05.ipynb) | 记忆 | 3 天 | 判断何时可以沿用积木的旧坐标，何时需要重新测量，再从记录中总结可供下次参考的经验。 | [第 5 章](https://datawhalechina.github.io/agentic-robotics/theory/chapter-05.html) / [实验 5](https://datawhalechina.github.io/agentic-robotics/simulation/so101/experiment-05.html) |
+| [**Task06**](./task06.ipynb) | 分层系统 | 2 天 | 让机械臂跟踪并抓取传送带上的积木。分别关闭下层控制和任务结束前的检查，观察两次实验中各自出现了什么问题。 | [第 6 章](https://datawhalechina.github.io/agentic-robotics/theory/chapter-06.html) / [实验 6](https://datawhalechina.github.io/agentic-robotics/simulation/so101/experiment-06.html) |
 
 每个任务的 Notebook 末尾都附有打卡清单。完成实验后，请按清单整理运行结果、关键日志和自己的分析，提交学习记录。

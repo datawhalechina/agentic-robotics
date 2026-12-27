@@ -101,6 +101,8 @@
 
 有了记忆，大模型每次做决定时便知道当前的情况。可是它做一次决定要花几秒，机器人和环境在这几秒里并不会停下来等它。[下一章](./chapter-06.md)介绍运行得快的程序和策略怎样与运行得慢的大模型配合。
 
+本章有两项随章实验，任选一项即可。你可以看 [SO-101 怎样在积木被碰偏或被遮挡时更新与沿用位置记录](../simulation/so101/experiment-05.md)，也可以看 [R1-7A 怎样区分三支外表相同的蓝笔并识别桌面变动](../simulation/unitree-r17a/experiment-05.md)。
+
 ## 参考文献
 
 1. Sumers T R, Yao S, Narasimhan K, 等. [Cognitive Architectures for Language Agents](https://arxiv.org/abs/2309.02427). Transactions on Machine Learning Research, 2024. arXiv:2309.02427.

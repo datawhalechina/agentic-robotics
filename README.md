@@ -27,7 +27,7 @@
 </p>
 
 > [!CAUTION]
-> Alpha 内测版。理论部分 13 章已完成，已发布 SO-101 实验 1–7 和 [R1-7A 实验 1–7](docs/simulation/unitree-r17a/index.md)。其余实验和真机实战仍在编写中。内容难免有疏漏，欢迎提交 Issue。
+> Alpha 内测版。理论部分 13 章已完成，已发布 [SO-101 实验 1–7](docs/simulation/so101/index.md) 和 [R1-7A 实验 1–7](docs/simulation/unitree-r17a/index.md)。其余实验和真机实战仍在编写中。内容难免有疏漏，欢迎提交 Issue。
 
 ## 项目介绍
 
@@ -48,12 +48,12 @@
 ### SO-101 · 机械臂怎样抓住传送带上的积木？
 
 <p align="center">
-  <a href="docs/simulation/experiment-06.md"><img src="docs/public/demos/so101-belt.gif" alt="左侧夹爪抓空，右侧夹爪将红色积木叠在绿色积木上" width="560" /></a>
+  <a href="docs/simulation/so101/experiment-06.md"><img src="docs/public/demos/so101-belt.gif" alt="左侧夹爪抓空，右侧夹爪将红色积木叠在绿色积木上" width="560" /></a>
 </p>
 
 左图中的虚线框标出了红色积木最初的位置。等夹爪合拢时，积木已经移到了框外。右图中，机械臂根据积木的位置不断调整抓取点，顺利抓住了积木。
 
-[SO-101 实验路线](docs/simulation/index.md#so-101-实验路线) · [实验准备](docs/simulation/setup.md)
+[SO-101 系列首页](docs/simulation/so101/index.md) · [实验准备](docs/simulation/so101/setup.md)
 
 ### R1-7A · 机器人怎样按指令把蓝笔收进笔盒？
 
@@ -83,7 +83,7 @@
 
 ## 如何学习
 
-- **边读边做**　从[第 1 章](docs/theory/chapter-01.md)开始按顺序阅读。前 7 章都有[随章仿真实验](docs/simulation/index.md)。第 1 章可以选 [SO-101 叠积木](docs/simulation/experiment-01.md)或 [R1-7A 整理马克笔](docs/simulation/unitree-r17a/experiment-01.md)。两项实验都会用独立的评分器检查任务是否完成，再对照执行记录，找出哪一步出了问题。
+- **边读边做**　从[第 1 章](docs/theory/chapter-01.md)开始按顺序阅读。前 7 章都有[随章仿真实验](docs/simulation/index.md)。第 1 章可以选 [SO-101 叠积木](docs/simulation/so101/experiment-01.md)或 [R1-7A 整理马克笔](docs/simulation/unitree-r17a/experiment-01.md)。两项实验都会用独立的评分器检查任务是否完成，再对照执行记录，找出哪一步出了问题。
 - **从任务入手**　打开[组队学习的 SO-101 仿真教程](team-learning/01-harness-so101/README.md)，按顺序运行 Jupyter Notebook 中的代码。这六个任务对应前 6 章。你会先让机械臂在桌上叠积木，最后再试着抓取传送带上的积木。
 
 这些仿真实验不需要真机或独立显卡。R1-7A 和 SO-101 的前两个实验都不调用大模型；从实验 3 起，两条路线均支持免密钥回放大模型决策。
@@ -115,7 +115,7 @@ https://datawhalechina.github.io/agentic-robotics/
 | **收尾 闭环与证据** | | |
 | [第 13 章 闭环：递归自我改进与证据](docs/theory/chapter-13.md) | 选择改进对象、改进记录、人机分工、递归自我改进（RSI）的含义与边界 | ✅ |
 | **动手部分** | | |
-| [仿真实验](docs/simulation/index.md) | [SO-101 叠积木与动态抓取](docs/simulation/index.md)（实验 1–7） · [R1-7A 整理马克笔](docs/simulation/unitree-r17a/index.md)（实验 1–7） | 🚧 |
+| [仿真实验](docs/simulation/index.md) | [SO-101 叠积木与动态抓取](docs/simulation/so101/index.md)（实验 1–7） · [R1-7A 整理马克笔](docs/simulation/unitree-r17a/index.md)（实验 1–7） | 🚧 |
 | [组队学习](team-learning/README.md) | 用 Jupyter Notebook 完成 [SO-101 仿真的六个任务](team-learning/01-harness-so101/README.md) | 🚧 |
 | 真机实战 | 在真机上完成任务并持续改进 | 🚧 |
 

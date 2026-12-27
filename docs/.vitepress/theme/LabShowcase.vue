@@ -15,7 +15,7 @@ const labs = computed(() => en.value ? [
     title: 'How does the arm pick up a block on a moving conveyor belt?',
     body: 'The dashed outline on the left shows where the red block started. By the time the gripper closes, the block has moved outside the outline. On the right, the arm adjusts its aim as the block moves and picks it up.',
     note: 'First 12 s · 2× · 8.2 s loop',
-    link: '/simulation/experiment-06.html', action: 'Try Lab 6 (Chinese)',
+    link: '/simulation/so101/experiment-06.html', action: 'Try Lab 6 (Chinese)',
     alt: 'The left gripper closes on empty space. The right one catches the red block and stacks it on the green one.'
   }, {
     name: 'R1-7A', topic: 'Marker sorting', file: 'r17a-overview',
@@ -31,7 +31,7 @@ const labs = computed(() => en.value ? [
     title: '机械臂怎样抓住传送带上的积木？',
     body: '左图中的虚线框标出了红色积木最初的位置。等夹爪合拢时，积木已经移到了框外。右图中，机械臂根据积木的位置不断调整抓取点，顺利抓住了积木。',
     note: '前 12 秒 · 两倍速 · 每轮 8.2 秒',
-    link: '/simulation/experiment-06.html', action: '动手做实验 6 · 分层系统',
+    link: '/simulation/so101/experiment-06.html', action: '动手做实验 6 · 分层系统',
     alt: '左侧夹爪抓空，右侧夹爪将红色积木叠在绿色积木上'
   }, {
     name: 'R1-7A', topic: '整理马克笔', file: 'r17a-overview',

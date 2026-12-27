@@ -98,6 +98,8 @@
 
 即使顺序安排好了，每个步骤仍然可能失败，例如夹爪没有夹住积木，积木放歪了，或者动作没有执行。[下一章](./chapter-04.md)介绍怎样发现这些失败，以及发现以后怎样处理。
 
+本章有两项随章实验，任选一项即可。你可以看 [SO-101 怎样由代码或大模型决定下一步动作](../simulation/so101/experiment-03.md)，也可以让 [R1-7A 根据自然语言指令编排收笔步骤](../simulation/unitree-r17a/experiment-03.md)。两项实验都会比较代码编排与大模型编排的边界，以及引入大模型后增加的耗时与不确定性。
+
 ## 参考文献
 
 1. Lai Y, Zhong J, Li Y-J, 等. [Toward Agentic Robotics: A Large-Scale Study of Harness Design for Robot-Use Agents](https://arxiv.org/abs/2611.34778). arXiv:2611.34778, 2026.

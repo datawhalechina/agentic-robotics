@@ -4,9 +4,9 @@
 1. CLI、01.ipynb、导出草稿 Markdown text 块与 main.txt 四方逐字节一致（全程用临时目录）。
 2. 主线非空终端输出行数严格落在 35–45 行预算内。
 3. 全部 8 字符制表对照表在 CJK 字宽 1.50–2.00 下零漂移。
-4. 正文零破折号、零分号、无未转换 <details>、不引用只读旧图目录 figs/experiment-01。
+4. 正文零破折号、零分号、无未转换 <details>、媒体路径指向 figs/experiment-01。
 5. 5 份视觉素材齐全、均 < 1 MB、与 Notebook 内嵌逐字节一致；SVG <style> 无双引号且无尾换行。
-6. 全部离线选做（seed88、hold）与 pair.show("all") 离线可跑，且零污染 experiments/01/ 与 54 张受保护旧图。
+6. 全部离线选做（seed88、hold）与 pair.show("all") 离线可跑，且零污染 experiments/01/ 与组队学习独立配图。
 """
 import hashlib
 import json
@@ -31,7 +31,6 @@ from so101.common import tab_table_drift_errors
 BOOK_01 = SO101_DIR / "01.ipynb"
 ASSETS_01 = SO101_DIR / "recordings/lab1"
 LEGACY_01 = EXPERIMENTS / "01"
-PROTECTED_MANIFEST = EXPERIMENTS / "dev/baseline/so101/protected_figs.json"
 
 
 def _extract_text_blocks(md_text):
@@ -104,7 +103,7 @@ class Lab1Tests(unittest.TestCase):
             self.assertNotIn("——", prose)
             self.assertNotIn("；", prose)
             self.assertNotIn("<details>", page)
-            self.assertNotIn("figs/experiment-01", page)
+            self.assertNotIn("figs/so101/", page)
 
             # 8 字符制表位零漂移
             tab_blocks, cur = [], []
@@ -146,14 +145,14 @@ class Lab1Tests(unittest.TestCase):
             )
             self.assertEqual(
                 {p.as_posix() for p in assets},
-                {f"figs/so101/01/{name}" for name in expected},
+                {f"figs/experiment-01/{name}" for name in expected},
             )
             for name in expected:
                 src = ASSETS_01 / name
                 self.assertTrue(src.is_file(), f"缺少源素材：{src}")
                 self.assertLess(src.stat().st_size, 1_000_000, f"{name} 超过 1 MB")
-                self.assertEqual(assets[Path(f"figs/so101/01/{name}")], src.read_bytes())
-                exported = draft_dir / f"figs/so101/01/{name}"
+                self.assertEqual(assets[Path(f"figs/experiment-01/{name}")], src.read_bytes())
+                exported = draft_dir / f"figs/experiment-01/{name}"
                 self.assertTrue(exported.is_file())
                 self.assertEqual(exported.read_bytes(), src.read_bytes())
 
@@ -175,23 +174,19 @@ class Lab1Tests(unittest.TestCase):
                     vid_no += 1
                     self.assertRegex(
                         page,
-                        rf'src="\./figs/so101/01/{re.escape(name)}"[^>]*>.*?</video>\n</div>\n\n视频 {vid_no}　',
+                        rf'src="\./figs/experiment-01/{re.escape(name)}"[^>]*>.*?</video>\n</div>\n\n视频 {vid_no}　',
                     )
                 else:
                     fig_no += 1
                     self.assertRegex(
                         page,
-                        rf"!\[[^\n\]]+\]\(\./figs/so101/01/{re.escape(name)}\)\n\n图 {fig_no}　",
+                        rf"!\[[^\n\]]+\]\(\./figs/experiment-01/{re.escape(name)}\)\n\n图 {fig_no}　",
                     )
 
     def test_optionals_show_all_and_zero_pollution(self):
         before_01 = _snapshot_tree(LEGACY_01)
-        legacy_figs_root = REPO / "docs/simulation/figs"
-        before_legacy_figs = {
-            rel: h
-            for i in range(1, 8)
-            for rel, h in _snapshot_tree(legacy_figs_root / f"experiment-0{i}").items()
-        }
+        tl_figs_root = REPO / "team-learning/01-harness-so101/figs"
+        before_tl_figs = _snapshot_tree(tl_figs_root)
 
         # 1. 选做 1（种子 50–99 排查新失败回合）与选做 2（松手前结束）均本地可跑
         for sub, expected_snippets in (
@@ -222,21 +217,12 @@ class Lab1Tests(unittest.TestCase):
         self.assertIn("种子 1 完整执行记录（共 10 个动作", out)
         self.assertIn("种子 51 完整执行记录（共 10 个动作", out)
 
-        # 3. 确认 experiments/01/ 与 54 张受保护旧图零污染
+        # 3. 确认 experiments/01/ 与组队学习独立配图零污染
         self.assertEqual(_snapshot_tree(LEGACY_01), before_01, "选做运行污染了 experiments/01/")
-        after_legacy_figs = {
-            rel: h
-            for i in range(1, 8)
-            for rel, h in _snapshot_tree(legacy_figs_root / f"experiment-0{i}").items()
-        }
-        self.assertGreaterEqual(len(after_legacy_figs), 54, "docs/simulation/figs/experiment-01..07/ 旧图数量不足 54 张")
-        self.assertEqual(after_legacy_figs, before_legacy_figs, "运行污染了原有实验旧图")
-        if PROTECTED_MANIFEST.is_file():
-            manifest = json.loads(PROTECTED_MANIFEST.read_text(encoding="utf-8"))
-            for rel, meta in manifest["protected_figs"].items():
-                fig = REPO / rel
-                self.assertTrue(fig.is_file(), f"缺少受保护旧图：{rel}")
-                self.assertEqual(hashlib.sha256(fig.read_bytes()).hexdigest(), meta["sha256"])
+        after_tl_figs = _snapshot_tree(tl_figs_root)
+        if tl_figs_root.is_dir():
+            self.assertEqual(len(after_tl_figs), 18, "team-learning/01-harness-so101/figs/ 配图数量应为 18 张")
+            self.assertEqual(after_tl_figs, before_tl_figs, "运行污染了组队学习配图")
 
 
 if __name__ == "__main__":

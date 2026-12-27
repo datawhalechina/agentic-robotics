@@ -1,10 +1,8 @@
 """Export saved SO-101 notebooks (labs 1–7) to Markdown without executing code.
 
 默认支持两种目标模式：
-- 正式模式（默认）：导出至 docs/simulation/experiment-0N.md，媒体写入 docs/simulation/figs/so101/0N/
-  （绝不触碰只读的 docs/simulation/figs/experiment-01..07/ 54 张旧图）。
-- 草稿模式（--out-dir <目录>）：开发与审阅期将 Markdown 和媒体导出至草稿目录，
-  12 月 29 日结营验收后再切入正式路径。
+- 正式模式（默认）：导出至 docs/simulation/so101/experiment-0N.md，媒体写入 docs/simulation/so101/figs/experiment-0N/。
+- 草稿模式（--out-dir <目录>）：开发与审阅期将 Markdown 和媒体导出至指定目录。
 """
 import argparse
 import base64
@@ -21,8 +19,8 @@ MEDIA = {".png": "image/png", ".gif": "image/gif", ".svg": "image/svg+xml", ".mp
 LABS = {
     n: dict(
         book=ROOT / f"experiments/so101/0{n}.ipynb",
-        page=ROOT / f"docs/simulation/experiment-0{n}.md",
-        figs_rel=Path(f"figs/so101/0{n}"),
+        page=ROOT / f"docs/simulation/so101/experiment-0{n}.md",
+        figs_rel=Path(f"figs/experiment-0{n}"),
         header=f"<!-- 由 experiments/so101/0{n}.ipynb 生成。请修改 Notebook 并重新运行 experiments/dev/export_so101.py {n}。 -->",
         reference=ROOT / f"docs/planning/simulation/so101/experiment-0{n}/main.txt",
     )
@@ -54,7 +52,11 @@ def rewrite_links(text, book, page, repo_url=None):
     def resolve_rel(raw_target):
         base_target, sep, frag = raw_target.partition("#")
         path = (book.parent / base_target).resolve()
-        in_docs = path.is_relative_to(DOCS.resolve()) and path.is_file()
+        known_lab_page = any(
+            path == cfg["page"].resolve() and cfg["book"].is_file()
+            for cfg in LABS.values()
+        )
+        in_docs = path.is_relative_to(DOCS.resolve()) and (path.is_file() or known_lab_page)
         in_exp = path.is_relative_to(EXPERIMENTS_DIR.resolve()) and path.exists()
         if not (in_docs or in_exp):
             raise ValueError(f"找不到教程链接 {raw_target}")
@@ -152,7 +154,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("labs", nargs="*", type=int, choices=sorted(LABS), help="实验编号（默认 1–7）")
     parser.add_argument("--check", action="store_true", help="只核对页面、图片和 main.txt 输出参考（全部 7 章严格必查）")
-    parser.add_argument("--out-dir", help="导出或核对至草稿目录，不触碰正式 docs/simulation/experiment-0N.md")
+    parser.add_argument("--out-dir", help="导出或核对至草稿目录，不触碰正式 docs/simulation/so101/experiment-0N.md")
     parser.add_argument("--write-reference", action="store_true", help="导出时同步写入 main.txt 参考文件")
     args = parser.parse_args()
     targets = args.labs or sorted(LABS)

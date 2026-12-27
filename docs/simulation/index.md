@@ -1,41 +1,23 @@
 # 随章实验总览
 
-第 1 章到第 7 章各有两种任务可选，都能在自己的电脑上运行，无需真机或 API 密钥（实验 3 到实验 7 默认离线回放大模型决策）。
-
-- **SO-101 叠积木**　从[实验准备](setup.md)开始，做[实验 1](experiment-01.md)，检查红色积木有没有叠到绿色积木上。接下来可以按顺序做到实验 7。
-- **R1-7A 整理马克笔**　先看[系列首页](unitree-r17a/index.md)，按[实验准备](unitree-r17a/setup.md)配置环境并启动 JupyterLab，依次体验[实验 1](unitree-r17a/experiment-01.md)（判断笔有没有放好）、[实验 2](unitree-r17a/experiment-02.md)（找空位与门控拦截）、[实验 3](unitree-r17a/experiment-03.md)（大模型编排与代价对照）、[实验 4](unitree-r17a/experiment-04.md)（监控、重新对齐与卡帧应对）、[实验 5](unitree-r17a/experiment-05.md)（状态记忆、漏拍补拍与变动过时判断）、[实验 6](unitree-r17a/experiment-06.md)（分层控制、提前请求与中断应对）和[实验 7](unitree-r17a/experiment-07.md)（恢复程序、前后置条件、四层入库与技能复用）。
-
-## SO-101 实验路线
-
-SO-101 的随章实验与[理论教程](../theory/index.md)各章相对应。我们会在 MuJoCo 仿真环境中逐步搭建一套机器人智能体 Harness。Harness 是连接大模型与机器人本体的代码和规则（见第 1 章 [1.2 节](../theory/chapter-01.md#sec-1-2)），负责获取观测、把决定转换成机器人动作并检查执行结果。
-
-每个实验采用同一套动手节奏：先运行已有代码，观察它在具体任务中暴露出的问题，再给 Harness 补上对应模块，最后在同一任务上对比改动前后的结果。其中前两个实验只用代码运行，从实验 3 起才接入大模型。即便没有 API 密钥，按各实验页给出的重放命令读取预录记录，也能走完全部主线。
+[第 1 章](../theory/chapter-01.md)到[第 7 章](../theory/chapter-07.md)各配有两种仿真任务可选，均以交互式 Jupyter Notebook 为主线，同时提供命令行入口。两套实验都能在自己的电脑上直接运行，无需真机、独立显卡或大模型 API 密钥（实验 3 到实验 7 默认在本地离线重放大模型决策）。
 
 <a id="环境配置与验证"></a>
 
-环境配置、代码组织和重放方法详见[实验准备与运行说明](setup.md)。
+- **SO-101 · 叠积木与动态抓取**：围绕桌面叠积木、移动传送带抓取和不同高度积木叠放，逐步搭建完整 Harness 与技能库。从[系列首页](so101/index.md)或[实验准备](so101/setup.md)开始。
+- **R1-7A · 整理马克笔**：用带腕部相机的 7 自由度机械臂按自然语言指令把马克笔收进笔盒，体验多模态视觉定位、卡帧应对、多物体状态记忆与临场编写恢复程序。从[系列首页](unitree-r17a/index.md)或[实验准备](unitree-r17a/setup.md)开始。
 
-实验 1 到实验 7 按理论教程的章节顺序分为三个阶段。图 1 展示了这些实验涉及的系统模块。
+## 章节对照
 
-- **起步（实验 1）**：建立独立评分器和执行记录，用来判定任务是否完成，并在失败时回溯原因。
-- **搭建执行 Harness（实验 2–6）**：实验 2 到实验 5 围绕同一项任务展开。我们会给 Harness 加上工具和门控、编排、监控与恢复、记忆这四个模块。实验 6 引入分层控制，让下层在上层做决策时也能持续追踪移动的目标。实验最后会逐个关闭已接入的模块，检验各自的作用。
-- **建立技能库（实验 7）**：当放置面的高度发生变化时，沿用原来的放置高度就可能出错。实验 7 把“先测高度再放置”的做法整理成可复用的技能，写明适用条件，经测试后加入技能库，供程序默认调用。第 8 章会在此基础上介绍如何根据失败记录修订技能。
-
-<p align="center"><img src="./figs/index/map-overview.svg" alt="机器人智能体的系统结构" width="860" style="width:860px"></p>
-
-图 1 机器人智能体的系统结构。卡片编号对应引入该模块的实验，绿色对勾表示实验 1 到实验 7 已装齐的部分，右侧虚线框表示留给第 8 章的技能修订。执行记录留在智能体内，独立评分器在智能体之外判定任务是否成功。
-
-**当前进度：实验 1 到实验 7 的页面与代码已完成（实验 3 到实验 7 另配数据附录），实验 8 及以后待补充。**
-
-| 阶段 | 实验 | 对应理论章 | 大模型密钥 | 先看到什么问题 | 怎么解决 |
-|---|---|---|---|---|---|
-| 起步 | [实验 1](./experiment-01.md) | [第 1 章 导论](../theory/chapter-01.md) | 不需要 | 脚本跑完动作就打印“完成”，不管红色积木有没有叠上，失败后也查不出错在哪一步 | 用独立评分器核验任务是否成功，并逐行记录动作与观测以回溯原因 |
-| 搭建执行 Harness | [实验 2](./experiment-02.md) | [第 2 章 能力接口与门控](../theory/chapter-02.md) | 不需要 | 传入错误坐标或闭合夹爪下降时，机械臂照常执行并撞上桌垫或积木 | 写明每个工具的参数范围与前提，在执行前拦截不合规的调用 |
-| 搭建执行 Harness | [实验 3](./experiment-03.md) | [第 3 章 编排](../theory/chapter-03.md) | 可选（可重放） | 脚本按固定顺序发出指令，从不读取返回结果，夹爪受阻时也不会换方向 | 改为按返回结果推进的循环，支持换用大模型并加上预算与取消 |
-| 搭建执行 Harness | [实验 4](./experiment-04.md) | [第 4 章 监控与恢复](../theory/chapter-04.md) | 可选（可重放） | 积木滑落时程序或大模型仍报告完成，遇到动作迟迟不到位也会一直等待 | 每次动作后核查效果、结束前再次确认，并为移动加上时限与有限次重试 |
-| 搭建执行 Harness | [实验 5](./experiment-05.md) | [第 5 章 记忆](../theory/chapter-05.md) | 可选（可重放） | 绿色积木被碰偏后机械臂仍按旧坐标放置，被盖住后又查不出放偏 | 记录位置并在碰动后重测，凭遮挡前坐标核对偏差，再从失败中提炼经验 |
-| 搭建执行 Harness | [实验 6](./experiment-06.md) | [第 6 章 分层系统](../theory/chapter-06.md) | 可选（可重放） | 换成移动传送带后，决策耗时稍长，红色积木便已滑出抓取范围 | 拆分慢速决策与高频追踪两层以追上移动目标，末尾逐个关闭模块检验系统 |
-| 建立技能库 | [实验 7](./experiment-07.md) | [第 7 章 技能与技能库](../theory/chapter-07.md) | 可选（可重放） | 绿色积木不再统一高度，按原先的参数放置会撞倒积木或误判结果 | 将按实测高度放置的做法整理为技能，经适用条件检查与测试后默认启用 |
+| 理论章节 | SO-101 · 叠积木与动态抓取 | R1-7A · 整理马克笔 |
+|---|---|---|
+| [第 1 章 导论](../theory/chapter-01.md) | [实验 1　它说完成了，积木真的叠好了吗？](so101/experiment-01.md) | [实验 1　判断笔有没有放好](unitree-r17a/experiment-01.md) |
+| [第 2 章 能力接口与门控](../theory/chapter-02.md) | [实验 2　哪些指令应该在动手前拦住？](so101/experiment-02.md) | [实验 2　找空位](unitree-r17a/experiment-02.md) |
+| [第 3 章 编排](../theory/chapter-03.md) | [实验 3　下一步动作该由谁来决定？](so101/experiment-03.md) | [实验 3　编排](unitree-r17a/experiment-03.md) |
+| [第 4 章 监控与恢复](../theory/chapter-04.md) | [实验 4　动作发出后，怎么查清结果并应对失败？](so101/experiment-04.md) | [实验 4　监控与恢复](unitree-r17a/experiment-04.md) |
+| [第 5 章 记忆](../theory/chapter-05.md) | [实验 5　机器人该记住什么，又该何时更新记忆？](so101/experiment-05.md) | [实验 5　记忆](unitree-r17a/experiment-05.md) |
+| [第 6 章 分层系统](../theory/chapter-06.md) | [实验 6　决策比环境慢，怎么追上移动的物体并随时叫停？](so101/experiment-06.md) | [实验 6　分层系统](unitree-r17a/experiment-06.md) |
+| [第 7 章 技能与技能库](../theory/chapter-07.md) | [实验 7　有效的做法怎么变成可复用的技能，又由谁来把关？](so101/experiment-07.md) | [实验 7　技能与技能库](unitree-r17a/experiment-07.md) |
 
 ## 仿真实验展示
 
@@ -43,16 +25,26 @@ SO-101 的随章实验与[理论教程](../theory/index.md)各章相对应。我
 
 **SO-101 · 机械臂怎样抓住传送带上的积木？**
 
-[<img src="../public/demos/so101-belt.png" alt="左侧夹爪抓空，右侧夹爪将红色积木移到绿色积木上方" width="804" style="width:804px;max-width:100%;max-height:none;height:auto" />](../public/demos/so101-belt.gif)
+<p align="center">
+  <picture>
+    <source media="(prefers-reduced-motion: reduce)" srcset="./so101/figs/overview.png">
+    <img src="./so101/figs/overview.gif" width="804" alt="左侧夹爪抓空，右侧夹爪将红色积木移到绿色积木上方">
+  </picture>
+</p>
 
 左图中的虚线框标出了红色积木最初的位置。等夹爪合拢时，积木已经移到了框外。右图中，机械臂根据积木的位置不断调整抓取点，顺利抓住了积木。
 
-[动手做实验 6 · 分层系统](experiment-06.md) · [播放动图](../public/demos/so101-belt.gif) · [English GIF](../public/demos/so101-belt-en.gif)
+[SO-101 系列首页](so101/index.md) · [实验准备](so101/setup.md) · [动手做实验 6 · 分层系统](so101/experiment-06.md)
 
 **R1-7A · 机器人怎样按指令把蓝笔收进笔盒？**
 
-<img src="../public/demos/r17a-overview.gif" alt="机械臂用腕部相机拍摄笔盒和桌面，夹起蓝笔翻转并竖着放进空位" width="664" />
+<p align="center">
+  <picture>
+    <source media="(prefers-reduced-motion: reduce)" srcset="./unitree-r17a/figs/overview.png">
+    <img src="./unitree-r17a/figs/overview.gif" width="664" alt="机械臂用腕部相机拍摄笔盒和桌面，夹起蓝笔翻转并竖着放进空位">
+  </picture>
+</p>
 
 “把桌上的蓝笔收进笔盒。”收到这条指令后，机械臂先用腕部相机依次拍下笔盒和桌面，由视觉程序找出空位和桌上的两支笔。大模型根据指令选中蓝笔和一个空位，机械臂随即将蓝笔夹起、翻转，竖着放进笔盒。
 
-[R1-7A 系列首页](unitree-r17a/index.md) · [实验准备](unitree-r17a/setup.md)
+[R1-7A 系列首页](unitree-r17a/index.md) · [实验准备](unitree-r17a/setup.md) · [从实验 1 开始](unitree-r17a/experiment-01.md)

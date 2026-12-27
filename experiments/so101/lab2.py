@@ -220,26 +220,30 @@ def bad_calls(gate=False):
         return None
 
     rows = []
+    rejected_cnt = 0
     total_moved = 0
     total_pressed = 0
     total_pushed = 0
     for num in range(1, 7):
         item = parsed[num]
         reason = item["detail"]
+        is_rejected = item["kind"] == "rejected"
+        rejected_cnt += int(is_rejected)
         total_moved += item["moved_mm"]
         total_pressed += item["pressed_n"]
         total_pushed += item["pushed_mm"]
         rows.append([
             str(num),
             CASE_LABELS[num],
-            _classify_gate_layer(reason),
-            "false",
+            _classify_gate_layer(reason) if is_rejected else "未拦截",
+            "false" if is_rejected else "true",
             reason,
         ])
     print("错误调用测试（开启 4 层门控，experiments/02/run_bad_calls.py --gate，种子 1 同一组 6 个用例）")
     print(_tab_table(["用例", "错误项", "拦截层", "受理", "拒绝原因"], rows, [8, 16, 16, 8]))
+    all_word = "全部" if rejected_cnt == len(rows) else ""
     print(
-        f"门控统计  6 / 6 全部在动作前拒绝（accepted=false），"
+        f"门控统计  {rejected_cnt} / {len(rows)} {all_word}在动作前拒绝（accepted=false），"
         f"夹爪位移 {total_moved} mm、桌垫压力 {total_pressed} N、红色积木位移 {total_pushed} mm"
     )
     _picture("gate_layers.svg")
@@ -376,7 +380,7 @@ def run(seed=51):
                 note = f"停在 {gp_z:.1f} mm，夹指压住绿色积木"
         elif idx == 6:
             if g_shift >= 5.0:
-                note = f"未查返回值照常闭爪，绿色积木偏 {g_shift:.1f}"
+                note = f"未查返回值，照常闭合夹爪，绿色积木偏移 {g_shift:.1f}"
             else:
                 note = "夹住红色积木，绿色未动"
         else:

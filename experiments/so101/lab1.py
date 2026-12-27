@@ -147,7 +147,7 @@ def _format_seed_trace(seed, events):
             if r_z >= 40.0:
                 note = f"红色积木停在 {r_z:.1f} 高处"
             else:
-                note = "按旧坐标放空，滑落桌垫"
+                note = "在旧坐标处松手，红色积木滑落到桌垫上"
 
         rows.append([
             str(idx),
@@ -348,7 +348,7 @@ def contact(seed=51):
         f"  受压状态  绿色积木中心由 {info['green_z0_mm']:.1f} mm 压低至 {info['green_z3_mm']:.1f} mm"
         f"，{'检测到活动夹指与绿色积木接触' if info['has_jaw_green_contact'] else '未检测到夹指与绿色积木接触'}"
     )
-    print("  后续连锁  第 4 步合拢时将压在底下的绿色积木带偏，第 8 步按旧坐标松手导致落空")
+    print("  后续连锁  第 4 步夹爪合拢时将压在底下的绿色积木带偏，第 8 步在旧坐标处松手，红色积木滑落到桌垫上")
     if int(seed) == 51:
         _picture("seed51_contact.png")
     return None

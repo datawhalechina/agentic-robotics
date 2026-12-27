@@ -38,7 +38,7 @@ REC_SEED15 = REC_DIR_07 / "heights-seed-15.jsonl"
 
 MAIN_HEIGHT_SEEDS = (0, 1, 2, 4)  # 对应 16 / 24 / 32 / 48 mm（避开跨平台微差的 40 mm）
 SEED_TALL_4 = 4
-SEED_FAR_19 = 19
+SEED_NEAR_19 = 19
 SEED_SHORT_0 = 0
 SEED_SHORT_1 = 1
 SEED_LLM_8 = 8
@@ -147,10 +147,10 @@ def compare_old_flow():
     seed4_grade = ""
     seed4_g0 = seed4_g1 = seed4_shift = 0.0
     notes = {
-        0: "已叠好，因低于旧确认高度 48±5 mm 重试后放弃",
-        1: "已叠好，同样低于旧确认高度而放弃",
-        2: "符合既有 32 mm 预设高度",
-        4: "60 mm 平移撞倒绿色积木，又叠在倒下的积木上骗过确认",
+        0: "红色积木已叠好，程序却在放置后放弃",
+        1: "红色积木已叠好，程序却在放置后放弃",
+        2: "红色积木正常叠好，程序报告完成",
+        4: "绿色积木已倒在桌垫上，红色积木叠在上方，程序却报告完成",
     }
     for seed in MAIN_HEIGHT_SEEDS:
         h_mm = round(heights.height(seed) * 1000)
@@ -176,7 +176,6 @@ def compare_old_flow():
 
     print("原有固定高度程序对照  不同高度绿色积木（固定按 32 mm 预设高度，长度单位 mm）")
     print(_tab_table(["高度", "种子", "红高(z)", "结束", "评分", "关键现象"], rows, [8, 8, 8, 8, 8]))
-    print("误判原因  16/24 mm 叠好却报放弃（确认固定按 48±5 mm）；48 mm 撞倒却报完成（侧倒后高 32 mm，又叠后落回确认区间）")
     print(f"评分细节  种子 4 独立评分：{seed4_grade}（绿色积木中心由 {seed4_g0:.1f} 降至 {seed4_g1:.1f} mm，移位 {seed4_shift:.1f} mm）")
     return None
 
@@ -231,22 +230,30 @@ def compare_seed4():
 
         off_mm = outer_place["result"]["offset"] * 1000.0
         above_mm = outer_place["result"]["above"] * 1000.0
+        outer_acc = "通过" if outer_place["result"].get("accepted") else "拒绝"
+        outer_ach = outer_place["result"].get("achieved")
+        outer_note = (
+            f"达到预期效果（高出顶面 {above_mm:.1f}，覆盖绿色积木）"
+            if outer_ach is True
+            else f"未达到预期效果（achieved={outer_ach}）"
+        )
         rows.append([
             "外层",
             f"{outer_place['time']:.2f} s",
             "place_on(red,green)",
-            "通过",
+            outer_acc,
             f"偏{off_mm:.1f}",
-            f"达到预期效果（高出顶面 {above_mm:.1f}，覆盖绿色积木）",
+            outer_note,
         ])
         red_z = confirm_red["result"]["z"] * 1000.0
+        conf_ok = confirm_row.get("achieved") is True
         rows.append([
             "确认",
             f"{confirm_row['time']:.2f} s",
             "confirm(finish)",
-            "通过",
+            "通过" if conf_ok else "驳回",
             f"z={red_z:.1f}",
-            "结束前确认按推算顶面核对通过",
+            "结束前确认按推算顶面核对通过" if conf_ok else f"结束前确认未通过（{confirm_row.get('reason', '')}）",
         ])
 
         print("种子 4 换用可执行技能  48 mm 绿色积木（place-block 试用加载，长度单位 mm）")
@@ -264,7 +271,7 @@ def height_gate_overview():
         ["16 mm", "60", "30", "59", "放下低于 40 mm 夹爪闭合下降下限，必然被门控拒绝"],
         ["24 mm", "60", "38", "67", "放下低于 40 mm 夹爪闭合下降下限，必然被门控拒绝"],
         ["32 mm", "60", "46", "75", "各目标均高于 40 mm，常规布局可达"],
-        ["48 mm", "68", "62", "91", "高于 40 mm，但离底座较远时抬至 91 mm 可能超出可达范围"],
+        ["48 mm", "68", "62", "91", "高于 40 mm，但离底座较近时抬至 91 mm 可能超出可达范围"],
     ]
     print("高度公式与 40 mm 门控下限对照（放下=顶面+14，抬起=顶面+43，长度单位 mm）")
     print(_tab_table(["高度", "搬运", "放下", "抬起", "与机械臂既有门控的关系"], rows, [8, 8, 8, 8]))
@@ -274,9 +281,9 @@ def height_gate_overview():
 
 def compare_scope():
     """第二步（下）：种子 19 关/开前置检查与种子 0 拦截对照，嵌入图 3，返回 None。"""
-    with run_legacy("07", "run.py", [str(SEED_FAR_19), "--trial", "--no-scope"],
+    with run_legacy("07", "run.py", [str(SEED_NEAR_19), "--trial", "--no-scope"],
                     skills_mode="staged", include_archived_skills=False) as r19_off, \
-         run_legacy("07", "run.py", [str(SEED_FAR_19), "--trial"],
+         run_legacy("07", "run.py", [str(SEED_NEAR_19), "--trial"],
                     skills_mode="staged", include_archived_skills=False) as r19_on, \
          run_legacy("07", "run.py", [str(SEED_SHORT_0), "--trial"],
                     skills_mode="staged", include_archived_skills=False) as r0_on:
@@ -357,9 +364,9 @@ def admission_demo():
             ["第 1 层", "现场", "通过" if l1_ok else "失败", l1_note],
             ["第 2 层", "现场", "通过" if l2_ok else "失败", l2_note],
             ["第 3 层", "归档", "通过",
-             f"试运行 {tr['achieved']}/{tr['runs']}（沿用基于 32 mm 常规叠积木 200 回合的归档记录，不覆盖其他高度或真机）"],
+             f"试运行 {tr['achieved']}/{tr['runs']}（取自已归档 32 mm 叠积木带技能那组的前 {tr['runs']} 回合，不覆盖其他高度或真机）"],
             ["第 4 层", "归档", "通过",
-             f"回归 {rg['both']}/100，退步 {len(rg['only_without'])}（同上，仅覆盖 32 mm 常规叠积木任务）"],
+             f"回归 {rg['both']}/100，退步 {len(rg['only_without'])}（同批 100 个种子带技能与不带技能各跑 1 遍，共 200 回合）"],
         ]
         tamper_rows = [
             ["未改动", digest_clean, hskills.STATUS[status_clean], f"{e_clean['reason']}（默认提供 place_on，不开试用开关直接通过）"],
@@ -397,7 +404,7 @@ def catalog_and_seed8():
 
         print("技能目录筛选与种子 8 回放摘要（40 mm 绿色积木，沿用录制条件开启试用开关，不含 token 字段）")
         print(f"  目录筛选  共 {len(offered) + len(dropped)} 条技能，{dropped_name} 因缺 get_image 被筛掉，余 {len(offered)} 条进入目录")
-        print(f"  字符对比  首轮输入：不带技能 {len(plain)} 字符 → 带技能目录 {len(listed)} 字符 → 附带全部正文 {len(full)} 字符")
+        print(f"  字符对比  首轮用户消息：不带技能 {len(plain)} 字符 → 带技能目录 {len(listed)} 字符 → 附带全部正文 {len(full)} 字符")
         print(f"  种子 8    {decs} 次决策（跳过录制等待 {wait_s:.2f} s），依次读 {' → '.join(read_names)} 后调 place_on（偏 {off_mm:.1f} mm），未读无关技能")
         stop_note = "机械臂已停止移动" if end8.get("halted") else "机械臂未确认停止"
         print(f"  独立评分  {sc8['text']}（{float(end8['time']):.2f} s 结束，{stop_note}）")
@@ -458,7 +465,7 @@ def catalog_demo():
     desc_chars = sum(len(s["name"]) + len(s["description"]) for s in offered)
     body_chars = sum(len(s["body"]) for s in offered)
     print(f"字符统计  目录 3 条名称与描述共 {desc_chars} 字符，三条正文共 {body_chars} 字符")
-    print(f"首轮输入  不带技能 {len(plain)} 字符 → 带技能目录 {len(listed)} 字符 → 附带全部正文 {len(full)} 字符")
+    print(f"首轮用户消息  不带技能 {len(plain)} 字符 → 带技能目录 {len(listed)} 字符 → 附带全部正文 {len(full)} 字符")
 
     with run_legacy("07", "run.py", [str(SEED_LLM_8), "--record", str(REC_SEED8), "--trial"],
                     skills_mode="staged", include_archived_skills=True) as res8:
@@ -522,7 +529,7 @@ def check_full_demo(runs=30, seeds=100):
     """选做 3（离线）：在独立临时副本目录中实跑完整 check_skill.py 四层入库检查（默认 200 回合，不改动仓库），返回 None。"""
     runs, seeds = int(runs), int(seeds)
     total_ep = seeds * 2
-    print(f"独立副本完整入库检查  place-block（回归 {seeds} 种子正反对照共 {total_ep} 回合，试运行复用带技能前 {runs} 回合，不改动仓库）")
+    print(f"独立副本完整入库检查  place-block（回归 {seeds} 个种子有无技能对照共 {total_ep} 回合，试运行复用带技能那组的前 {runs} 回合，不改动仓库）")
     if total_ep >= 100:
         print("运行提示  完整 200 回合约需 1.5–2 分钟，全部记录仅写入临时目录并在结束后自动清理")
     with tempfile.TemporaryDirectory(prefix="so101-lab7-fullcheck-") as td:
@@ -548,7 +555,10 @@ def check_full_demo(runs=30, seeds=100):
             print("  " + line)
         rec_file = staged / "place-block" / "records" / "so101-1.0.0.json"
         rec = json.loads(rec_file.read_text(encoding="utf-8"))
-        print(f"副本核对  状态={rec['status']}，16 位摘要={rec['digest']}（与归档记录一致，仓库内 skills/ 未作任何改动）")
+        arch = load_archived_skill_record("place-block", "so101", "1.0.0")
+        same = (rec.get("digest") == arch.get("digest") and rec.get("status") == arch.get("status"))
+        cmp_note = "与归档记录一致" if same else f"与归档记录不一致（归档为 {arch.get('status')} / {arch.get('digest')}）"
+        print(f"副本核对  状态={rec['status']}，16 位摘要={rec['digest']}（{cmp_note}，仓库内 skills/ 未作任何改动）")
     return None
 
 

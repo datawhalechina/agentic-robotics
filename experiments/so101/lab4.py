@@ -598,6 +598,7 @@ def timeout_pair(limit=3.0):
     limit = float(limit)
     rows = []
     verdicts = []
+    all_timed_out = True
     for seed, default_dur in ((11, "3.10 s"), (602, "4.30 s")):
         with run_legacy("04", "run.py", [str(seed), "--move-limit", f"{limit:g}"]) as res:
             task = Task(res, task_name="stack")
@@ -609,20 +610,28 @@ def timeout_pair(limit=3.0):
             tgt = [c8["arguments"]["x"], c8["arguments"]["y"], c8["arguments"]["z"]]
             err_mm = math.dist(gp, tgt) * 1000.0
             w_mm = c8["observation"]["gripper_width"] * 1000.0
-            ach = "true" if c8["result"].get("achieved") is True else "false"
+            fin_bool = bool(c8["result"].get("finished"))
+            if fin_bool:
+                all_timed_out = False
+            fin = str(fin_bool).lower()
+            ach_val = c8["result"].get("achieved")
+            ach = "unknown" if ach_val is None else ("true" if ach_val is True else "false")
             next_z = round(c9["arguments"]["z"] * 1000.0)
             next_act = f"直接下降(z={next_z})" if next_z < 55 else f"再发移动(z={next_z})"
             rows.append([
                 f"{seed}",
                 default_dur,
-                "false",
+                fin,
                 f"{err_mm:.1f}",
                 ach,
                 f"{w_mm:.1f}",
                 next_act,
             ])
 
-    print(f"执行时限对照  move_limit = {limit:g} s（第 8 步搬运超时后均锁关节停稳 0.25 s，长度单位 mm）")
+    if all_timed_out:
+        print(f"执行时限对照  move_limit = {limit:g} s（第 8 步搬运超时后均锁关节停稳 0.25 s，长度单位 mm）")
+    else:
+        print(f"执行时限对照  move_limit = {limit:g} s（第 8 步搬运按当前时限执行并核对位置，长度单位 mm）")
     print(_tab_table(["种子", "默认", "结束", "误差", "达效", "开口", "第 9 步动作"], rows, [8, 8, 8, 8, 8, 8]))
     print(SCORE_HEADER)
     for seed, sc in verdicts:
@@ -670,7 +679,7 @@ def restart_compare(seed=968):
     seed = int(seed)
     rows = []
     verdicts = []
-    for restart, label in ((0, "先重定位"), (1, "跳过重定位")):
+    for restart, label in ((0, "先重新定位"), (1, "跳过重新定位")):
         args = [str(seed)] if restart == 0 else [str(seed), "--restart", str(restart)]
         with run_legacy("04", "run.py", args) as res:
             task = Task(res, task_name="stack")
@@ -680,16 +689,16 @@ def restart_compare(seed=968):
             end_t = float(task.end["time"])
             end_r = task.end["reason"]
             if restart == 0:
-                note = "先重定位两块积木，6.30 s 落空后第 2 次叠好"
+                note = "先重新定位两块积木，6.30 s 落空后第 2 次叠好"
             else:
                 c32 = [x for x in task.raw if x.get("type") == "tool_call" and x.get("id") == 32][0]
                 w_mm = c32["result"]["width"] * 1000.0
                 d_mm = math.dist(c32["observation"]["gripper_position"][:2], c32["blocks"]["red"][:2]) * 1000.0
-                note = f"跳过重定位，第 32 步空位闭合（宽 {w_mm:.1f}，距红色积木 {d_mm:.1f}）"
-            rows.append([f"restart={restart}", f"{total_calls}", f"{end_t:.2f} s", end_r, note])
+                note = f"跳过重新定位，第 32 步空位闭合（宽 {w_mm:.1f}，距红色积木 {d_mm:.1f}）"
+            rows.append([f"{label}({restart})", f"{total_calls}", f"{end_t:.2f} s", end_r, note])
 
     print(f"恢复起点对照  种子 {seed}（首次第 6 步闭合推开绿色积木 21.5 mm，6.30 s 落空，长度单位 mm）")
-    print(_tab_table(["参数", "调用", "耗时", "结束", "关键现象"], rows, [16, 8, 8, 8]))
+    print(_tab_table(["方式", "调用", "耗时", "结束", "关键现象"], rows, [16, 8, 8, 8]))
     print(SCORE_HEADER)
     for label, sc in verdicts:
         print(f"  {label}：{sc['text']}")

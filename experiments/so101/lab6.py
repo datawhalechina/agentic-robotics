@@ -377,7 +377,7 @@ def start(case="belt1_single"):
         misses = _chase_misses(task.raw)
         first_miss = misses[0]["moved_mm"] if misses else 91.3
         header = [
-            "单层逐次调用  传送带布局 1（1.0 s 决策延迟，沿用单层做法、未设位置时限，长度单位 mm）",
+            "单层逐次调用  传送带布局 1（1.0 s 决策延迟，沿用单层做法、未设位置有效期，长度单位 mm）",
             "提示          本回合已真实跑完存盘，按步骤分段查看（完整记录可调 show('all')）",
         ]
         notes = {
@@ -409,11 +409,11 @@ def start(case="belt1_single"):
             3: "启动下层抓取（执行上限 1.5 s）",
             4: "下层正在追赶并续期",
             5: "4.52 s 报 limit（高 57 mm、夹爪未闭合）",
-            6: "原地抬到搬运高度准备验宽",
+            6: "原地抬到 60 mm，查开口宽度",
             7: "确认未夹到积木，随后重测并换向重抓",
             9: "旋转 90° 后再次启动下层抓取",
             11: "11.32 s 再报 limit（高 14 mm、已夹住红色积木）",
-            12: "原地抬到 60 mm 试提验宽",
+            12: "原地抬到 60 mm，查开口宽度",
             13: "抬起后仍夹着积木，跳过重抓直接去放",
             21: "高度达标、水平偏差 0.6 且被盖住",
         }
@@ -461,14 +461,14 @@ def compare_belt1():
 
         print("传送带布局 1 三方对照（1.0 s 决策延迟，带速 10 mm/s，长度单位 mm）")
         rows = [
-            ["单层(不限时)", "无", "不限", end1["reason"], "失败" if not sc1["passed"] else "成功",
+            ["单层(不限)", "无", "不限", end1["reason"], "失败" if not sc1["passed"] else "成功",
              f"3 次闭合全空（首次落后 {misses[0]['moved_mm']:.1f}）"],
-            ["单层(设时限)", "无", "0.5 s", end2["reason"], "失败" if not sc2["passed"] else "成功",
+            ["单层(0.5 s)", "无", "0.5 s", end2["reason"], "失败" if not sc2["passed"] else "成功",
              "连测 3 次均过时、夹爪一次未降"],
             ["50 Hz 下层", "50 Hz", "0.5 s", end3["reason"], "成功" if sc3["passed"] else "失败",
              f"3.00 s 启动，{_BELT1_TRAJ_CACHE['grasp_t']:.2f} s 抓起（{_BELT1_TRAJ_CACHE['grasp_sec']:.2f} s）"],
         ]
-        print(_tab_table(["方案", "下层", "时效", "结束", "评分", "关键经过"], rows, [16, 8, 8, 8, 8]))
+        print(_tab_table(["方案", "下层", "有效期", "结束", "评分", "关键经过"], rows, [16, 8, 8, 8, 8]))
 
         n_calls = _total_tool_calls(t_low.raw)
         print(f"50 Hz 下层关键步骤（共 {n_calls} 次调用，{float(end3['time']):.2f} s 结束且 halted={str(bool(end3.get('halted'))).lower()}）")
@@ -485,7 +485,7 @@ def compare_belt1():
                                  "高度达标、水平偏差 1.0 且被盖住"])
         print(_tab_table(["步", "时刻", "动作", "结果", "读数", "现象"], sub_rows, [8, 8, 24, 8, 8]))
         print(SCORE_HEADER)
-        print(f"  单层（不限时 / 设时限）：{sc1['text']}")
+        print(f"  单层（不限 / 0.5 s）：{sc1['text']}")
         print(f"  50 Hz 下层：{sc3['text']}")
         _picture("belt1_chase.mp4")
     return None
@@ -503,7 +503,7 @@ def belt1_trajectory():
     s = _BELT1_TRAJ_CACHE
     print("前 12 秒位置轨迹对照  传送带布局 1（1.0 s 决策延迟，带速 10 mm/s）")
     print(f"  单层不限时  1.00 s 定位后经历 5 次决策停顿，{s['close_t']:.2f} s 闭合时夹爪停在 y={s['grip_y_mm']:.1f} mm，积木已滑至 {s['red_y_mm']:.1f} mm")
-    print(f"  50 Hz 下层  3.00 s 启动后在决策延迟期间仍持续追赶，{s['grasp_t']:.2f} s 抓起并抬至 {s['grasp_z_mm']:.0f} mm（100 布局对照 0/100 → 100/100）")
+    print(f"  50 Hz 下层  3.00 s 启动后在决策延迟期间仍持续追赶，{s['grasp_t']:.2f} s 抓起并抬至 {s['grasp_z_mm']:.0f} mm（此前 100 个布局的批量对照：0/100 → 100/100）")
     _picture("belt1_trajectory.svg")
     return None
 
@@ -552,36 +552,43 @@ def _trace_cancel_belt3():
 
     with tempfile.TemporaryDirectory(prefix="so101-lab6-cancel-") as td:
         rec = Record(Path(td) / "record.jsonl", rob.now, robot="so101", task="belt", seed=SEED_BELT_3, latency=0.0)
-        end = loop06.run(
-            stack.INSTRUCTION, tools, decide, rob.observe, rob.now, rec, rules=rules,
-            max_turns=60, max_time=120.0, cancelled=cancelled,
-            confirm=stack_flow.confirming(state), select=select, state=state,
-            remember=so101_lower.remember, max_age=None, halt=so101_lower.halt(rob),
-        )
+        try:
+            end = loop06.run(
+                stack.INSTRUCTION, tools, decide, rob.observe, rob.now, rec, rules=rules,
+                max_turns=60, max_time=120.0, cancelled=cancelled,
+                confirm=stack_flow.confirming(state), select=select, state=state,
+                remember=so101_lower.remember, max_age=None, halt=so101_lower.halt(rob),
+            )
+        finally:
+            rec.file.close()
     return samples, end
 
 
 def cancel_demo():
-    """第三步前半：传送带布局 3 于 1.00 s 取消，核对 1.005 s 下层停止与 1.30 s 静止确认，返回 None。"""
+    """第三步前半：传送带布局 3 于 1.00 s 取消，核对 1.005 s 首次采到下层停止与 1.30 s 静止确认，返回 None。"""
     samples, end = _trace_cancel_belt3()
     # 同时核验 06/run.py 子进程结果一致
     with Task(run_legacy("06", "run.py", [str(SEED_BELT_3), "--task", "belt", "--cancel", "1"]), task_name="belt") as t_cli:
         _evs, cli_end = t_cli.run()
-        if round(float(cli_end["time"]), 3) != round(float(end["time"]) if "time" in end else 1.30, 3):
-            pass
+        end_t = float(end["time"]) if "time" in end else max(v["t"] for v in samples.values())
+        if round(float(cli_end["time"]), 3) != round(end_t, 3):
+            raise AssertionError(f"取消演示结束时刻与 06/run.py 不一致：{end_t:.3f} vs {float(cli_end['time']):.3f}")
 
     def fmt_pt(key):
         x, y, z = samples[key]["pos_mm"]
         return f"({x:.1f}, {y:.1f}, {z:.1f})"
 
-    print("中途取消与停止确认  传送带布局 3（grasp 启动 1.00 s 后触发取消，长度单位 mm）")
+    def fmt_state(key):
+        return "运行" if samples[key]["active"] else "停止"
+
+    print("中途取消与静止确认  传送带布局 3（grasp 启动 1.00 s 后触发取消，演示时决策延迟为 0，长度单位 mm）")
     rows = [
-        ["0.00 s", "启动下层抓取", "运行", fmt_pt("0.00"), "启动下层 50 Hz 追踪抓取"],
-        ["1.00 s", "收到取消请求", "运行", fmt_pt("1.00"), "循环收到取消请求并通知下层停止"],
-        ["1.005 s", "下层停下保持", "停止", fmt_pt("1.005"), "1 个 0.005 s 仿真步后切为保持姿态"],
-        ["1.10 s", "静止采样 1", "停止", fmt_pt("1.10"), "仍有约 0.2 mm 惯性移动，继续等待"],
-        ["1.20 s", "静止采样 2", "停止", fmt_pt("1.20"), "与 1.10 s 仍有变化，继续等待"],
-        ["1.30 s", "静止采样 3", "停止", fmt_pt("1.30"), "与 1.20 s 一致，确认机械臂完全停下"],
+        ["0.00 s", "启动下层之前", fmt_state("0.00"), fmt_pt("0.00"), "启动下层 50 Hz 追踪抓取前"],
+        ["1.00 s", "收到取消请求", fmt_state("1.00"), fmt_pt("1.00"), "循环收到取消请求并通知下层停止"],
+        ["1.005 s", "下层停下保持", fmt_state("1.005"), fmt_pt("1.005"), "1 个 0.005 s 仿真步后首次读到停止保持"],
+        ["1.10 s", "静止采样 1", fmt_state("1.10"), fmt_pt("1.10"), "仍有约 0.2 mm 惯性移动，继续等待"],
+        ["1.20 s", "静止采样 2", fmt_state("1.20"), fmt_pt("1.20"), "与 1.10 s 仍有变化，继续等待"],
+        ["1.30 s", "静止采样 3", fmt_state("1.30"), fmt_pt("1.30"), "与 1.20 s 一致，通过静止确认"],
     ]
     print(_tab_table(["时刻", "环节", "下层", "夹持点(mm)", "说明"], rows, [8, 16, 8, 24]))
     halted = str(bool(cli_end.get("halted"))).lower()
@@ -613,7 +620,7 @@ def replay_belt3():
         for ev in evs:
             cid = ev.get("call_id", ev["index"])
             if ev["kind"] == "call" and cid == 3:
-                rows.append(["3", f"{ev['time']:.2f} s", "grasp(red)", "运行中", "-", "见红色积木位置已过时，改交下层抓取"])
+                rows.append(["3", f"{ev['time']:.2f} s", "grasp(red)", "运行中", "-", "按系统消息指引调用下层抓取（无需旧坐标）"])
             elif ev["kind"] == "call" and cid == 5:
                 sec = float(ev["result"]["seconds"])
                 rows.append(["5", f"{ev['time']:.2f} s", "query(wait=0.5)", "达成", _fmt_reading(ev),
@@ -689,7 +696,7 @@ def speed_demo():
     ) as task:
         evs, end = task.run()
         sc = task.score()
-        print("带速与延迟边界  传送带布局 3（带速 2 cm/s，决策延迟 5.0 s）")
+        print("带速与延迟边界  传送带布局 3（带速 20 mm/s，决策延迟 5.0 s）")
         rows = []
         for ev in evs:
             cid = ev.get("call_id", ev["index"])
@@ -729,21 +736,21 @@ def clocks_demo():
         ]
         print(_tab_table(["有效期", "停下", "抓耗时", "结束", "评分", "说明"], stall_rows, [16, 16, 8, 8, 8]))
 
-        print("2. 首次下降决定迟到 30 s 对照（布局 1，带速 0.25 cm/s，滑行单位 mm）")
+        print("2. 首次下降指令延迟 30 s 对照（布局 1，带速 2.5 mm/s，移动距离单位 mm）")
         late_rows = [
             ["不设", "放行", f"{m_nol['moved_mm']:.1f}", "未夹住", str(_total_tool_calls(t_nol.raw)),
              "成功" if sc_nol["passed"] else "失败"],
-            ["max_age=10 s", f"{rej_max['time']:.2f} s 拒收", f"{m_max['moved_mm']:.1f}", "夹住",
+            ["max_age=10 s", f"{rej_max['time']:.2f} s 拒绝", f"{m_max['moved_mm']:.1f}", "夹住",
              str(_total_tool_calls(t_max.raw)), "成功" if sc_max["passed"] else "失败"],
         ]
-        print(_tab_table(["上限", "处理", "滑行", "首闭", "调用", "评分"], late_rows, [16, 16, 8, 8, 8]))
+        print(_tab_table(["上限", "处理", "前移", "首闭", "调用", "评分"], late_rows, [16, 16, 8, 8, 8]))
 
         print("3. 四类时间限制分工总表")
         clock_rows = [
             ["积木位置有效期", "0.5 s", "状态", "测得积木位置起算，超时标作废、复用前重测"],
             ["单次执行上限", "8 s", "下层", "grasp 启动起算，超时以 limit 停下保持姿态"],
             ["下层指令有效期", "6 s", "下层", "最近一次 grasp/query 起算，超时以 expired 停下"],
-            ["决定时效上限", "10 s", "循环", "读取观测起算，超时拒收该调用并下一轮重测"],
+            ["决定时效上限", "10 s", "循环", "从读取观测起算，超时后拒绝本轮过时的调用并下一轮重新观测（通用入口默认 10 s，实验 6 专用脚本默认不启用）"],
         ]
         print(_tab_table(["时限", "默认", "把关方", "起算时刻与超出后果"], clock_rows, [16, 8, 8]))
     return None

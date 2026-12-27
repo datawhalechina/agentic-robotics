@@ -496,15 +496,32 @@ def _seed4_input_stats():
 
 
 def _count_dropped_releases(raw_lines):
-    """统计种子 4 中持块后松手（红块转为 inferred）的次数。"""
-    return sum(
-        1 for r in raw_lines
-        if r.get("type") == "state"
-        and any(
-            isinstance(ch, dict) and ch.get("object") == "red_block" and ch.get("source") == "inferred"
-            for ch in (r.get("changed") or [])
-        )
-    )
+    """统计持块后松手（set_gripper open）且红色积木未叠在绿色积木上的次数。"""
+    dropped = 0
+    prev_width = None
+    for r in raw_lines:
+        if r.get("type") != "tool_call":
+            continue
+        obs = r.get("observation") or {}
+        if (
+            r.get("name") == "set_gripper"
+            and (r.get("arguments") or {}).get("state") == "open"
+            and prev_width is not None
+            and 0.028 < prev_width < 0.050
+        ):
+            blocks = r.get("blocks") or {}
+            red = blocks.get("red")
+            green = blocks.get("green")
+            if red and green:
+                stacked_on_green = (
+                    red[2] >= green[2] + 0.020
+                    and math.dist(red[:2], green[:2]) <= 0.015
+                )
+                if not stacked_on_green:
+                    dropped += 1
+        if "gripper_width" in obs:
+            prev_width = float(obs["gripper_width"])
+    return dropped
 
 
 def window_compare():
@@ -517,12 +534,12 @@ def window_compare():
         drops_p = _count_dropped_releases(t_plain.raw)
         stats = _seed4_input_stats()
 
-        print("历史窗口长度对照  种子 4（seed-4.jsonl，不含 token 字段，按纯文本字符数统计）")
+        print("历史窗口长度对照  种子 4（seed-4.jsonl，不含 token 字段，按用户消息纯文本字符数统计）")
         rows = [
             ["21", "状态+最近3步", str(stats["turn21_recent3"]), "18–20", "看不到第 11 步首次落空"],
             ["21", "状态+最近12步", str(stats["turn21_recent12"]), "9–20", "同时看到第 11 与 20 步"],
             ["21", "状态+全部历史", str(stats["turn21_all"]), "1–20", "保留开局至今完整经过"],
-            ["60", "状态+最近3步", str(stats["turn60_recent3"]), "57–59", "输入最短但反复抓空"],
+            ["60", "状态+最近3步", str(stats["turn60_recent3"]), "57–59", "输入最短但反复在旧坐标松手，积木掉回桌垫"],
             ["60", "状态+最近12步", str(stats["turn60_recent12"]), "48–59", "比全部历史省约四分之三"],
             ["60", "状态+全部历史", str(stats["turn60_all"]), "1–59", "完整保留但随轮次线性增长"],
         ]
@@ -550,12 +567,15 @@ def compare_seed4():
         calls_e = _total_tool_calls(t_exp.raw)
         confirm_e = _confirm_tool_calls(t_exp.raw)
         drops_p = _count_dropped_releases(t_plain.raw)
+        drops_e = _count_dropped_releases(t_exp.raw)
         stats = _seed4_input_stats()
 
-        print("跨回合经验对照  种子 4（历史均裁至最近 3 步，离线跳过等待模型回复，不编造 token）")
+        print("跨回合经验对照  种子 4（历史均裁至最近 3 步，离线回放不计等待模型回复耗时）")
         rows = [
-            ["无经验", f"{wait_p:.2f}", str(decs_p), str(calls_p), f"{drops_p} 次", str(stats["turn60_recent3"]), "失败"],
-            ["有经验", f"{wait_e:.2f}", str(decs_e), str(calls_e), "0 次", str(stats["exp_last_recent3"]), "成功"],
+            ["无经验", f"{wait_p:.2f}", str(decs_p), str(calls_p), f"{drops_p} 次", str(stats["turn60_recent3"]),
+             "成功" if sc_p["passed"] else "失败"],
+            ["有经验", f"{wait_e:.2f}", str(decs_e), str(calls_e), f"{drops_e} 次", str(stats["exp_last_recent3"]),
+             "成功" if sc_e["passed"] else "失败"],
         ]
         print(_tab_table(["方案", "录制等待(s)", "决策", "调用", "落空", "末轮字", "独立评分"], rows, [8, 16, 8, 8, 8, 8]))
 

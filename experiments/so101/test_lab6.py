@@ -228,7 +228,7 @@ class Lab6Tests(unittest.TestCase):
         for sub, expected_snippets in (
             ("touch", ("0.20", "13.17", "15 N 接触力仅属于仿真条件", "interrupted")),
             ("speed", ("15.00 s", "拒绝", "300 mm", "失败：红色积木不在绿色积木上")),
-            ("clocks", ("expired", "condition", "78.6", "1.7", "32.88 s 拒收", "积木位置有效期")),
+            ("clocks", ("expired", "condition", "78.6", "1.7", "32.88 s 拒绝", "积木位置有效期")),
         ):
             with self.subTest(optional=sub):
                 r = subprocess.run(

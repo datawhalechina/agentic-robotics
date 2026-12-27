@@ -747,7 +747,7 @@ def _render_cancel_halt_timeline_svg(cancel_samples, out_path):
         f'<polyline points="{x_1005:.1f},{y_bar + 26:.1f} {x_1005:.1f},118 {x_1005 + 48:.1f},118 {x_1005 + 48:.1f},106" fill="none" stroke="#8b6228" stroke-width="2"/>',
         f'<circle cx="{x_1005:.1f}" cy="{y_bar:.1f}" r="5.5" fill="#8b6228" stroke="#ffffff" stroke-width="1.8"/>',
         f'<rect x="{x_1005 + 10:.1f}" y="76" width="232" height="30" rx="7" fill="#f2e7d2" stroke="#8b6228" stroke-width="1.4"/>',
-        f'<text x="{x_1005 + 126:.1f}" y="96" text-anchor="middle" class="t amb">1.005 s 下层停下（1 个仿真步）</text>',
+        f'<text x="{x_1005 + 126:.1f}" y="96" text-anchor="middle" class="t amb">1.005 s 首次读到下层停止</text>',
         f'<text x="{x_1005 + 14:.1f}" y="{y_bar + 46:.1f}" text-anchor="middle" class="t amb">1.005 s</text>',
         # 1.10 s 采样 1
         f'<line x1="{x_110:.1f}" y1="{y_bar + 10:.1f}" x2="{x_110:.1f}" y2="{y_bar + 28:.1f}" stroke="#496358" stroke-width="1.6"/>',

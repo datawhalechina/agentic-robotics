@@ -24,7 +24,7 @@
 <polyline points="332.0,186.0 332.0,118 380.0,118 380.0,106" fill="none" stroke="#8b6228" stroke-width="2"/>
 <circle cx="332.0" cy="160.0" r="5.5" fill="#8b6228" stroke="#ffffff" stroke-width="1.8"/>
 <rect x="342.0" y="76" width="232" height="30" rx="7" fill="#f2e7d2" stroke="#8b6228" stroke-width="1.4"/>
-<text x="458.0" y="96" text-anchor="middle" class="t amb">1.005 s 下层停下（1 个仿真步）</text>
+<text x="458.0" y="96" text-anchor="middle" class="t amb">1.005 s 首次读到下层停止</text>
 <text x="346.0" y="206.0" text-anchor="middle" class="t amb">1.005 s</text>
 <line x1="472.0" y1="170.0" x2="472.0" y2="188.0" stroke="#496358" stroke-width="1.6"/>
 <circle cx="472.0" cy="160.0" r="5" fill="#496358" stroke="#ffffff" stroke-width="1.8"/>

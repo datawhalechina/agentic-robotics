@@ -119,6 +119,10 @@ class Lab5Tests(unittest.TestCase):
             self.assertGreaterEqual(line_count, 55, f"主线输出 {line_count} 行低于 55 行")
             self.assertLessEqual(line_count, 70, f"主线输出 {line_count} 行超过 70 行上限")
 
+            # 回归守卫：种子 4 无经验实际落空 7 次、有经验一次叠好（0 次落空）
+            self.assertRegex(cli_out, r"无经验\t[^\n]*\t7 次\t[^\n]*\t失败")
+            self.assertRegex(cli_out, r"有经验\t[^\n]*\t0 次\t[^\n]*\t成功")
+
             # 正文底线：0 破折号、0 分号、无未转换 <details>、不碰旧图目录、零“0 费用”
             prose = re.sub(r"```.*?```", "", page, flags=re.S)
             self.assertNotIn("——", prose)

@@ -301,7 +301,7 @@ class Lab3Session:
             if cid == 10:
                 return "在旧坐标处松手"
             if cid == 11:
-                return "抬离夹爪，红色积木滑落到桌垫上"
+                return "抬起夹爪，红色积木滑落到桌垫上"
             if cid == 12:
                 return "收回机械臂"
         # 通用描述（用于任意种子或选做参数）

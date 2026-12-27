@@ -25,11 +25,12 @@ cd agentic-robotics
 python3.12 -m venv experiments/.venv
 source experiments/.venv/bin/activate
 python -m pip install -r experiments/requirements.txt jupyterlab
+python -m pip install -e .
 ```
 
 补充说明：
 
-- 如果本机没有安装 Python 3.12，可以用 [uv](https://docs.astral.sh/uv/) 替代上面创建环境与安装依赖的两步：`uv venv --python 3.12 experiments/.venv`，启用后再运行 `uv pip install -r experiments/requirements.txt jupyterlab`。
+- 如果本机没有安装 Python 3.12，可以用 [uv](https://docs.astral.sh/uv/) 替代上面创建环境与安装依赖的两步：`uv venv --python 3.12 experiments/.venv`，启用后再运行 `uv pip install -r experiments/requirements.txt jupyterlab` 和 `uv pip install -e .`。
 - 如果习惯用 VS Code 打开 Notebook，可以把 `jupyterlab` 换成 `ipykernel`。如果只打算从终端运行命令行入口，可以省略 `jupyterlab`。
 
 ### 下载并校验机械臂模型
@@ -37,7 +38,7 @@ python -m pip install -r experiments/requirements.txt jupyterlab
 确认能访问 GitHub，在同一个终端里运行以下命令下载 SO-101 模型：
 
 ```bash
-python experiments/robots/so101/fetch_model.py
+python experiments/so101/sim/robots/so101/fetch_model.py
 ```
 
 下载并校验完成后，终端会打印：
@@ -46,7 +47,7 @@ python experiments/robots/so101/fetch_model.py
 模型文件已就绪，共 25 个
 ```
 
-SO-101 模型取自 [MuJoCo Menagerie](https://github.com/google-deepmind/mujoco_menagerie) 的 `robotstudio_so101` 目录，采用 Apache-2.0 许可，文件清单见 [model-source.json](https://github.com/datawhalechina/agentic-robotics/blob/main/experiments/robots/so101/model-source.json)。
+SO-101 模型取自 [MuJoCo Menagerie](https://github.com/google-deepmind/mujoco_menagerie) 的 `robotstudio_so101` 目录，采用 Apache-2.0 许可，文件清单见 [model-source.json](https://github.com/datawhalechina/agentic-robotics/blob/main/experiments/so101/sim/robots/so101/model-source.json)。
 
 ## 以后新开终端
 
@@ -90,20 +91,16 @@ python -B experiments/so101 lab1
 
 ## 代码组织
 
-[`experiments/`](https://github.com/datawhalechina/agentic-robotics/tree/main/experiments) 目录把交互式实验入口、各章精简版模块与共享 Harness 底座分开存放：
+仓库按“通用框架、分机型实验、维护脚本”三层组织：
 
 | 路径 | 说明 |
 |---|---|
-| [`so101/`](https://github.com/datawhalechina/agentic-robotics/tree/main/experiments/so101) | SO-101 交互式 Notebook（`01.ipynb`–`07.ipynb`）、各章运行模块（`lab1.py`–`lab7.py`）、可视化脚本与单测 |
-| [`01/`](https://github.com/datawhalechina/agentic-robotics/tree/main/experiments/01)–[`07/`](https://github.com/datawhalechina/agentic-robotics/tree/main/experiments/07) | 对应各章的精简版 Harness 源码、脚本与预录决策记录（由 `so101/` 在临时目录隔离调用，不污染仓库） |
-| [`harness/`](https://github.com/datawhalechina/agentic-robotics/tree/main/experiments/harness) | 完整版 Harness，汇聚前面各实验的门控、编排、监控、状态、下层与技能库模块 |
-| [`robots/so101/`](https://github.com/datawhalechina/agentic-robotics/tree/main/experiments/robots/so101) | SO-101 的动作与观测接口、工具定义、门控前提、下层控制与模型下载脚本 |
-| [`tasks/`](https://github.com/datawhalechina/agentic-robotics/tree/main/experiments/tasks) | 叠积木、移动传送带抓取与不同高度积木叠放的任务定义与代码编排流程 |
-| [`grader/`](https://github.com/datawhalechina/agentic-robotics/tree/main/experiments/grader) | 与执行方隔离的独立评分器 |
-| [`skills/`](https://github.com/datawhalechina/agentic-robotics/tree/main/experiments/skills) | 共享技能库，实验 7 起使用 |
-| [`run.py`](https://github.com/datawhalechina/agentic-robotics/blob/main/experiments/run.py) | 按机器人和任务名称加载完整 Harness 的通用入口 |
-| [`dev/`](https://github.com/datawhalechina/agentic-robotics/tree/main/experiments/dev) | Notebook 导出器、一致性校验与媒体体积检查脚本 |
-| `models/` | 本地下载的机械臂模型文件（不进入仓库） |
+| [`harness/`](https://github.com/datawhalechina/agentic-robotics/tree/main/harness) | 跨机器人共用的完整版 Harness 框架库（门控、编排、监控、状态、下层与技能库，经 `pyproject.toml` 安装后随处可 `import harness`） |
+| [`experiments/so101/`](https://github.com/datawhalechina/agentic-robotics/tree/main/experiments/so101) | SO-101 交互式 Notebook（`01.ipynb`–`07.ipynb`）、各章运行模块（`lab1.py`–`lab7.py`）、可视化脚本与单测 |
+| [`experiments/so101/sim/`](https://github.com/datawhalechina/agentic-robotics/tree/main/experiments/so101/sim) | SO-101 仿真底座与各章精简脚本（`01/`–`07/`、`robots/so101/`、`tasks/`、`grader/`、`skills/`、`tools/`、`run.py`，由 `so101/` 在临时目录隔离调用） |
+| [`experiments/r17a/`](https://github.com/datawhalechina/agentic-robotics/tree/main/experiments/r17a) | R1-7A 交互式 Notebook 与仿真场景（`sim/`） |
+| `experiments/models/` | 本地下载的机械臂模型文件（两套仿真共用，不进入仓库） |
+| [`scripts/`](https://github.com/datawhalechina/agentic-robotics/tree/main/scripts) | Notebook 导出器、一致性校验与媒体体积检查脚本 |
 
 <a id="troubleshooting"></a>
 
@@ -127,7 +124,7 @@ python -B experiments/so101 lab1
 修改 SO-101 代码或 Notebook 后，可在仓库根目录运行以下命令，一次核对页面导出一致性、单测与媒体体积：
 
 ```bash
-python experiments/dev/check_so101.py
+python scripts/check_so101.py
 ```
 
 [返回系列首页](index.md)

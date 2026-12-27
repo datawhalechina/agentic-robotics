@@ -1,4 +1,4 @@
-<!-- 由 experiments/so101/02.ipynb 生成。请修改 Notebook 并重新运行 experiments/dev/export_so101.py 2。 -->
+<!-- 由 experiments/so101/02.ipynb 生成。请修改 Notebook 并重新运行 scripts/export_so101.py 2。 -->
 
 # 实验 2　哪些指令应该在动手前拦住？
 
@@ -14,7 +14,7 @@
 
 ## 第一步　不加检查直接调用工具，看哪些错误会引发碰撞
 
-先看看为 SO-101 封装好的五个工具（定义在 `experiments/robots/so101/tools.py`）。每个工具的名称、用途、参数规格和执行函数都打包在同一份定义里。程序既可以据此自动生成给调用方阅读的说明文字（在 Notebook 中运行 `lab2.show_tools()` 可查看完整说明），也能按名称查表执行。
+先看看为 SO-101 封装好的五个工具（定义在 `experiments/so101/sim/robots/so101/tools.py`）。每个工具的名称、用途、参数规格和执行函数都打包在同一份定义里。程序既可以据此自动生成给调用方阅读的说明文字（在 Notebook 中运行 `lab2.show_tools()` 可查看完整说明），也能按名称查表执行。
 
 ```python
 import lab2
@@ -22,7 +22,7 @@ lab2.tools()
 ```
 
 ```text
-工具清单（experiments/robots/so101/tools.py，共 5 个工具）
+工具清单（experiments/so101/sim/robots/so101/tools.py，共 5 个工具）
 工具		类别	作用
 get_robot_state	观测	返回夹爪当前位置与开口宽度
 locate		观测	定位积木坐标与朝向（color: red/green/blue）
@@ -32,7 +32,7 @@ rest		动作	把机械臂收回至初始姿态
 move_gripper 范围  x: 0.05..0.30 m，y: -0.25..0.25 m，z: 0.01..0.10 m（桌垫表面为 0）
 ```
 
-上面的工具清单已经写明了五个工具的名称、`move_gripper` 的必填参数以及坐标允许范围（高度 `z` 为 `0.01` 到 `0.10` 米）。但如果程序收到调用后只按工具名查表直接执行，不对照这些规则做执行前检查，会发生什么？下面运行 `experiments/02/run_bad_calls.py`。脚本会在种子 1 同一张桌面上依次测试六种错误调用（按顺序编号为用例 1 到用例 6）：工具名拼错（`move_griper`）、漏填必填参数 `z`、高度写成 `0` 米、把毫米当成米写成 `12`、目标离底座太近，以及夹爪闭合着下降到 `12 mm`。每次测试前，机械臂先把夹爪移到红色积木上方高度 `z = 60 mm` 处悬停，再发出对应调用，并读取夹爪位移、仿真检测到的桌垫最大压力和红色积木位移。
+上面的工具清单已经写明了五个工具的名称、`move_gripper` 的必填参数以及坐标允许范围（高度 `z` 为 `0.01` 到 `0.10` 米）。但如果程序收到调用后只按工具名查表直接执行，不对照这些规则做执行前检查，会发生什么？下面运行 `experiments/so101/sim/02/run_bad_calls.py`。脚本会在种子 1 同一张桌面上依次测试六种错误调用（按顺序编号为用例 1 到用例 6）：工具名拼错（`move_griper`）、漏填必填参数 `z`、高度写成 `0` 米、把毫米当成米写成 `12`、目标离底座太近，以及夹爪闭合着下降到 `12 mm`。每次测试前，机械臂先把夹爪移到红色积木上方高度 `z = 60 mm` 处悬停，再发出对应调用，并读取夹爪位移、仿真检测到的桌垫最大压力和红色积木位移。
 
 运行前先猜一下：高度写成 `0` 米、写成 `12` 米，以及夹爪闭合着下降到 `12 mm`，这三种错误里哪一种会在机械臂动起来前就触发异常，哪一种会让机械臂照常运动并发生碰撞？
 
@@ -41,7 +41,7 @@ lab2.bad_calls(gate=False)
 ```
 
 ```text
-错误调用测试（无门控，experiments/02/run_bad_calls.py，6 组用例均在种子 1 桌面，初始悬停 z = 60 mm）
+错误调用测试（无门控，experiments/so101/sim/02/run_bad_calls.py，6 组用例均在种子 1 桌面，初始悬停 z = 60 mm）
 用例	错误项		结果		夹爪位移(mm)	桌垫压力(N)	红色积木位移(mm)
 1	工具名拼写错误	抛 KeyError	0		0		0
 2	缺少必填参数 z	抛 TypeError	0		0		0
@@ -69,7 +69,7 @@ lab2.bad_calls(gate=True)
 ```
 
 ```text
-错误调用测试（开启 4 层门控，experiments/02/run_bad_calls.py --gate，种子 1 同一组 6 个用例）
+错误调用测试（开启 4 层门控，experiments/so101/sim/02/run_bad_calls.py --gate，种子 1 同一组 6 个用例）
 用例	错误项		拦截层		受理	拒绝原因
 1	工具名拼写错误	第 1 层 工具名	false	没有名为 move_griper 的工具，可用的工具有 get_robot_state、locate、move_gripper、set_gripper、rest
 2	缺少必填参数 z	第 2 层 参数名	false	缺少参数 z
@@ -108,7 +108,7 @@ def open_when_low(name, arguments, observation):
         return f"夹爪闭合时不能下降到 {LOW} 米以下，先张开夹爪"
 ```
 
-其中 `LOW = 0.040` 米（高于 32 mm 积木），`CLOSED = 0.050` 米（完全张开时夹爪开口宽度约 71.6 mm）。完整实现见 [`experiments/02/gate.py`](https://github.com/datawhalechina/agentic-robotics/blob/main/experiments/02/gate.py) 与 [`experiments/robots/so101/tools.py`](https://github.com/datawhalechina/agentic-robotics/blob/main/experiments/robots/so101/tools.py)。
+其中 `LOW = 0.040` 米（高于 32 mm 积木），`CLOSED = 0.050` 米（完全张开时夹爪开口宽度约 71.6 mm）。完整实现见 [`experiments/so101/sim/02/gate.py`](https://github.com/datawhalechina/agentic-robotics/blob/main/experiments/so101/sim/02/gate.py) 与 [`experiments/so101/sim/robots/so101/tools.py`](https://github.com/datawhalechina/agentic-robotics/blob/main/experiments/so101/sim/robots/so101/tools.py)。
 :::
 
 被门控拒绝后，执行记录里会留下什么，机械臂的动作状态又有什么不同？下面把用例 6 在无门控和加门控下的执行记录排在一起对照，并附上两种模式的双栏动作回放。
@@ -136,14 +136,14 @@ lab2.compare_case(6)
 
 ## 第三步　把门控接入叠积木脚本，看清它的边界
 
-严格的门控虽然拦住了六类错误调用，但如果把正常任务里的合法调用也一并误拦，系统就无法工作。接入统一的工具接口后，叠积木脚本 `experiments/02/run_with_gate.py` 改为先调用两次 `locate` 定位红、绿两块积木，再按原顺序执行 10 个机械臂动作，每回合共 12 次调用。先把带门控的脚本放到种子 0 到 9 这 10 个起始布局上批量检验，确认合法调用是否全部放行。
+严格的门控虽然拦住了六类错误调用，但如果把正常任务里的合法调用也一并误拦，系统就无法工作。接入统一的工具接口后，叠积木脚本 `experiments/so101/sim/02/run_with_gate.py` 改为先调用两次 `locate` 定位红、绿两块积木，再按原顺序执行 10 个机械臂动作，每回合共 12 次调用。先把带门控的脚本放到种子 0 到 9 这 10 个起始布局上批量检验，确认合法调用是否全部放行。
 
 ```python
 lab2.batch(0, 10)
 ```
 
 ```text
-批量核验  种子 0 到 9（共 10 个回合，experiments/02/run_with_gate.py）
+批量核验  种子 0 到 9（共 10 个回合，experiments/so101/sim/02/run_with_gate.py）
   工具调用与门控  共 120 次调用，被门控拒绝 0 次
   独立评分核验    10 / 10 通过，失败种子 []
 ```

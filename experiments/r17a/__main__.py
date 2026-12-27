@@ -7,8 +7,8 @@ import sys
 import tempfile
 
 HERE = Path(__file__).resolve().parent
-SIM = HERE.parent / "robots/r17a"
-sys.path[:0] = [str(SIM/"penlab"), str(SIM), str(HERE.parent)]
+SIM = HERE / "sim"
+sys.path[:0] = [str(SIM/"penlab"), str(SIM), str(HERE.parent), str(HERE.parents[1])]
 from cases import CASES, YAW_OFFSETS_DEG, display_instruction, run_case
 from parameters import DEFAULT, load_config
 

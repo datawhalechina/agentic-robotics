@@ -13,11 +13,12 @@ import sys
 import tempfile
 from pathlib import Path
 
-_EXP = str(Path(__file__).resolve().parents[1])
-if _EXP not in sys.path:
-    sys.path.insert(0, _EXP)
+_SO101 = Path(__file__).resolve().parent
+for _p in (str(_SO101 / "sim"), str(_SO101.parent), str(_SO101.parents[1])):
+    if _p not in sys.path:
+        sys.path.insert(0, _p)
 
-from so101.common import EXPERIMENTS, SCORE_HEADER, stage_skill_library
+from so101.common import EXPERIMENTS, REPO, SCORE_HEADER, SIM_DIR, stage_skill_library
 
 
 def _python():
@@ -53,7 +54,7 @@ def run_legacy(folder, script="run.py", args=(), workdir=None, out_name=None,
     - include_archived_skills: 配合 skills_mode="staged" 使用，是否附带归档验证记录
     """
     folder = str(folder)
-    orig_dir = EXPERIMENTS / folder
+    orig_dir = SIM_DIR / folder
     src_path = orig_dir / script
     if not src_path.is_file():
         raise FileNotFoundError(f"找不到既有脚本：{src_path}")
@@ -125,7 +126,7 @@ def run_legacy(folder, script="run.py", args=(), workdir=None, out_name=None,
     fake_file = iso_dir / script
     bootstrap = (
         "import sys\n"
-        f"sys.path[:0] = [{str(orig_dir)!r}, {str(EXPERIMENTS)!r}]\n"
+        f"sys.path[:0] = [{str(orig_dir)!r}, {str(SIM_DIR)!r}, {str(REPO)!r}]\n"
         f"sys.argv = [{str(fake_file)!r}, *{cmd_args!r}]\n"
         f"src = open({str(src_path)!r}, encoding='utf-8').read()\n"
         f"ns = {{'__name__': '__main__', '__file__': {str(fake_file)!r}}}\n"
@@ -143,7 +144,7 @@ def run_legacy(folder, script="run.py", args=(), workdir=None, out_name=None,
 
 def run_common(args=(), workdir=None, out_name="common_out",
                skills_mode=None, include_archived_skills=False):
-    """在隔离输出目录中运行公共入口 experiments/run.py。"""
+    """在隔离输出目录中运行公共入口 experiments/so101/sim/run.py。"""
     owns_tmp = workdir is None
     tmp_obj = tempfile.TemporaryDirectory(prefix="so101-common-") if owns_tmp else None
     base = Path(tmp_obj.name) if owns_tmp else Path(workdir)
@@ -167,8 +168,8 @@ def run_common(args=(), workdir=None, out_name="common_out",
     else:
         out_dir = Path(cmd_args[cmd_args.index("--out") + 1])
 
-    done = subprocess.run([_python(), str(EXPERIMENTS / "run.py"), *cmd_args],
-                          cwd=EXPERIMENTS, capture_output=True, text=True)
+    done = subprocess.run([_python(), str(SIM_DIR / "run.py"), *cmd_args],
+                          cwd=SIM_DIR, capture_output=True, text=True)
     if done.returncode != 0:
         if owns_tmp:
             tmp_obj.cleanup()
@@ -178,11 +179,11 @@ def run_common(args=(), workdir=None, out_name="common_out",
 
 
 def grade(task, out_dir):
-    """调用独立评分器 experiments/grader/<task>.py 核验最终物理状态。"""
-    grader = EXPERIMENTS / "grader" / f"{task}.py"
+    """调用独立评分器 experiments/so101/sim/grader/<task>.py 核验最终物理状态。"""
+    grader = SIM_DIR / "grader" / f"{task}.py"
     if not grader.is_file():
         raise FileNotFoundError(f"找不到独立评分器：{grader}")
-    done = subprocess.run([_python(), str(grader), str(out_dir)], cwd=EXPERIMENTS, capture_output=True, text=True)
+    done = subprocess.run([_python(), str(grader), str(out_dir)], cwd=SIM_DIR, capture_output=True, text=True)
     if done.returncode != 0:
         raise RuntimeError(f"独立评分器出错：{done.stderr}\n{done.stdout}")
     text = done.stdout.strip()

@@ -3,8 +3,8 @@
 默认主线与三项离线选做均无需 API 密钥：前三步在独立临时副本中实时运行代码流程、前置检查、
 静态入库校验与 MuJoCo 仿真，第四步离线回放预录的大模型决策记录（heights-seed-{8,10,15}.jsonl，
 均不含 token 字段），入口门控、技能前后置检查、状态更新与结束前确认均在本地实时执行。
-全部运行与技能副本改字测试均在独立临时目录中完成，绝不改动或污染仓库中的 experiments/skills/、
-experiments/07/ 或原有旧图目录。
+全部运行与技能副本改字测试均在独立临时目录中完成，绝不改动或污染仓库中的 experiments/so101/sim/skills/、
+experiments/so101/sim/07/ 或原有旧图目录。
 """
 import json
 import math
@@ -14,12 +14,15 @@ import sys
 import tempfile
 from pathlib import Path
 
-_EXP = str(Path(__file__).resolve().parents[1])
-if _EXP not in sys.path:
-    sys.path.insert(0, _EXP)
+_HERE = Path(__file__).resolve().parent
+for _p in (str(_HERE / "sim"), str(_HERE.parent), str(_HERE.parents[1])):
+    if _p not in sys.path:
+        sys.path.insert(0, _p)
 
 from so101.common import (
     EXPERIMENTS,
+    REPO,
+    SIM_DIR,
     RECORDINGS_DIR,
     SCORE_HEADER,
     _ensure_experiments_on_path,
@@ -31,7 +34,7 @@ from so101.common import (
 from so101.runner import grade, parse_events, run_legacy
 
 ASSETS_DIR = RECORDINGS_DIR / "lab7"
-REC_DIR_07 = EXPERIMENTS / "07" / "recorded"
+REC_DIR_07 = SIM_DIR / "07" / "recorded"
 REC_SEED8 = REC_DIR_07 / "heights-seed-8.jsonl"
 REC_SEED10 = REC_DIR_07 / "heights-seed-10.jsonl"
 REC_SEED15 = REC_DIR_07 / "heights-seed-15.jsonl"
@@ -182,7 +185,7 @@ def compare_old_flow():
 
 def skill_overview():
     """第一步（中）：说明可执行技能包与外侧挂载通道，并嵌入图 1，返回 None。"""
-    print("可执行技能包接入方式（experiments/skills/place-block 与 experiments/07/skills.py）")
+    print("可执行技能包接入方式（experiments/so101/sim/skills/place-block 与 experiments/so101/sim/07/skills.py）")
     print("  技能包组成  说明文件、清单、放置代码与验证记录同目录管理，对外提供工具 place_on")
     print("  外侧挂载    在编排循环外侧包装工具与门控，不改动循环代码与原有机器人工具")
     print("  内部通道    技能内每次定位、移动和开合仍经原有门控、效果检查并写入执行记录")
@@ -538,7 +541,7 @@ def check_full_demo(runs=30, seeds=100):
         done = subprocess.run(
             [
                 sys.executable,
-                str(EXPERIMENTS / "tools/check_skill.py"),
+                str(SIM_DIR / "tools/check_skill.py"),
                 str(staged / "place-block"),
                 "--robot", "so101",
                 "--task", "stack",

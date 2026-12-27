@@ -1,4 +1,4 @@
-<!-- 由 experiments/r17a/05.ipynb 生成。请修改 Notebook 并重新运行 experiments/dev/export_r17a.py 5。 -->
+<!-- 由 experiments/r17a/05.ipynb 生成。请修改 Notebook 并重新运行 scripts/export_r17a.py 5。 -->
 
 # 实验 5　记忆
 

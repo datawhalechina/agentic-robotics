@@ -8,11 +8,12 @@ import mujoco
 import numpy as np
 from PIL import Image
 
-_EXP = str(Path(__file__).resolve().parents[1])
-if _EXP not in sys.path:
-    sys.path.insert(0, _EXP)
+_HERE = Path(__file__).resolve().parent
+for _p in (str(_HERE / "sim"), str(_HERE.parent), str(_HERE.parents[1])):
+    if _p not in sys.path:
+        sys.path.insert(0, _p)
 
-from so101.common import EXPERIMENTS, RECORDINGS_DIR, _ensure_experiments_on_path
+from so101.common import EXPERIMENTS, REPO, SIM_DIR, RECORDINGS_DIR, _ensure_experiments_on_path
 from so101.render import (
     SVG_AUTHOR_METADATA,
     SVG_FONT_FAMILY,
@@ -912,8 +913,8 @@ def render_lab3_assets(out_dir=None, rec_51_fixed=None, rec_51_code=None):
     """生成实验 3 全部 6 份视觉素材（3 矢量 SVG + 2 双栏 H.264 MP4 + 1 双栏棚拍静图）。"""
     out_dir = Path(out_dir) if out_dir is not None else (RECORDINGS_DIR / "lab3")
     out_dir.mkdir(parents=True, exist_ok=True)
-    rec_seed2 = EXPERIMENTS / "03" / "recorded" / "seed-2.jsonl"
-    rec_seed2_again = EXPERIMENTS / "03" / "recorded" / "seed-2-again.jsonl"
+    rec_seed2 = SIM_DIR / "03" / "recorded" / "seed-2.jsonl"
+    rec_seed2_again = SIM_DIR / "03" / "recorded" / "seed-2-again.jsonl"
     generated = {}
 
     generated["orchestration_loop.svg"] = _render_orchestration_loop_svg(

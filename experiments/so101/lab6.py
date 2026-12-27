@@ -1,9 +1,9 @@
 """SO-101 实验 6（决策比环境慢，怎么追上移动的物体并随时叫停？）教学薄封装层。
 
 默认主线与三项离线选做均无需 API 密钥：前两步与第三步前半在本地实时运行代码编排与 MuJoCo 仿真，
-第三步末尾通过通用入口 run.py 离线回放预录的大模型传送带记录（experiments/06/recorded/belt-seed-3.jsonl），
+第三步末尾通过通用入口 run.py 离线回放预录的大模型传送带记录（experiments/so101/sim/06/recorded/belt-seed-3.jsonl），
 循环、门控、高频下层与结束前确认均在本地实时执行。全部运行均隔离在独立临时目录中，
-绝不改动或污染仓库中的 experiments/06/、robots/so101/ 或原有旧图目录。
+绝不改动或污染仓库中的 experiments/so101/sim/06/、robots/so101/ 或原有旧图目录。
 """
 import importlib.util
 import json
@@ -14,12 +14,15 @@ import tempfile
 import weakref
 from pathlib import Path
 
-_EXP = str(Path(__file__).resolve().parents[1])
-if _EXP not in sys.path:
-    sys.path.insert(0, _EXP)
+_HERE = Path(__file__).resolve().parent
+for _p in (str(_HERE / "sim"), str(_HERE.parent), str(_HERE.parents[1])):
+    if _p not in sys.path:
+        sys.path.insert(0, _p)
 
 from so101.common import (
     EXPERIMENTS,
+    REPO,
+    SIM_DIR,
     RECORDINGS_DIR,
     SCORE_HEADER,
     _ensure_experiments_on_path,
@@ -28,7 +31,7 @@ from so101.common import (
 from so101.runner import Task, grade, run_common, run_legacy
 
 ASSETS_DIR = RECORDINGS_DIR / "lab6"
-REC_BELT3 = EXPERIMENTS / "06" / "recorded" / "belt-seed-3.jsonl"
+REC_BELT3 = SIM_DIR / "06" / "recorded" / "belt-seed-3.jsonl"
 
 SEED_BELT_1 = 1
 SEED_BELT_3 = 3
@@ -61,9 +64,9 @@ def _picture(name):
 
 
 def _load_06_module(mod_name):
-    """在 try/finally 中临时隔离 sys.modules 与 sys.path，安全加载 experiments/06/<mod_name>.py。"""
+    """在 try/finally 中临时隔离 sys.modules 与 sys.path，安全加载 experiments/so101/sim/06/<mod_name>.py。"""
     _ensure_experiments_on_path()
-    dir06 = str(EXPERIMENTS / "06")
+    dir06 = str(SIM_DIR / "06")
     saved_modules = {name: sys.modules.get(name) for name in _ISOLATED_06_MODULES}
     inserted = dir06 not in sys.path
     if inserted:
@@ -71,7 +74,7 @@ def _load_06_module(mod_name):
     try:
         for name in _ISOLATED_06_MODULES:
             sys.modules.pop(name, None)
-        path = EXPERIMENTS / "06" / f"{mod_name}.py"
+        path = SIM_DIR / "06" / f"{mod_name}.py"
         spec = importlib.util.spec_from_file_location(f"_so101_06_{mod_name}", path)
         mod = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(mod)
@@ -256,7 +259,7 @@ def turn3_prompt_text():
 
 def layer_overview():
     """第一步开场：展示分层系统上下层分工，并嵌入概念图，返回 None。"""
-    print("分层系统上下层分工（experiments/06/lower.py 与 experiments/robots/so101/lower.py）")
+    print("分层系统上下层分工（experiments/so101/sim/06/lower.py 与 experiments/so101/sim/robots/so101/lower.py）")
     print("  慢速上层  代码流程或大模型负责选目标、发指令，读回结果后再决定下一步")
     print("  高频下层  每秒运行 50 次（每 0.02 s），持续读取观测并直接驱动机械臂关节")
     print("  两层交互  上层下达启动、查询或停止，下层停下即保持姿态并汇报原因与状态")

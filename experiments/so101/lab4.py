@@ -1,9 +1,9 @@
 """SO-101 实验 4（动作发出后，怎么查清结果并应对失败？）教学薄封装层。
 
 默认主线与离线选做均无需 API 密钥：代码编排案例本地实时跑 MuJoCo 仿真，
-大模型案例默认离线回放预录决策记录（experiments/04/recorded/），循环、门控、
+大模型案例默认离线回放预录决策记录（experiments/so101/sim/04/recorded/），循环、门控、
 效果检查与结束前确认仍在本地实时运行。全部底层调用经独立临时目录隔离，
-绝不改动或污染仓库中的 experiments/04/、robots/so101/ 或原有旧图目录。
+绝不改动或污染仓库中的 experiments/so101/sim/04/、robots/so101/ 或原有旧图目录。
 """
 import importlib.util
 import json
@@ -15,12 +15,15 @@ import tempfile
 import weakref
 from pathlib import Path
 
-_EXP = str(Path(__file__).resolve().parents[1])
-if _EXP not in sys.path:
-    sys.path.insert(0, _EXP)
+_HERE = Path(__file__).resolve().parent
+for _p in (str(_HERE / "sim"), str(_HERE.parent), str(_HERE.parents[1])):
+    if _p not in sys.path:
+        sys.path.insert(0, _p)
 
 from so101.common import (
     EXPERIMENTS,
+    REPO,
+    SIM_DIR,
     RECORDINGS_DIR,
     SCORE_HEADER,
     _ensure_experiments_on_path,
@@ -29,7 +32,7 @@ from so101.common import (
 from so101.runner import Task, grade, run_legacy
 
 ASSETS_DIR = RECORDINGS_DIR / "lab4"
-REC_DIR_04 = EXPERIMENTS / "04" / "recorded"
+REC_DIR_04 = SIM_DIR / "04" / "recorded"
 REC_SEED16 = REC_DIR_04 / "seed-16.jsonl"
 REC_SEED3 = REC_DIR_04 / "seed-3.jsonl"
 
@@ -59,12 +62,12 @@ def _picture(name):
 
 
 def _load_04_helpers():
-    """只读加载 experiments/04/decide.py 与 stack_flow.py 构造真实提示词与字符数统计。"""
+    """只读加载 experiments/so101/sim/04/decide.py 与 stack_flow.py 构造真实提示词与字符数统计。"""
     _ensure_experiments_on_path()
-    dir04 = str(EXPERIMENTS / "04")
+    dir04 = str(SIM_DIR / "04")
 
     def _load(name):
-        spec = importlib.util.spec_from_file_location(f"_so101_04_{name}", EXPERIMENTS / "04" / f"{name}.py")
+        spec = importlib.util.spec_from_file_location(f"_so101_04_{name}", SIM_DIR / "04" / f"{name}.py")
         mod = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(mod)
         return mod
@@ -425,7 +428,7 @@ class _NoopScoredSession:
 
 def monitor_overview():
     """第一步开场：打印调用三环节与三类检查分工并展示纯概念图，返回 None。"""
-    print("监控与确认分工（experiments/04/loop.py 与 robots/so101/tools.py）")
+    print("监控与确认分工（experiments/so101/sim/04/loop.py 与 experiments/so101/sim/robots/so101/tools.py）")
     print("  调用三环节  请求被受理（accepted）→ 动作执行结束（finished）→ 达到预期效果（achieved）")
     print("  三类检查    单步效果检查（夹爪观测）→ 结束前独立确认（相机定位）→ 回合外独立评分（仿真状态）")
     _picture("monitor_three_links.svg")
@@ -497,7 +500,7 @@ def start(agent="llm", seed=16, *, mode="offline", retries=2, restart=0,
         args.append("replay")
         if record is not None:
             rec_path = Path(record)
-            if not rec_path.is_absolute() and not (EXPERIMENTS / "04" / rec_path).is_file():
+            if not rec_path.is_absolute() and not (SIM_DIR / "04" / rec_path).is_file():
                 rec_path = REC_DIR_04 / rec_path.name
             args += ["--record", str(rec_path)]
             rec_label = Path(rec_path).name
@@ -710,11 +713,11 @@ def strict_level(level_mm=0.35, seeds=range(20)):
     """选做 1：仅在隔离临时子进程内存中调窄 LEVEL 容差，观察监控过严的代价（零改动仓库文件），返回 None。"""
     seeds = list(seeds)
     level_m = float(level_mm) / 1000.0
-    dir04 = EXPERIMENTS / "04"
+    dir04 = SIM_DIR / "04"
     script = (
         "import json, sys, tempfile\n"
         "from pathlib import Path\n"
-        f"sys.path[:0] = [{str(dir04)!r}, {str(EXPERIMENTS)!r}]\n"
+        f"sys.path[:0] = [{str(dir04)!r}, {str(SIM_DIR)!r}, {str(EXPERIMENTS)!r}, {str(REPO)!r}]\n"
         "import stack_flow\n"
         "from decide import by_code\n"
         "from loop import run as loop_run\n"

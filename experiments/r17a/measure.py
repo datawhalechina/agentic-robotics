@@ -9,7 +9,7 @@ import tempfile
 import numpy as np
 
 HERE = Path(__file__).resolve().parent
-SIM = HERE.parent / "robots/r17a"
+SIM = HERE / "sim"
 if not all(str(path) in sys.path for path in (SIM/"penlab", SIM, HERE)):
     sys.path[:0] = [str(SIM/"penlab"), str(SIM), str(HERE)]
 from parameters import DEFAULT, load_config, save_config

@@ -1,9 +1,9 @@
 """SO-101 实验 5（机器人该记住什么，又该何时更新记忆？）教学薄封装层。
 
 默认主线与离线选做均无需 API 密钥：代码编排案例在本地实时运行 MuJoCo 仿真，
-大模型案例默认离线回放预录决策记录（experiments/04/recorded/ 与 experiments/05/recorded/），
+大模型案例默认离线回放预录决策记录（experiments/so101/sim/04/recorded/ 与 experiments/so101/sim/05/recorded/），
 循环、门控、状态更新与结束前确认仍在本地实时执行。全部底层调用经独立临时目录隔离，
-绝不改动或污染仓库中的 experiments/05/、robots/so101/ 或原有旧图目录。
+绝不改动或污染仓库中的 experiments/so101/sim/05/、robots/so101/ 或原有旧图目录。
 """
 import importlib.util
 import json
@@ -13,12 +13,15 @@ import sys
 import weakref
 from pathlib import Path
 
-_EXP = str(Path(__file__).resolve().parents[1])
-if _EXP not in sys.path:
-    sys.path.insert(0, _EXP)
+_HERE = Path(__file__).resolve().parent
+for _p in (str(_HERE / "sim"), str(_HERE.parent), str(_HERE.parents[1])):
+    if _p not in sys.path:
+        sys.path.insert(0, _p)
 
 from so101.common import (
     EXPERIMENTS,
+    REPO,
+    SIM_DIR,
     RECORDINGS_DIR,
     SCORE_HEADER,
     _ensure_experiments_on_path,
@@ -27,7 +30,7 @@ from so101.common import (
 from so101.runner import Task, run_legacy
 
 ASSETS_DIR = RECORDINGS_DIR / "lab5"
-REC_DIR_05 = EXPERIMENTS / "05" / "recorded"
+REC_DIR_05 = SIM_DIR / "05" / "recorded"
 REC_SEED4 = REC_DIR_05 / "seed-4.jsonl"
 REC_SEED4_EXP = REC_DIR_05 / "seed-4-exp.jsonl"
 EXP_REVIEWED = REC_DIR_05 / "experience-reviewed.json"
@@ -64,9 +67,9 @@ def _picture(name):
 
 
 def _load_05_module(mod_name):
-    """在 try/finally 中临时隔离 sys.modules 与 sys.path，安全加载 experiments/05/<mod_name>.py。"""
+    """在 try/finally 中临时隔离 sys.modules 与 sys.path，安全加载 experiments/so101/sim/05/<mod_name>.py。"""
     _ensure_experiments_on_path()
-    dir05 = str(EXPERIMENTS / "05")
+    dir05 = str(SIM_DIR / "05")
     saved_modules = {name: sys.modules.get(name) for name in _ISOLATED_05_MODULES}
     inserted = dir05 not in sys.path
     if inserted:
@@ -74,7 +77,7 @@ def _load_05_module(mod_name):
     try:
         for name in _ISOLATED_05_MODULES:
             sys.modules.pop(name, None)
-        path = EXPERIMENTS / "05" / f"{mod_name}.py"
+        path = SIM_DIR / "05" / f"{mod_name}.py"
         spec = importlib.util.spec_from_file_location(f"_so101_05_{mod_name}", path)
         mod = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(mod)
@@ -229,7 +232,7 @@ def _fmt_state_summary(ev):
 
 def memory_overview():
     """第一步开场：展示记忆三类内容与状态条目分工，并嵌入概念图，返回 None。"""
-    print("记忆三类内容与分工（experiments/05/state.py、view.py 与 extract.py）")
+    print("记忆三类内容与分工（experiments/so101/sim/05/state.py、view.py 与 extract.py）")
     print("  三类记忆  状态（当前环境事实与任务进度）· 历史（本回合调用经过）· 经验（跨回合带条件的做法）")
     print("  状态条目  记录位置、来源（observed/inferred/told）、时间、成立条件与是否可见，失效时标为作废（void）")
     print("  三方职责  Harness 存取状态与整理输入，机器人侧维护作废与遮挡，任务侧核对水平偏差")

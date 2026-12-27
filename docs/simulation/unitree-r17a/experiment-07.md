@@ -1,4 +1,4 @@
-<!-- 由 experiments/r17a/07.ipynb 生成。请修改 Notebook 并重新运行 experiments/dev/export_r17a.py 7。 -->
+<!-- 由 experiments/r17a/07.ipynb 生成。请修改 Notebook 并重新运行 scripts/export_r17a.py 7。 -->
 
 # 实验 7　技能与技能库
 

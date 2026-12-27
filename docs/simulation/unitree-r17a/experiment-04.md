@@ -1,4 +1,4 @@
-<!-- 由 experiments/r17a/04.ipynb 生成。请修改 Notebook 并重新运行 experiments/dev/export_r17a.py 4。 -->
+<!-- 由 experiments/r17a/04.ipynb 生成。请修改 Notebook 并重新运行 scripts/export_r17a.py 4。 -->
 
 # 实验 4　监控与恢复
 

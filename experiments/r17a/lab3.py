@@ -4,8 +4,8 @@ import sys
 import tempfile
 
 HERE = Path(__file__).resolve().parent
-SIM = HERE.parent / "robots/r17a"
-sys.path[:0] = [str(HERE), str(HERE.parent), str(SIM/"penlab"), str(SIM)]
+SIM = HERE / "sim"
+sys.path[:0] = [str(HERE), str(HERE.parent), str(HERE.parents[1]), str(SIM/"penlab"), str(SIM)]
 
 from plan import Episode, LIMIT, TASKS, VISION_TASKS, recording, write
 from plan_score import COLORS, evaluate

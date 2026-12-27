@@ -7,12 +7,15 @@ from pathlib import Path
 import mujoco
 from PIL import Image
 
-_EXP = str(Path(__file__).resolve().parents[1])
-if _EXP not in sys.path:
-    sys.path.insert(0, _EXP)
+_HERE = Path(__file__).resolve().parent
+for _p in (str(_HERE / "sim"), str(_HERE.parent), str(_HERE.parents[1])):
+    if _p not in sys.path:
+        sys.path.insert(0, _p)
 
 from so101.common import (
     EXPERIMENTS,
+    REPO,
+    SIM_DIR,
     RECORDINGS_DIR,
     _ensure_experiments_on_path,
     stage_skill_library,
@@ -31,8 +34,8 @@ from so101.render import (
 )
 from so101.runner import run_legacy
 
-REC_SEED10 = EXPERIMENTS / "07" / "recorded" / "heights-seed-10.jsonl"
-REC_SEED15 = EXPERIMENTS / "07" / "recorded" / "heights-seed-15.jsonl"
+REC_SEED10 = SIM_DIR / "07" / "recorded" / "heights-seed-10.jsonl"
+REC_SEED15 = SIM_DIR / "07" / "recorded" / "heights-seed-15.jsonl"
 
 
 def _jaw_tip_midpoint(world):

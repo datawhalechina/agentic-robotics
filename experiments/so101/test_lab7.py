@@ -10,7 +10,7 @@
    <style> 无双引号、无尾换行，且包含全部三条 Dublin Core 作者元数据标签；
    静图（图 1–4）与视频（视频 1–2）分介质图注紧跟对应素材。
 6. 全部离线选做（catalog、rule、独立副本 check_full_demo 与无密钥 live 提示）离线可跑且返回 None，
-   全程确保 experiments/skills/、experiments/07/ 与组队学习独立配图零改动（兼容双仓）。
+   全程确保 experiments/so101/sim/skills/、experiments/so101/sim/07/ 与组队学习独立配图零改动（兼容双仓）。
 """
 from contextlib import redirect_stdout
 import hashlib
@@ -28,7 +28,8 @@ from unittest import mock
 SO101_DIR = Path(__file__).resolve().parent
 EXPERIMENTS = SO101_DIR.parent
 REPO = EXPERIMENTS.parent
-for _p in (str(EXPERIMENTS), str(EXPERIMENTS / "dev"), str(SO101_DIR)):
+SIM_DIR = SO101_DIR / "sim"
+for _p in (str(SIM_DIR), str(EXPERIMENTS), str(REPO), str(REPO / "scripts"), str(SO101_DIR)):
     if _p not in sys.path:
         sys.path.insert(0, _p)
 
@@ -38,8 +39,8 @@ from so101.common import tab_table_drift_errors
 
 BOOK_07 = SO101_DIR / "07.ipynb"
 ASSETS_07 = SO101_DIR / "recordings/lab7"
-LEGACY_07 = EXPERIMENTS / "07"
-SKILLS_DIR = EXPERIMENTS / "skills"
+LEGACY_07 = SIM_DIR / "07"
+SKILLS_DIR = SIM_DIR / "skills"
 
 
 def _extract_text_blocks(md_text):
@@ -92,7 +93,7 @@ class Lab7Tests(unittest.TestCase):
             draft_ref = draft_dir / "experiment-07-main.txt"
 
             subprocess.run(
-                [sys.executable, str(EXPERIMENTS / "dev/export_so101.py"), "7",
+                [sys.executable, str(REPO / "scripts/export_so101.py"), "7",
                  "--out-dir", str(draft_dir), "--write-reference"],
                 cwd=REPO,
                 check=True,
@@ -100,7 +101,7 @@ class Lab7Tests(unittest.TestCase):
                 text=True,
             )
             subprocess.run(
-                [sys.executable, str(EXPERIMENTS / "dev/export_so101.py"), "7",
+                [sys.executable, str(REPO / "scripts/export_so101.py"), "7",
                  "--out-dir", str(draft_dir), "--check"],
                 cwd=REPO,
                 check=True,
@@ -141,8 +142,8 @@ class Lab7Tests(unittest.TestCase):
             self.assertEqual(len(t1_exact), 462)
             self.assertIn(f"```\n{t1_exact}\n```", page, "折叠块第 1 轮输入与实算不一致")
 
-        self.assertEqual(_snapshot_tree(LEGACY_07), before_07, "主线运行污染了 experiments/07/")
-        self.assertEqual(_snapshot_tree(SKILLS_DIR), before_skills, "主线运行污染了 experiments/skills/")
+        self.assertEqual(_snapshot_tree(LEGACY_07), before_07, "主线运行污染了 experiments/so101/sim/07/")
+        self.assertEqual(_snapshot_tree(SKILLS_DIR), before_skills, "主线运行污染了 experiments/so101/sim/skills/")
 
     def test_assets_complete_sized_svg_clean_and_captions(self):
         expected = (
@@ -157,7 +158,7 @@ class Lab7Tests(unittest.TestCase):
             draft_dir = Path(td)
             draft_md = draft_dir / "experiment-07.md"
             subprocess.run(
-                [sys.executable, str(EXPERIMENTS / "dev/export_so101.py"), "7",
+                [sys.executable, str(REPO / "scripts/export_so101.py"), "7",
                  "--out-dir", str(draft_dir), "--write-reference"],
                 cwd=REPO,
                 check=True,
@@ -248,9 +249,9 @@ class Lab7Tests(unittest.TestCase):
         self.assertIn("状态=verified", out)
         self.assertIn("未检测到 API 密钥", out)
 
-        # 3. 严格断言 experiments/skills/、experiments/07/ 与组队学习独立配图零污染（兼容双仓）
-        self.assertEqual(_snapshot_tree(SKILLS_DIR), before_skills, "选做运行污染了 experiments/skills/")
-        self.assertEqual(_snapshot_tree(LEGACY_07), before_07, "选做运行污染了 experiments/07/")
+        # 3. 严格断言 experiments/so101/sim/skills/、experiments/so101/sim/07/ 与组队学习独立配图零污染（兼容双仓）
+        self.assertEqual(_snapshot_tree(SKILLS_DIR), before_skills, "选做运行污染了 experiments/so101/sim/skills/")
+        self.assertEqual(_snapshot_tree(LEGACY_07), before_07, "选做运行污染了 experiments/so101/sim/07/")
         after_tl_figs = _snapshot_tree(tl_figs_root)
         if tl_figs_root.is_dir():
             self.assertEqual(len(after_tl_figs), 18, "team-learning/01-harness-so101/figs/ 配图数量应为 18 张")

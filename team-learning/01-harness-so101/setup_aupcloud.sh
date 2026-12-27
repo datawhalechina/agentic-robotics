@@ -74,7 +74,7 @@ fi
 
 # 3. 下载 SO-101 机械臂仿真模型（脚本内置校验，已下载的文件会自动跳过）
 echo "[3/4] 正在检查并下载 SO-101 机械臂模型……"
-"$ENV_DIR/bin/python" "$REPO_ROOT/experiments/robots/so101/fetch_model.py"
+"$ENV_DIR/bin/python" "$REPO_ROOT/experiments/so101/sim/robots/so101/fetch_model.py"
 
 # 4. 注册持久化 Jupyter 内核，并写入图形渲染所需环境变量
 echo "[4/4] 正在注册 Jupyter 内核「$KERNEL_DISPLAY」……"

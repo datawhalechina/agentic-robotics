@@ -8,7 +8,7 @@
 5. 6 份视觉素材齐全、均 < 1 MB、与 Notebook 内嵌逐字节一致；独立 SVG <style> 无双引号、
    无尾换行，且包含全部三条 Dublin Core 作者元数据标签；图注紧跟对应图片/视频。
 6. 全部离线选做（hidden、near、input、extract 与无密钥 live 提示）离线可跑且返回 None，
-   零污染 experiments/05/、robots/so101/tools.py 与组队学习独立配图（兼容双仓）。
+   零污染 experiments/so101/sim/05/、robots/so101/tools.py 与组队学习独立配图（兼容双仓）。
 """
 from contextlib import redirect_stdout
 import hashlib
@@ -25,7 +25,8 @@ from pathlib import Path
 SO101_DIR = Path(__file__).resolve().parent
 EXPERIMENTS = SO101_DIR.parent
 REPO = EXPERIMENTS.parent
-for _p in (str(EXPERIMENTS), str(EXPERIMENTS / "dev"), str(SO101_DIR)):
+SIM_DIR = SO101_DIR / "sim"
+for _p in (str(SIM_DIR), str(EXPERIMENTS), str(REPO), str(REPO / "scripts"), str(SO101_DIR)):
     if _p not in sys.path:
         sys.path.insert(0, _p)
 
@@ -35,8 +36,8 @@ from so101.common import tab_table_drift_errors
 
 BOOK_05 = SO101_DIR / "05.ipynb"
 ASSETS_05 = SO101_DIR / "recordings/lab5"
-LEGACY_05 = EXPERIMENTS / "05"
-TOOLS_SO101 = EXPERIMENTS / "robots/so101/tools.py"
+LEGACY_05 = SIM_DIR / "05"
+TOOLS_SO101 = SIM_DIR / "robots/so101/tools.py"
 
 
 def _extract_text_blocks(md_text):
@@ -89,7 +90,7 @@ class Lab5Tests(unittest.TestCase):
             draft_ref = draft_dir / "experiment-05-main.txt"
 
             subprocess.run(
-                [sys.executable, str(EXPERIMENTS / "dev/export_so101.py"), "5",
+                [sys.executable, str(REPO / "scripts/export_so101.py"), "5",
                  "--out-dir", str(draft_dir), "--write-reference"],
                 cwd=REPO,
                 check=True,
@@ -97,7 +98,7 @@ class Lab5Tests(unittest.TestCase):
                 text=True,
             )
             subprocess.run(
-                [sys.executable, str(EXPERIMENTS / "dev/export_so101.py"), "5",
+                [sys.executable, str(REPO / "scripts/export_so101.py"), "5",
                  "--out-dir", str(draft_dir), "--check"],
                 cwd=REPO,
                 check=True,
@@ -143,7 +144,7 @@ class Lab5Tests(unittest.TestCase):
             self.assertEqual(len(t21_exact), 968)
             self.assertIn(f"```\n{t21_exact}\n```", page, "折叠块第 21 轮输入与 show_input 实算不一致")
 
-        self.assertEqual(_snapshot_tree(LEGACY_05), before_05, "主线运行污染了 experiments/05/")
+        self.assertEqual(_snapshot_tree(LEGACY_05), before_05, "主线运行污染了 experiments/so101/sim/05/")
         self.assertEqual(
             hashlib.sha256(TOOLS_SO101.read_bytes()).hexdigest(),
             before_tools,
@@ -163,7 +164,7 @@ class Lab5Tests(unittest.TestCase):
             draft_dir = Path(td)
             draft_md = draft_dir / "experiment-05.md"
             subprocess.run(
-                [sys.executable, str(EXPERIMENTS / "dev/export_so101.py"), "5",
+                [sys.executable, str(REPO / "scripts/export_so101.py"), "5",
                  "--out-dir", str(draft_dir), "--write-reference"],
                 cwd=REPO,
                 check=True,
@@ -264,8 +265,8 @@ class Lab5Tests(unittest.TestCase):
         self.assertIn("968 字符", out)
         self.assertIn("未检测到 API 密钥", out)
 
-        # 3. 确认 experiments/05/、robots/so101/tools.py 与组队学习独立配图零污染（兼容双仓）
-        self.assertEqual(_snapshot_tree(LEGACY_05), before_05, "选做运行污染了 experiments/05/")
+        # 3. 确认 experiments/so101/sim/05/、robots/so101/tools.py 与组队学习独立配图零污染（兼容双仓）
+        self.assertEqual(_snapshot_tree(LEGACY_05), before_05, "选做运行污染了 experiments/so101/sim/05/")
         self.assertEqual(
             hashlib.sha256(TOOLS_SO101.read_bytes()).hexdigest(),
             before_tools,

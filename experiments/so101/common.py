@@ -10,8 +10,9 @@ from pathlib import Path
 SO101_DIR = Path(__file__).resolve().parent
 EXPERIMENTS = SO101_DIR.parent
 REPO = EXPERIMENTS.parent
+SIM_DIR = SO101_DIR / "sim"
 RECORDINGS_DIR = SO101_DIR / "recordings"
-SKILLS_SRC = EXPERIMENTS / "skills"
+SKILLS_SRC = SIM_DIR / "skills"
 
 SCORE_HEADER = "独立评分核验"
 
@@ -26,9 +27,9 @@ REQUIRED_MANIFEST_KEYS = ("id", "version", "robots", "requires", "scope", "recor
 
 
 def _ensure_experiments_on_path():
-    exp_str = str(EXPERIMENTS)
-    if exp_str not in sys.path:
-        sys.path.insert(0, exp_str)
+    for entry in (str(SIM_DIR), str(EXPERIMENTS), str(REPO)):
+        if entry not in sys.path:
+            sys.path.insert(0, entry)
 
 
 def _width(text):
@@ -135,7 +136,7 @@ def stage_skill_library(dest, include_archived=False, source_root=None):
 def check_skill_static(folder, robot="so101", task="stack"):
     """只执行入库检查的第 1 层（格式）和第 2 层（依赖），不跑 200 回合回归、不写 records/。
 
-    校验逻辑与 experiments/tools/check_skill.py:49-118 完全一致，供教学展示与测试安全复用。
+    校验逻辑与 experiments/so101/sim/tools/check_skill.py:49-118 完全一致，供教学展示与测试安全复用。
     """
     _ensure_experiments_on_path()
     from harness import skills as hskills

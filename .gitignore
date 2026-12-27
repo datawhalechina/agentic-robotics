@@ -3,3 +3,10 @@ docs/.vitepress/dist
 docs/.vitepress/cache
 docs/.vitepress/.temp
 .DS_Store
+__pycache__/
+*.py[cod]
+*.egg-info/
+.env
+.env.*
+!.env.example
+!.env.template

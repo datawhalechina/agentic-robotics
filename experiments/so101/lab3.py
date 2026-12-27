@@ -2,8 +2,8 @@
 
 默认主线与离线选做均无需 API 密钥：第一、四步本地运行代码编排与 MuJoCo 仿真，
 第二、三步默认离线回放预录的大模型决定（循环、门控与物理仿真仍在本地实时运行）。
-底层通过隔离子进程调用 experiments/03/run.py 与独立评分器 experiments/grader/stack.py，
-绝不改动或污染仓库中的 experiments/03/ 或 robots/so101/。
+底层通过隔离子进程调用 experiments/so101/sim/03/run.py 与独立评分器 experiments/so101/sim/grader/stack.py，
+绝不改动或污染仓库中的 experiments/so101/sim/03/ 或 robots/so101/。
 """
 import importlib.util
 import json
@@ -13,12 +13,15 @@ import sys
 import weakref
 from pathlib import Path
 
-_EXP = str(Path(__file__).resolve().parents[1])
-if _EXP not in sys.path:
-    sys.path.insert(0, _EXP)
+_HERE = Path(__file__).resolve().parent
+for _p in (str(_HERE / "sim"), str(_HERE.parent), str(_HERE.parents[1])):
+    if _p not in sys.path:
+        sys.path.insert(0, _p)
 
 from so101.common import (
     EXPERIMENTS,
+    REPO,
+    SIM_DIR,
     RECORDINGS_DIR,
     SCORE_HEADER,
     _ensure_experiments_on_path,
@@ -27,7 +30,7 @@ from so101.common import (
 from so101.runner import Task, grade, run_legacy
 
 ASSETS_DIR = RECORDINGS_DIR / "lab3"
-REC_DIR_03 = EXPERIMENTS / "03" / "recorded"
+REC_DIR_03 = SIM_DIR / "03" / "recorded"
 REC_SEED2 = REC_DIR_03 / "seed-2.jsonl"
 REC_SEED2_AGAIN = REC_DIR_03 / "seed-2-again.jsonl"
 
@@ -58,14 +61,14 @@ def _picture(name):
 
 
 def _load_03_helpers():
-    """只读加载 experiments/03/decide.py 与 stack_flow.py 构造真实提示词与字符数统计。"""
+    """只读加载 experiments/so101/sim/03/decide.py 与 stack_flow.py 构造真实提示词与字符数统计。"""
     _ensure_experiments_on_path()
-    dir03 = str(EXPERIMENTS / "03")
+    dir03 = str(SIM_DIR / "03")
     if dir03 not in sys.path:
         sys.path.insert(0, dir03)
 
     def _load(name):
-        spec = importlib.util.spec_from_file_location(f"_so101_03_{name}", EXPERIMENTS / "03" / f"{name}.py")
+        spec = importlib.util.spec_from_file_location(f"_so101_03_{name}", SIM_DIR / "03" / f"{name}.py")
         mod = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(mod)
         return mod
@@ -459,7 +462,7 @@ class Lab3Session:
 
 def loop_overview():
     """第一步开场：打印编排循环职责结构并展示纯概念循环图，返回 None。"""
-    print("编排循环流程（experiments/03/loop.py）")
+    print("编排循环流程（experiments/so101/sim/03/loop.py）")
     print("  每轮流转  读取观测 → 决定下一步（代码规则 / 大模型）→ 门控并执行 → 写入执行记录")
     _picture("orchestration_loop.svg")
     return None
@@ -487,7 +490,7 @@ def start(agent="code", seed=51, *, mode="offline", max_turns=None, cancel_at=No
         args.append("replay")
         if record is not None:
             rec_path = Path(record)
-            if not rec_path.is_absolute() and not (EXPERIMENTS / "03" / rec_path).is_file():
+            if not rec_path.is_absolute() and not (SIM_DIR / "03" / rec_path).is_file():
                 rec_path = REC_DIR_03 / rec_path.name
             args += ["--record", str(rec_path)]
             rec_label = Path(rec_path).name

@@ -7,9 +7,9 @@ import tempfile
 import numpy as np
 
 HERE = Path(__file__).resolve().parent
-SIM = HERE.parent / "robots/r17a"
+SIM = HERE / "sim"
 if str(HERE) not in sys.path:
-    sys.path[:0] = [str(HERE), str(HERE.parent), str(SIM / "penlab"), str(SIM)]
+    sys.path[:0] = [str(HERE), str(HERE.parent), str(HERE.parents[1]), str(SIM / "penlab"), str(SIM)]
 
 from cases import CASES, YAW_OFFSETS_DEG, display_instruction, run_case
 from parameters import DEFAULT, load_config

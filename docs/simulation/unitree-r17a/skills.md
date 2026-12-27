@@ -89,7 +89,7 @@ R1-7A 最靠近夹爪的关节叫 J7。按首页图 1 的抓法，J7 的转轴�
 
 在 `experiments/r17a/` 下，实验 1 和实验 2 由 `controller.py` 中的 `lesson` 组织执行，实验 3 到实验 7 分别由 `orchestration.py`、`monitor.py`、`memory.py`、`layered.py` 和 `skills_run.py` 组织执行。对照用的固定代码分别写在 `sorting.py`、`orchestration.py` 与 `layered.py` 中。拍摄笔盒的程序从 `measure.py` 中的 `scan_box` 开始。
 
-下表中的文件都在 `experiments/robots/r17a/penlab/` 下。逆运动学的计算见 `experiments/robots/r17a/arm.py` 中的 `solve`。
+下表中的文件都在 `experiments/r17a/sim/penlab/` 下。逆运动学的计算见 `experiments/r17a/sim/arm.py` 中的 `solve`。
 
 | 要查的内容 | 文件和函数 |
 |---|---|

@@ -1,4 +1,4 @@
-<!-- 由 experiments/so101/01.ipynb 生成。请修改 Notebook 并重新运行 experiments/dev/export_so101.py 1。 -->
+<!-- 由 experiments/so101/01.ipynb 生成。请修改 Notebook 并重新运行 scripts/export_so101.py 1。 -->
 
 # 实验 1　它说完成了，积木真的叠好了吗？
 
@@ -30,7 +30,7 @@ lab1.scene()
 
 ## 第一步　运行两次脚本，先看反馈再看画面
 
-本步使用的固定步骤脚本 `experiments/01/run.py` 在开局直接读取仿真环境里红色和绿色积木的坐标（真机上无法直接取得这类坐标，须借助相机定位），接着按固定顺序执行 10 个动作：先张开夹爪，移到红色积木上方并降到抓取高度，再闭合夹爪抬起。随后平移到绿色积木上方，降到放置高度并松开夹爪，最后抬起夹爪并收回机械臂。脚本把 10 个动作全部执行完后就打印“完成”，最后把结束时的仿真状态存成文件。
+本步使用的固定步骤脚本 `experiments/so101/sim/01/run.py` 在开局直接读取仿真环境里红色和绿色积木的坐标（真机上无法直接取得这类坐标，须借助相机定位），接着按固定顺序执行 10 个动作：先张开夹爪，移到红色积木上方并降到抓取高度，再闭合夹爪抬起。随后平移到绿色积木上方，降到放置高度并松开夹爪，最后抬起夹爪并收回机械臂。脚本把 10 个动作全部执行完后就打印“完成”，最后把结束时的仿真状态存成文件。
 
 下面用同一段脚本分别测试种子 1 和种子 51。先看脚本给出的反馈，再对照两个回合结束时的同机位画面，看看两边的结果是否一样。
 
@@ -39,7 +39,7 @@ pair = lab1.run(1, 51)
 ```
 
 ```text
-运行方式  固定步骤脚本（experiments/01/run.py，共 10 个动作，间距为红、绿积木初始中心距）
+运行方式  固定步骤脚本（experiments/so101/sim/01/run.py，共 10 个动作，间距为红、绿积木初始中心距）
 种子	间距		动作数	脚本反馈
 1	94.0 mm		10	完成
 51	70.5 mm		10	完成
@@ -65,7 +65,7 @@ pair.score()
 ```
 
 ```text
-独立评分核验（experiments/grader/stack.py，只读取结束状态文件）
+独立评分核验（experiments/so101/sim/grader/stack.py，只读取结束状态文件）
 种子	脚本	评分	判定理由
 1	完成	成功	红色积木稳定地放在绿色积木上
 51	完成	失败	红色积木不在绿色积木上
@@ -78,7 +78,7 @@ pair.score()
 
 评分结果和图 2 的画面完全一致。注意第 2、3 条判据的作用：即便红色积木已经到了绿色积木正上方，只要回合结束时夹爪还没完全脱离，或者继续仿真 1 秒后积木位置发生明显移动，评分器都会判失败。
 
-::: details 查看核心实现：独立评分器三条判据（experiments/grader/stack.py）
+::: details 查看核心实现：独立评分器三条判据（experiments/so101/sim/grader/stack.py）
 ```python
 XY, Z, STILL, HOLD = 0.010, 0.005, 0.001, 1.0
 
@@ -94,7 +94,7 @@ if not on_green() or np.linalg.norm(data.body("red_block").xpos - before) > STIL
 return True, "红色积木稳定地放在绿色积木上"
 ```
 
-代码中长度单位为米（`0.010` 即 10 mm）。其中 `on_green()` 检查两块积木中心的水平偏差是否不超过 10 mm，且高度差是否在 32 ± 5 mm 内。`held()` 检查夹爪是否仍接触着红色积木，为真时判失败。完整代码见 [`experiments/grader/stack.py`](https://github.com/datawhalechina/agentic-robotics/blob/main/experiments/grader/stack.py)。
+代码中长度单位为米（`0.010` 即 10 mm）。其中 `on_green()` 检查两块积木中心的水平偏差是否不超过 10 mm，且高度差是否在 32 ± 5 mm 内。`held()` 检查夹爪是否仍接触着红色积木，为真时判失败。完整代码见 [`experiments/so101/sim/grader/stack.py`](https://github.com/datawhalechina/agentic-robotics/blob/main/experiments/so101/sim/grader/stack.py)。
 :::
 
 有了自动裁判，就可以批量检验脚本在多个起始布局下的表现。下面用种子 50 到 59 各跑 1 个回合（共 10 个回合），分别统计脚本自报完成的次数和独立评分通过的次数。
@@ -126,7 +126,7 @@ pair.show("first_error")
 ```
 
 ```text
-执行记录对照（experiments/01/run_with_record.py，长度单位均为 mm）
+执行记录对照（experiments/so101/sim/01/run_with_record.py，长度单位均为 mm）
 种子 1（初始中心间距 94.0 mm，结束时绿色积木位移 0.0 mm）
 步	时刻	动作			返回	夹爪 z	绿色 z	现象
 2	2.29 s	move_gripper(z=60)	0.1	59.9	15.9	到达上方
@@ -186,5 +186,5 @@ pair.contact()
 :::
 
 ::: details 选做 2：在松手前提前结束回合，检验独立评分器的判定
-在 Notebook 中运行 `lab1.before_release(1)`，或在终端运行 `python -B experiments/so101 lab1 hold`。程序会在临时目录中只执行种子 1 的前 7 个动作，把红色积木送到绿色积木正上方后不再松手（不会改动仓库中的 `experiments/01/run.py`），随即调用独立评分器。运行后对照图 3 看一看：此时红色积木已经满足第 1 条“在正上方”判据，评分器最终给出什么判定、对应哪一条判据？
+在 Notebook 中运行 `lab1.before_release(1)`，或在终端运行 `python -B experiments/so101 lab1 hold`。程序会在临时目录中只执行种子 1 的前 7 个动作，把红色积木送到绿色积木正上方后不再松手（不会改动仓库中的 `experiments/so101/sim/01/run.py`），随即调用独立评分器。运行后对照图 3 看一看：此时红色积木已经满足第 1 条“在正上方”判据，评分器最终给出什么判定、对应哪一条判据？
 :::

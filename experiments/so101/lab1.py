@@ -1,8 +1,8 @@
 """SO-101 实验 1（它说完成了，积木真的叠好了吗？）教学薄封装层。
 
 全部主线与选做均在本地离线运行、免密钥、零费用：底层通过隔离子进程调用
-experiments/01/{run.py, run_with_record.py} 与独立评分器 experiments/grader/stack.py，
-绝不改动或污染仓库中的 experiments/01/out/。
+experiments/so101/sim/01/{run.py, run_with_record.py} 与独立评分器 experiments/so101/sim/grader/stack.py，
+绝不改动或污染仓库中的 experiments/so101/sim/01/out/。
 """
 from concurrent.futures import ThreadPoolExecutor
 import json
@@ -11,9 +11,10 @@ import sys
 import tempfile
 from pathlib import Path
 
-_EXP = str(Path(__file__).resolve().parents[1])
-if _EXP not in sys.path:
-    sys.path.insert(0, _EXP)
+_HERE = Path(__file__).resolve().parent
+for _p in (str(_HERE / "sim"), str(_HERE.parent), str(_HERE.parents[1])):
+    if _p not in sys.path:
+        sys.path.insert(0, _p)
 
 from so101.common import (
     RECORDINGS_DIR,
@@ -193,7 +194,7 @@ class Lab1Pair:
 
     def score(self):
         """调用独立评分器核验本组两个回合的最终物理状态，并展示三条判据图。"""
-        print(f"{SCORE_HEADER}（experiments/grader/stack.py，只读取结束状态文件）")
+        print(f"{SCORE_HEADER}（experiments/so101/sim/grader/stack.py，只读取结束状态文件）")
         rows = []
         for s in self.seeds:
             if s not in self._scores:
@@ -209,7 +210,7 @@ class Lab1Pair:
     def show(self, what="first_error"):
         """倒查执行记录：默认对照两个种子的第 2/3/4/8 步，也支持 show('all') 看完整 10 步。"""
         if what == "first_error":
-            print("执行记录对照（experiments/01/run_with_record.py，长度单位均为 mm）")
+            print("执行记录对照（experiments/so101/sim/01/run_with_record.py，长度单位均为 mm）")
             first_anom = None
             for i, s in enumerate(self.seeds):
                 _res, (_hdr, events, _end, _raw) = self._ensure_recorded(s)
@@ -290,7 +291,7 @@ def run(first=1, second=51):
         feedback = r.stdout.strip() or "无输出"
         rows.append([str(s), f"{dist_mm:.1f} mm", "10", feedback])
 
-    print("运行方式  固定步骤脚本（experiments/01/run.py，共 10 个动作，间距为红、绿积木初始中心距）")
+    print("运行方式  固定步骤脚本（experiments/so101/sim/01/run.py，共 10 个动作，间距为红、绿积木初始中心距）")
     print(_tab_table(["种子", "间距", "动作数", "脚本反馈"], rows, [8, 16, 8]))
     print("提示  脚本跑完 10 个动作就打印“完成”，没有检查积木是否叠好")
     if seeds == (1, 51):

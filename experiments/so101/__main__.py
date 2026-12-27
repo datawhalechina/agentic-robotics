@@ -10,8 +10,9 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 EXPERIMENTS = HERE.parent
-if str(EXPERIMENTS) not in sys.path:
-    sys.path.insert(0, str(EXPERIMENTS))
+for _p in (str(HERE / 'sim'), str(EXPERIMENTS), str(EXPERIMENTS.parent)):
+    if _p not in sys.path:
+        sys.path.insert(0, _p)
 
 
 def _discover_lab_specs():

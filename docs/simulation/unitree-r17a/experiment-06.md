@@ -1,4 +1,4 @@
-<!-- 由 experiments/r17a/06.ipynb 生成。请修改 Notebook 并重新运行 experiments/dev/export_r17a.py 6。 -->
+<!-- 由 experiments/r17a/06.ipynb 生成。请修改 Notebook 并重新运行 scripts/export_r17a.py 6。 -->
 
 # 实验 6　分层系统
 

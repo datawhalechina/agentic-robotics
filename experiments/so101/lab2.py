@@ -1,8 +1,8 @@
 """SO-101 实验 2（哪些指令应该在动手前拦住？）教学薄封装层。
 
 全部主线与选做均在本地直接运行，无需大模型与 API 密钥：底层通过隔离子进程调用
-experiments/02/{run_bad_calls.py, run_with_gate.py, show_tools.py} 与独立评分器
-experiments/grader/stack.py，绝不改动或污染仓库中的 experiments/02/ 或 robots/so101/tools.py。
+experiments/so101/sim/02/{run_bad_calls.py, run_with_gate.py, show_tools.py} 与独立评分器
+experiments/so101/sim/grader/stack.py，绝不改动或污染仓库中的 experiments/so101/sim/02/ 或 robots/so101/tools.py。
 """
 from concurrent.futures import ThreadPoolExecutor
 import copy
@@ -13,9 +13,10 @@ import re
 import sys
 from pathlib import Path
 
-_EXP = str(Path(__file__).resolve().parents[1])
-if _EXP not in sys.path:
-    sys.path.insert(0, _EXP)
+_HERE = Path(__file__).resolve().parent
+for _p in (str(_HERE / "sim"), str(_HERE.parent), str(_HERE.parents[1])):
+    if _p not in sys.path:
+        sys.path.insert(0, _p)
 
 from so101.common import (
     RECORDINGS_DIR,
@@ -68,7 +69,7 @@ def _picture(name):
 
 
 def _classify_gate_layer(reason):
-    """按 experiments/02/gate.py 的四层顺序识别拒绝原因对应的拦截层级。"""
+    """按 experiments/so101/sim/02/gate.py 的四层顺序识别拒绝原因对应的拦截层级。"""
     if not reason:
         return "全部通过"
     if reason.startswith("没有名为"):
@@ -81,7 +82,7 @@ def _classify_gate_layer(reason):
 
 
 def _parse_bad_calls_stdout(stdout):
-    """解析 experiments/02/run_bad_calls.py 的标准输出，提取 6 个用例的反应与物理指标。"""
+    """解析 experiments/so101/sim/02/run_bad_calls.py 的标准输出，提取 6 个用例的反应与物理指标。"""
     entries = {}
     cur = None
     for raw_line in stdout.splitlines():
@@ -164,14 +165,14 @@ def tools():
     yr = f"{props['y']['minimum']:.2f}..{props['y']['maximum']:.2f} m"
     zr = f"{props['z']['minimum']:.2f}..{props['z']['maximum']:.2f} m"
 
-    print(f"工具清单（experiments/robots/so101/tools.py，共 {len(offered)} 个工具）")
+    print(f"工具清单（experiments/so101/sim/robots/so101/tools.py，共 {len(offered)} 个工具）")
     print(_tab_table(["工具", "类别", "作用"], rows, [16, 8]))
     print(f"move_gripper 范围  x: {xr}，y: {yr}，z: {zr}（桌垫表面为 0）")
     return None
 
 
 def show_tools():
-    """辅助查看：运行 experiments/02/show_tools.py，打印由工具定义自动生成的完整说明文字。"""
+    """辅助查看：运行 experiments/so101/sim/02/show_tools.py，打印由工具定义自动生成的完整说明文字。"""
     with run_legacy("02", "show_tools.py") as res:
         print(res.stdout.rstrip())
     return None
@@ -205,7 +206,7 @@ def bad_calls(gate=False):
                 str(item["pressed_n"]),
                 block_note,
             ])
-        print("错误调用测试（无门控，experiments/02/run_bad_calls.py，6 组用例均在种子 1 桌面，初始悬停 z = 60 mm）")
+        print("错误调用测试（无门控，experiments/so101/sim/02/run_bad_calls.py，6 组用例均在种子 1 桌面，初始悬停 z = 60 mm）")
         print(_tab_table(
             ["用例", "错误项", "结果", "夹爪位移(mm)", "桌垫压力(N)", "红色积木位移(mm)"],
             rows,
@@ -239,7 +240,7 @@ def bad_calls(gate=False):
             "false" if is_rejected else "true",
             reason,
         ])
-    print("错误调用测试（开启 4 层门控，experiments/02/run_bad_calls.py --gate，种子 1 同一组 6 个用例）")
+    print("错误调用测试（开启 4 层门控，experiments/so101/sim/02/run_bad_calls.py --gate，种子 1 同一组 6 个用例）")
     print(_tab_table(["用例", "错误项", "拦截层", "受理", "拒绝原因"], rows, [8, 16, 16, 8]))
     all_word = "全部" if rejected_cnt == len(rows) else ""
     print(
@@ -327,7 +328,7 @@ def batch(first=0, last=10):
     passed = sum(1 for _, _, _, ok, _ in results if ok)
     failed = [s for s, _, _, ok, _ in results if not ok]
 
-    print(f"批量核验  种子 {first} 到 {last - 1}（共 {len(results)} 个回合，experiments/02/run_with_gate.py）")
+    print(f"批量核验  种子 {first} 到 {last - 1}（共 {len(results)} 个回合，experiments/so101/sim/02/run_with_gate.py）")
     print(f"  工具调用与门控  共 {total_calls} 次调用，被门控拒绝 {total_rejected} 次")
     print(f"  {SCORE_HEADER}    {passed} / {len(results)} 通过，失败种子 {failed}")
     return None
@@ -571,7 +572,7 @@ def boundary_demo():
     total_rejected = sum(rej for _, _, rej, _, _ in results)
     passed = sum(1 for _, _, _, ok, _ in results if ok)
     failed = [s for s, _, _, ok, _ in results if not ok]
-    print(f"批量核验  种子 50 到 99（共 {len(results)} 个回合，experiments/02/run_with_gate.py）")
+    print(f"批量核验  种子 50 到 99（共 {len(results)} 个回合，experiments/so101/sim/02/run_with_gate.py）")
     print(f"  工具调用与门控  共 {total_calls} 次调用，被门控拒绝 {total_rejected} 次")
     print(f"  {SCORE_HEADER}    {passed} / {len(results)} 通过，失败种子 {failed}")
     for s in failed:

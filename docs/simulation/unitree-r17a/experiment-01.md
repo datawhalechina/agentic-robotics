@@ -1,4 +1,4 @@
-<!-- 由 experiments/r17a/01.ipynb 生成。请修改 Notebook 并重新运行 experiments/dev/export_r17a.py 1。 -->
+<!-- 由 experiments/r17a/01.ipynb 生成。请修改 Notebook 并重新运行 scripts/export_r17a.py 1。 -->
 
 # 实验 1　判断笔有没有放好
 

@@ -6,7 +6,7 @@
 3. 全部 8 字符制表对照表在 CJK 字宽 1.50–2.00 下零漂移。
 4. 正文零破折号、零分号、无未转换 <details>、媒体路径指向 figs/experiment-01。
 5. 5 份视觉素材齐全、均 < 1 MB、与 Notebook 内嵌逐字节一致；SVG <style> 无双引号且无尾换行。
-6. 全部离线选做（seed88、hold）与 pair.show("all") 离线可跑，且零污染 experiments/01/ 与组队学习独立配图。
+6. 全部离线选做（seed88、hold）与 pair.show("all") 离线可跑，且零污染 experiments/so101/sim/01/ 与组队学习独立配图。
 """
 import hashlib
 import json
@@ -20,7 +20,8 @@ from pathlib import Path
 SO101_DIR = Path(__file__).resolve().parent
 EXPERIMENTS = SO101_DIR.parent
 REPO = EXPERIMENTS.parent
-for _p in (str(EXPERIMENTS), str(EXPERIMENTS / "dev"), str(SO101_DIR)):
+SIM_DIR = SO101_DIR / "sim"
+for _p in (str(SIM_DIR), str(EXPERIMENTS), str(REPO), str(REPO / "scripts"), str(SO101_DIR)):
     if _p not in sys.path:
         sys.path.insert(0, _p)
 
@@ -30,7 +31,7 @@ from so101.common import tab_table_drift_errors
 
 BOOK_01 = SO101_DIR / "01.ipynb"
 ASSETS_01 = SO101_DIR / "recordings/lab1"
-LEGACY_01 = EXPERIMENTS / "01"
+LEGACY_01 = SIM_DIR / "01"
 
 
 def _extract_text_blocks(md_text):
@@ -69,7 +70,7 @@ class Lab1Tests(unittest.TestCase):
             draft_ref = draft_dir / "experiment-01-main.txt"
 
             subprocess.run(
-                [sys.executable, str(EXPERIMENTS / "dev/export_so101.py"), "1",
+                [sys.executable, str(REPO / "scripts/export_so101.py"), "1",
                  "--out-dir", str(draft_dir), "--write-reference"],
                 cwd=REPO,
                 check=True,
@@ -77,7 +78,7 @@ class Lab1Tests(unittest.TestCase):
                 text=True,
             )
             subprocess.run(
-                [sys.executable, str(EXPERIMENTS / "dev/export_so101.py"), "1",
+                [sys.executable, str(REPO / "scripts/export_so101.py"), "1",
                  "--out-dir", str(draft_dir), "--check"],
                 cwd=REPO,
                 check=True,
@@ -119,7 +120,7 @@ class Lab1Tests(unittest.TestCase):
             for tbl in tab_blocks:
                 self.assertEqual(tab_table_drift_errors(tbl), [], f"表格漂移：\n{tbl}")
 
-        self.assertEqual(_snapshot_tree(LEGACY_01), before_01, "主线运行污染了 experiments/01/")
+        self.assertEqual(_snapshot_tree(LEGACY_01), before_01, "主线运行污染了 experiments/so101/sim/01/")
 
     def test_assets_complete_sized_svg_clean_and_captions(self):
         expected = (
@@ -133,7 +134,7 @@ class Lab1Tests(unittest.TestCase):
             draft_dir = Path(td)
             draft_md = draft_dir / "experiment-01.md"
             subprocess.run(
-                [sys.executable, str(EXPERIMENTS / "dev/export_so101.py"), "1",
+                [sys.executable, str(REPO / "scripts/export_so101.py"), "1",
                  "--out-dir", str(draft_dir), "--write-reference"],
                 cwd=REPO,
                 check=True,
@@ -217,8 +218,8 @@ class Lab1Tests(unittest.TestCase):
         self.assertIn("种子 1 完整执行记录（共 10 个动作", out)
         self.assertIn("种子 51 完整执行记录（共 10 个动作", out)
 
-        # 3. 确认 experiments/01/ 与组队学习独立配图零污染
-        self.assertEqual(_snapshot_tree(LEGACY_01), before_01, "选做运行污染了 experiments/01/")
+        # 3. 确认 experiments/so101/sim/01/ 与组队学习独立配图零污染
+        self.assertEqual(_snapshot_tree(LEGACY_01), before_01, "选做运行污染了 experiments/so101/sim/01/")
         after_tl_figs = _snapshot_tree(tl_figs_root)
         if tl_figs_root.is_dir():
             self.assertEqual(len(after_tl_figs), 18, "team-learning/01-harness-so101/figs/ 配图数量应为 18 张")

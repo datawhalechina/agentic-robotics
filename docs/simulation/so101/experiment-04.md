@@ -1,4 +1,4 @@
-<!-- 由 experiments/so101/04.ipynb 生成。请修改 Notebook 并重新运行 experiments/dev/export_so101.py 4。 -->
+<!-- 由 experiments/so101/04.ipynb 生成。请修改 Notebook 并重新运行 scripts/export_so101.py 4。 -->
 
 # 实验 4　动作发出后，怎么查清结果并应对失败？
 
@@ -9,7 +9,7 @@
 在物理世界里，请求被受理、动作执行完毕，都不等于达到了预期效果。实际运行时，动作还可能超时、让机械臂停在半路，或者相机被机械臂挡住视线、一时看不清现场。要想不把失败当成成功，就需要通过**监控**（monitoring，见[第 4 章](../../theory/chapter-04.md)）在执行过程中和动作之后核查结果。查出失败之后，只报错退出依然完不成任务，而放任系统反复重试又可能耗尽预算，因此还要加上有上限的**恢复**（recovery），在同一次任务内重新观测、重试或更换做法，到了上限就及时停止。本实验把这些机制逐步接入同一个编排循环，看看怎样查清动作结果、在失败后及时补救，同时检验只靠机器人自身观测做确认会漏掉什么。
 
 ::: details 运行方式与离线回放说明（无需密钥）
-本实验全部主线步骤与两项离线选做均可在本地直接运行，不需要 API 密钥或显卡。代码编排案例在本地实时运行 MuJoCo 仿真。大模型案例默认离线回放仓库里预先录好的决策记录（存放在 `experiments/04/recorded/`），不过编排循环、入口门控以及监控与确认仍在本地实时执行。离线模式下的 `until()` 与 `run()` 会先在本地真实跑完一遍并存盘，再按步骤或关键节点分段展示（改动参数请另起新回合）。如需在线调用真实大模型，可先将 `experiments/.env.example` 复制为 `experiments/.env` 并填入密钥，在 `experiments/providers.json` 核对默认模型后，再传入 `mode="live"`（在线模式实时逐步运行，不提供 `until()` 暂停）。激活实验虚拟环境（`experiments/.venv`）后，可以在仓库根目录运行 `python -m jupyterlab`，从左侧文件栏打开 `experiments/so101/04.ipynb` 按单元格依次执行，也可以在终端运行 `python -B experiments/so101 lab4`（`-B` 避免生成 `.pyc` 缓存文件）。每次运行都在独立的临时目录中调用既有脚本与评分器，不会改动仓库中的原有实验目录。
+本实验全部主线步骤与两项离线选做均可在本地直接运行，不需要 API 密钥或显卡。代码编排案例在本地实时运行 MuJoCo 仿真。大模型案例默认离线回放仓库里预先录好的决策记录（存放在 `experiments/so101/sim/04/recorded/`），不过编排循环、入口门控以及监控与确认仍在本地实时执行。离线模式下的 `until()` 与 `run()` 会先在本地真实跑完一遍并存盘，再按步骤或关键节点分段展示（改动参数请另起新回合）。如需在线调用真实大模型，可先将 `experiments/.env.example` 复制为 `experiments/.env` 并填入密钥，在 `experiments/providers.json` 核对默认模型后，再传入 `mode="live"`（在线模式实时逐步运行，不提供 `until()` 暂停）。激活实验虚拟环境（`experiments/.venv`）后，可以在仓库根目录运行 `python -m jupyterlab`，从左侧文件栏打开 `experiments/so101/04.ipynb` 按单元格依次执行，也可以在终端运行 `python -B experiments/so101 lab4`（`-B` 避免生成 `.pyc` 缓存文件）。每次运行都在独立的临时目录中调用既有脚本与评分器，不会改动仓库中的原有实验目录。
 :::
 
 ## 第一步　查完单步效果，还要在结束前确认任务完成
@@ -22,7 +22,7 @@ lab4.monitor_overview()
 ```
 
 ```text
-监控与确认分工（experiments/04/loop.py 与 robots/so101/tools.py）
+监控与确认分工（experiments/so101/sim/04/loop.py 与 experiments/so101/sim/robots/so101/tools.py）
   调用三环节  请求被受理（accepted）→ 动作执行结束（finished）→ 达到预期效果（achieved）
   三类检查    单步效果检查（夹爪观测）→ 结束前独立确认（相机定位）→ 回合外独立评分（仿真状态）
 ```
@@ -214,7 +214,7 @@ lab4.run("code", 51, resend=True).score()
 
 夹爪三次按同一个受阻朝向下降，三次都被旁边的绿色积木挡在半空，连续三次未达成预期效果。外层循环在下一轮开头立刻以 `budget` 止损退出，没有白白耗光整回合的轮次预算。两个恢复上限各有分工。阶段重试上限写在代码流程里，用来防整轮反复重做，次数用完后由代码流程主动放弃（`give_up`）。连续失败上限写在外层循环里，对代码编排和大模型编排都生效，防止单步原地卡死，触及上限后由循环强行止损（`budget`）。
 
-::: details 查看核心实现：连续失败计数与未知结果不计失败（experiments/04/loop.py）
+::: details 查看核心实现：连续失败计数与未知结果不计失败（experiments/so101/sim/04/loop.py）
 ```python
 if failures >= max_failures:
     return finish(record, "budget", f"连续 {max_failures} 次调用失败")

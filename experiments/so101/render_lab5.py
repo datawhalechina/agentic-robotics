@@ -8,9 +8,10 @@ import mujoco
 import numpy as np
 from PIL import Image
 
-_EXP = str(Path(__file__).resolve().parents[1])
-if _EXP not in sys.path:
-    sys.path.insert(0, _EXP)
+_HERE = Path(__file__).resolve().parent
+for _p in (str(_HERE / "sim"), str(_HERE.parent), str(_HERE.parents[1])):
+    if _p not in sys.path:
+        sys.path.insert(0, _p)
 
 from so101.common import RECORDINGS_DIR, _ensure_experiments_on_path
 from so101.render import (

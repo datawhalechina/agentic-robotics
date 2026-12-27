@@ -1,4 +1,4 @@
-<!-- 由 experiments/so101/05.ipynb 生成。请修改 Notebook 并重新运行 experiments/dev/export_so101.py 5。 -->
+<!-- 由 experiments/so101/05.ipynb 生成。请修改 Notebook 并重新运行 scripts/export_so101.py 5。 -->
 
 # 实验 5　机器人该记住什么，又该何时更新记忆？
 
@@ -9,7 +9,7 @@
 这两件事说明，机器人不能只记下本回合执行过的步骤，还要把桌面上积木的位置等信息整理成**记忆**（memory，见[第 5 章](../../theory/chapter-05.md)）。但光把信息记下来还不够。记忆里的内容都来自过去，而机械臂的动作随时可能改变桌面积木的位置，因此程序要给每条信息记下来源、时间和成立条件，在它可能失效时重新定位，在物体只是被挡住时保留旧坐标继续核对。换成大模型来做决策后，还会遇到另外两个与记忆相关的问题。每轮都要把本回合做过的步骤一并发给大模型，全塞进去会让输入越滚越长，裁得太短又会让模型忘了前面已经落空过的尝试，在同一个位置反复松手。另外，把一个回合里失败的教训总结成经验带进下一回合，虽然能帮模型避开同样的错误，但如果自动总结时看漏了真实原因，不经人工审核就复用反而容易误导后续动作。本实验在同一个编排循环里逐步引入状态记录、历史整理和跨回合经验，看看它们各自解决什么问题，又该在什么时候更新或把关。
 
 ::: details 运行方式与离线回放说明（无需密钥）
-本实验全部主线步骤与三项离线选做均可在本地直接运行，不需要 API 密钥或显卡。第一步的代码编排案例在本地实时运行 MuJoCo 仿真，第二、三步的大模型案例默认离线回放仓库里预先录好的决策记录（分别存放在 `experiments/04/recorded/` 与 `experiments/05/recorded/`），不过编排循环与入口门控，以及状态更新和结束前确认仍在本地实时执行。离线模式下的 `until()` 与 `run()` 会先在本地真实跑完一遍并存盘，再按步骤分段展示（改动参数请另起新回合）。如需在线调用真实大模型，可先将 `experiments/.env.example` 复制为 `experiments/.env` 并填入密钥，在 `experiments/providers.json` 核对默认模型后，再调用 `lab5.live_demo(4)`（或在终端运行 `python -B experiments/so101 lab5 live`，在线模式实时逐步运行，不提供 `until()` 暂停）。激活实验虚拟环境（`experiments/.venv`）后，可以在仓库根目录运行 `python -m jupyterlab`，从左侧文件栏打开 `experiments/so101/05.ipynb` 按单元格依次执行，也可以在终端切换到仓库根目录后运行 `python -B experiments/so101 lab5`（`-B` 避免生成 `.pyc` 缓存文件）。每次运行都在独立的临时目录中调用既有脚本与评分器，不会改动仓库中的原有实验目录。
+本实验全部主线步骤与三项离线选做均可在本地直接运行，不需要 API 密钥或显卡。第一步的代码编排案例在本地实时运行 MuJoCo 仿真，第二、三步的大模型案例默认离线回放仓库里预先录好的决策记录（分别存放在 `experiments/so101/sim/04/recorded/` 与 `experiments/so101/sim/05/recorded/`），不过编排循环与入口门控，以及状态更新和结束前确认仍在本地实时执行。离线模式下的 `until()` 与 `run()` 会先在本地真实跑完一遍并存盘，再按步骤分段展示（改动参数请另起新回合）。如需在线调用真实大模型，可先将 `experiments/.env.example` 复制为 `experiments/.env` 并填入密钥，在 `experiments/providers.json` 核对默认模型后，再调用 `lab5.live_demo(4)`（或在终端运行 `python -B experiments/so101 lab5 live`，在线模式实时逐步运行，不提供 `until()` 暂停）。激活实验虚拟环境（`experiments/.venv`）后，可以在仓库根目录运行 `python -m jupyterlab`，从左侧文件栏打开 `experiments/so101/05.ipynb` 按单元格依次执行，也可以在终端切换到仓库根目录后运行 `python -B experiments/so101 lab5`（`-B` 避免生成 `.pyc` 缓存文件）。每次运行都在独立的临时目录中调用既有脚本与评分器，不会改动仓库中的原有实验目录。
 :::
 
 ## 第一步　记下环境状态，可能被碰动时再更新
@@ -22,7 +22,7 @@ lab5.memory_overview()
 ```
 
 ```text
-记忆三类内容与分工（experiments/05/state.py、view.py 与 extract.py）
+记忆三类内容与分工（experiments/so101/sim/05/state.py、view.py 与 extract.py）
   三类记忆  状态（当前环境事实与任务进度）· 历史（本回合调用经过）· 经验（跨回合带条件的做法）
   状态条目  记录位置、来源（observed/inferred/told）、时间、成立条件与是否可见，失效时标为作废（void）
   三方职责  Harness 存取状态与整理输入，机器人侧维护作废与遮挡，任务侧核对水平偏差
@@ -59,7 +59,7 @@ s594.until(5)
 
 对照图 2 和上方记录，张开的活动夹指果然把绿色积木推开了一截。低成本真机没有指尖力传感器，程序无法直接知道有没有撞到东西，便靠水平距离在夹爪周围划出一条警戒环。正下方的红色积木是要抓的目标，位置记录保持有效。落在警戒环里的绿色积木随时可能被蹭到，它的位置记录便立刻标为作废。
 
-::: details 查看核心实现：警戒环的作废规则（experiments/robots/so101/tools.py）
+::: details 查看核心实现：警戒环的作废规则（experiments/so101/sim/robots/so101/tools.py）
 ```python
 elif name == "move_gripper" and point[2] < LOW:
     for fact in state.read():
@@ -190,7 +190,7 @@ lab5.window_compare()
 
 状态和历史只在单回合内有效，要想避免下次遇到同类布局重蹈覆辙，还需要把执行记录整理成跨回合**经验**（见[第 5 章 5.4 节](../../theory/chapter-05.md#sec-5-4)）。每条经验写成带适用条件 `when`、建议做法 `do` 和出处 `from` 的条目，不记录具体场景坐标。不过，为了贴近真机条件，把执行记录交给大模型自动提取经验时，脚本会去掉仿真附带的真实坐标 `blocks`。大模型在记录里看不到绿色积木被撞开了，只能从动作日志里猜测原因（比如误以为放置高度不对，选做 3 可以查看这份去掉真实坐标后的提取文本），而且多次提取的侧重点也不稳定，因此候选经验必须经过人工审核修订后再投入使用。
 
-::: details 查看经人工审核的两条经验（experiments/05/recorded/experience-reviewed.json）
+::: details 查看经人工审核的两条经验（experiments/so101/sim/05/recorded/experience-reviewed.json）
 ```json
 [
   {

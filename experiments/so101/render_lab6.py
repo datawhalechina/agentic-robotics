@@ -10,11 +10,12 @@ import mujoco
 import numpy as np
 from PIL import Image, ImageDraw
 
-_EXP = str(Path(__file__).resolve().parents[1])
-if _EXP not in sys.path:
-    sys.path.insert(0, _EXP)
+_HERE = Path(__file__).resolve().parent
+for _p in (str(_HERE / "sim"), str(_HERE.parent), str(_HERE.parents[1])):
+    if _p not in sys.path:
+        sys.path.insert(0, _p)
 
-from so101.common import EXPERIMENTS, RECORDINGS_DIR, _ensure_experiments_on_path
+from so101.common import EXPERIMENTS, REPO, SIM_DIR, RECORDINGS_DIR, _ensure_experiments_on_path
 from so101.render import (
     SVG_AUTHOR_METADATA,
     SVG_FONT_FAMILY,
@@ -42,9 +43,9 @@ def _jaw_tip_midpoint(world):
 
 
 def _load_loop06():
-    """临时隔离加载 experiments/06/loop.py，避免跨章串用 sys.modules。"""
+    """临时隔离加载 experiments/so101/sim/06/loop.py，避免跨章串用 sys.modules。"""
     _ensure_experiments_on_path()
-    dir06 = str(EXPERIMENTS / "06")
+    dir06 = str(SIM_DIR / "06")
     saved = {k: sys.modules.get(k) for k in ("loop", "lower")}
     inserted = dir06 not in sys.path
     if inserted:
@@ -52,7 +53,7 @@ def _load_loop06():
     try:
         for k in ("loop", "lower"):
             sys.modules.pop(k, None)
-        spec = importlib.util.spec_from_file_location("_so101_06_render_loop", EXPERIMENTS / "06" / "loop.py")
+        spec = importlib.util.spec_from_file_location("_so101_06_render_loop", SIM_DIR / "06" / "loop.py")
         mod = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(mod)
         return mod
@@ -880,7 +881,7 @@ def render_lab6_assets(*, out_dir=None, rec_belt1_single=None, rec_belt1_lower=N
     out = Path(out_dir) if out_dir is not None else (RECORDINGS_DIR / "lab6")
     out.mkdir(parents=True, exist_ok=True)
 
-    rec_llm = Path(rec_belt3_llm) if rec_belt3_llm is not None else (EXPERIMENTS / "06" / "recorded" / "belt-seed-3.jsonl")
+    rec_llm = Path(rec_belt3_llm) if rec_belt3_llm is not None else (SIM_DIR / "06" / "recorded" / "belt-seed-3.jsonl")
     if cancel_samples is None:
         from so101.lab6 import _trace_cancel_belt3
         cancel_samples, _ = _trace_cancel_belt3()

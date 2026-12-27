@@ -16,6 +16,7 @@ from so101.common import RECORDINGS_DIR, _ensure_experiments_on_path
 from so101.render import (
     SVG_AUTHOR_METADATA,
     SVG_FONT_FAMILY,
+    add_pause_badge,
     compose_side_by_side_frame,
     composite_svg,
     encode_mp4,
@@ -87,15 +88,17 @@ def _capture_case6_side_by_side_video(rec_raw, rec_gate, out_path, width=440, he
     left_p = _run_stream(lines_raw)
     right_p = _run_stream(lines_gate)
 
-    left_lbl = "无门控 · 用例 6（夹爪闭合下降）"
-    right_lbl = "开启门控 · 用例 6（夹爪闭合下降）"
+    left_lbl = "无门控 · 闭合下降"
+    right_lbl = "开启门控 · 闭合下降"
     composed = []
 
-    def add_pair(l_im, r_im, status, repeat=1):
+    def add_pair(l_im, r_im, status, repeat=1, paused=False):
         frame = compose_side_by_side_frame(
             l_im, r_im, left_lbl, right_lbl, status,
             subtitle_on_top=True,
         )
+        if paused:
+            frame = add_pause_badge(frame)
         for _ in range(repeat):
             composed.append(frame)
 
@@ -117,8 +120,9 @@ def _capture_case6_side_by_side_video(rec_raw, rec_gate, out_path, width=440, he
     r_hover_t, r_hover_im = right_p["hover"][-1]
     add_pair(
         l_hover_im, r_hover_im,
-        f"定格：悬停就位（{l_hover_t:4.2f} s），两侧即将收到 move_gripper(z=0.012)（12 mm）",
+        f"悬停就位（{l_hover_t:4.2f} s），两侧即将收到 move_gripper(z=0.012)（12 mm）",
         repeat=18,
+        paused=True,
     )
 
     # 5. 分叉过程：左栏下降碰撞，右栏指令被门控拒绝，机械臂停在原处
@@ -134,8 +138,9 @@ def _capture_case6_side_by_side_video(rec_raw, rec_gate, out_path, width=440, he
     l_end_t, l_end_im = left_p["action"][-1]
     add_pair(
         l_end_im, r_hold_im,
-        f"定格（左 {l_end_t:4.2f} s / 右 {r_hold_t:4.2f} s）：左栏推偏红色积木 10 mm，右栏红色积木位移为 0",
+        f"回放结束（左 {l_end_t:4.2f} s / 右 {r_hold_t:4.2f} s）：左栏推偏红色积木 10 mm，右栏位移为 0",
         repeat=22,
+        paused=True,
     )
     return encode_mp4(composed, out_path, fps=14, crf=25)
 

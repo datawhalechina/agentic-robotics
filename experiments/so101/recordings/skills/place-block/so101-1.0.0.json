@@ -1,0 +1,25 @@
+{
+  "skill": "place-block",
+  "version": "1.0.0",
+  "robot": "so101",
+  "status": "verified",
+  "digest": "b4b629e62f29493a",
+  "environment": "仿真环境，机器人 so101，任务 stack",
+  "trial": {
+    "task": "stack",
+    "flow": "place_flow",
+    "seeds": "0-29",
+    "runs": 30,
+    "achieved": 30,
+    "failed": []
+  },
+  "regression": {
+    "task": "stack",
+    "seeds": "0-99",
+    "both": 100,
+    "only_without": [],
+    "only_with": []
+  },
+  "date": "2026-12-25",
+  "checked_by": "操作者"
+}

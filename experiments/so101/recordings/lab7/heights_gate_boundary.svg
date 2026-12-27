@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 314">
+<metadata xmlns:dc="http://purl.org/dc/elements/1.1/"><dc:creator>Bo Kang</dc:creator><dc:relation>https://bokang.io</dc:relation><dc:rights>CC BY-NC-SA 4.0</dc:rights></metadata>
+<style>.t{font-family:Hiragino Sans GB, Noto Sans CJK SC, Noto Sans CJK TC, STHeiti, sans-serif;fill:#183c34}.h{font-size:15px;font-weight:700;fill:#183c34}.s{font-size:12.5px;fill:#496358}.ok{font-size:12.5px;font-weight:700;fill:#183c34}.rej{font-size:12.5px;font-weight:700;fill:#a83b2d}.amb{font-size:12.5px;font-weight:700;fill:#8b6228}</style>
+<rect width="880" height="314" fill="#ffffff"/>
+<rect x="12" y="12" width="856" height="290" rx="14" fill="#f6f3e9"/>
+<rect x="112" y="28" width="14" height="14" rx="3" fill="#6f9c81"/>
+<text x="132" y="40" class="t s">绿色积木高度</text>
+<circle cx="236" cy="35" r="5" fill="#183c34"/>
+<circle cx="250" cy="35" r="5" fill="#a83b2d"/>
+<text x="262" y="40" class="t s">放下高度（红点低于下限）</text>
+<circle cx="446" cy="35" r="5" fill="#ffffff" stroke="#8b6228" stroke-width="2.2"/>
+<text x="458" y="40" class="t s">放完后抬起高度</text>
+<line x1="572" y1="35" x2="600" y2="35" stroke="#a83b2d" stroke-width="2.2" stroke-dasharray="6 4"/>
+<text x="608" y="40" class="t rej">夹爪闭合 40 mm 门控下限</text>
+<rect x="112.0" y="62.0" width="730.0" height="184.0" fill="#ffffff" stroke="#cbd5ce" stroke-width="1.2"/>
+<rect x="113.0" y="172.4" width="728.0" height="72.6" fill="#fdeceb" fill-opacity="0.72"/>
+<line x1="112.0" y1="246.0" x2="842.0" y2="246.0" stroke="#e5e9e4" stroke-width="1" stroke-dasharray="3 3"/>
+<text x="102.0" y="250.0" text-anchor="end" class="t s">0</text>
+<line x1="112.0" y1="209.2" x2="842.0" y2="209.2" stroke="#e5e9e4" stroke-width="1" stroke-dasharray="3 3"/>
+<text x="102.0" y="213.2" text-anchor="end" class="t s">20</text>
+<line x1="112.0" y1="172.4" x2="842.0" y2="172.4" stroke="#a83b2d" stroke-width="2.2" stroke-dasharray="6 4"/>
+<text x="102.0" y="176.4" text-anchor="end" class="t rej">40</text>
+<line x1="112.0" y1="135.6" x2="842.0" y2="135.6" stroke="#e5e9e4" stroke-width="1" stroke-dasharray="3 3"/>
+<text x="102.0" y="139.6" text-anchor="end" class="t s">60</text>
+<line x1="112.0" y1="98.8" x2="842.0" y2="98.8" stroke="#e5e9e4" stroke-width="1" stroke-dasharray="3 3"/>
+<text x="102.0" y="102.8" text-anchor="end" class="t s">80</text>
+<line x1="112.0" y1="62.0" x2="842.0" y2="62.0" stroke="#e5e9e4" stroke-width="1" stroke-dasharray="3 3"/>
+<text x="102.0" y="66.0" text-anchor="end" class="t s">100</text>
+<text x="48" y="158.0" text-anchor="middle" class="t s">高度(mm)</text>
+<rect x="165.0" y="216.6" width="50.0" height="29.4" rx="4" fill="#6f9c81" stroke="#183c34" stroke-width="1.4"/>
+<line x1="190.0" y1="216.6" x2="190.0" y2="137.4" stroke="#94a99a" stroke-width="1.8" stroke-dasharray="3 3"/>
+<circle cx="190.0" cy="190.8" r="5.5" fill="#a83b2d" stroke="#ffffff" stroke-width="1.8"/>
+<text x="202.0" y="194.8" class="t rej">30</text>
+<circle cx="190.0" cy="137.4" r="5.5" fill="#ffffff" stroke="#8b6228" stroke-width="2.4"/>
+<text x="202.0" y="141.4" class="t amb">59</text>
+<text x="190.0" y="268.0" text-anchor="middle" class="t h">16 mm</text>
+<text x="190.0" y="288.0" text-anchor="middle" class="t rej">被门控拒绝</text>
+<rect x="315.0" y="201.8" width="50.0" height="44.2" rx="4" fill="#6f9c81" stroke="#183c34" stroke-width="1.4"/>
+<line x1="340.0" y1="201.8" x2="340.0" y2="122.7" stroke="#94a99a" stroke-width="1.8" stroke-dasharray="3 3"/>
+<circle cx="340.0" cy="176.1" r="5.5" fill="#a83b2d" stroke="#ffffff" stroke-width="1.8"/>
+<text x="352.0" y="189.1" class="t rej">38</text>
+<circle cx="340.0" cy="122.7" r="5.5" fill="#ffffff" stroke="#8b6228" stroke-width="2.4"/>
+<text x="352.0" y="126.7" class="t amb">67</text>
+<text x="340.0" y="268.0" text-anchor="middle" class="t h">24 mm</text>
+<text x="340.0" y="288.0" text-anchor="middle" class="t rej">被门控拒绝</text>
+<rect x="465.0" y="187.1" width="50.0" height="58.9" rx="4" fill="#6f9c81" stroke="#183c34" stroke-width="1.4"/>
+<line x1="490.0" y1="187.1" x2="490.0" y2="108.0" stroke="#94a99a" stroke-width="1.8" stroke-dasharray="3 3"/>
+<circle cx="490.0" cy="161.4" r="5.5" fill="#183c34" stroke="#ffffff" stroke-width="1.8"/>
+<text x="502.0" y="165.4" class="t ok">46</text>
+<circle cx="490.0" cy="108.0" r="5.5" fill="#ffffff" stroke="#8b6228" stroke-width="2.4"/>
+<text x="502.0" y="112.0" class="t amb">75</text>
+<text x="490.0" y="268.0" text-anchor="middle" class="t h">32 mm</text>
+<text x="490.0" y="288.0" text-anchor="middle" class="t ok">通过</text>
+<rect x="609.0" y="157.7" width="50.0" height="88.3" rx="4" fill="#6f9c81" stroke="#183c34" stroke-width="1.4"/>
+<line x1="634.0" y1="157.7" x2="634.0" y2="78.6" stroke="#94a99a" stroke-width="1.8" stroke-dasharray="3 3"/>
+<circle cx="634.0" cy="131.9" r="5.5" fill="#183c34" stroke="#ffffff" stroke-width="1.8"/>
+<text x="646.0" y="135.9" class="t ok">62</text>
+<circle cx="634.0" cy="78.6" r="5.5" fill="#ffffff" stroke="#8b6228" stroke-width="2.4"/>
+<text x="646.0" y="82.6" class="t amb">91</text>
+<text x="634.0" y="268.0" text-anchor="middle" class="t h">48 mm</text>
+<text x="634.0" y="288.0" text-anchor="middle" class="t amb">离底座远时抬起受限</text>
+<rect x="690" y="190.8" width="138" height="44" rx="7" fill="#fef2f2" stroke="#a83b2d" stroke-width="1.3"/>
+<text x="759" y="208.8" text-anchor="middle" class="t rej">闭合夹爪禁区</text>
+<text x="759" y="225.8" text-anchor="middle" class="t s">低于 40 mm 拦截</text>
+</svg>

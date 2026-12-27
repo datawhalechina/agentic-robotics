@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 298">
+<metadata xmlns:dc="http://purl.org/dc/elements/1.1/"><dc:creator>Bo Kang</dc:creator><dc:relation>https://bokang.io</dc:relation><dc:rights>CC BY-NC-SA 4.0</dc:rights></metadata>
+<style>.t{font-family:Hiragino Sans GB, Noto Sans CJK SC, Noto Sans CJK TC, STHeiti, sans-serif;fill:#183c34}.h{font-size:17.5px;font-weight:700;fill:#183c34}.sub{font-size:13px;fill:#496358}.amb{font-size:13px;font-weight:700;fill:#8b6228}.bar{font-size:13px;font-weight:700;fill:#183c34}.wht{font-size:13.2px;font-weight:700;fill:#ffffff}</style>
+<defs><marker id="arr-ink" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="7" markerHeight="7" orient="auto"><path d="M 2 2 L 10 6 L 2 10" fill="none" stroke="#183c34" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></marker><marker id="arr-amb" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="7" markerHeight="7" orient="auto"><path d="M 2 2 L 10 6 L 2 10" fill="none" stroke="#8b6228" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></marker></defs>
+<rect width="880" height="298" fill="#ffffff"/>
+<rect x="12" y="12" width="856" height="274" rx="14" fill="#f6f3e9"/>
+<rect x="30" y="30" width="188" height="238" rx="12" fill="#f2e7d2" stroke="#8b6228" stroke-width="1.6"/>
+<rect x="46" y="50" width="156" height="198" rx="10" fill="#ffffff" stroke="#c8ad7f" stroke-width="1.2"/>
+<text x="124" y="96" text-anchor="middle" class="t h">技能包</text>
+<text x="124" y="132" text-anchor="middle" class="t sub">说明 · 清单</text>
+<text x="124" y="158" text-anchor="middle" class="t sub">代码 · 验证记录</text>
+<text x="124" y="210" text-anchor="middle" class="t amb">独立目录 · 按需挂载</text>
+<line x1="220" y1="78" x2="288" y2="78" stroke="#8b6228" stroke-width="2.2" marker-end="url(#arr-amb)"/>
+<text x="254" y="66" text-anchor="middle" class="t amb">外侧挂载</text>
+<text x="254" y="100" text-anchor="middle" class="t sub">不改循环</text>
+<rect x="294" y="30" width="556" height="94" rx="12" fill="#fcfaf4" stroke="#94a99a" stroke-width="1.6"/>
+<rect x="312" y="54" width="140" height="46" rx="8" fill="#183c34"/>
+<text x="382" y="82" text-anchor="middle" class="t wht">代码流程 / 大模型</text>
+<line x1="456" y1="64" x2="574" y2="64" stroke="#183c34" stroke-width="2.1" marker-end="url(#arr-ink)"/>
+<text x="515" y="53" text-anchor="middle" class="t bar">① 调外层 place_on</text>
+<line x1="578" y1="90" x2="460" y2="90" stroke="#8b6228" stroke-width="2.1" marker-end="url(#arr-amb)"/>
+<text x="519" y="108" text-anchor="middle" class="t amb">④ 做完汇总返回</text>
+<rect x="580" y="46" width="254" height="62" rx="9" fill="#e6f0e9" stroke="#183c34" stroke-width="1.5"/>
+<text x="707" y="71" text-anchor="middle" class="t h">放置技能</text>
+<text x="707" y="94" text-anchor="middle" class="t sub">按定位到的高度算各步动作</text>
+<line x1="658" y1="110" x2="658" y2="178" stroke="#183c34" stroke-width="2.2" marker-end="url(#arr-ink)"/>
+<rect x="328" y="134" width="316" height="34" rx="8" fill="#ffffff" stroke="#183c34" stroke-width="1.2"/>
+<text x="486" y="156" text-anchor="middle" class="t bar">② 技能内每步调用（定位·移动·开合）</text>
+<line x1="742" y1="180" x2="742" y2="112" stroke="#8b6228" stroke-width="2.2" marker-end="url(#arr-amb)"/>
+<text x="754" y="156" class="t amb">③ 逐条返回</text>
+<rect x="294" y="182" width="556" height="86" rx="12" fill="#e6f0e9" stroke="#183c34" stroke-width="1.8"/>
+<rect x="312" y="204" width="140" height="42" rx="8" fill="#183c34"/>
+<text x="382" y="230" text-anchor="middle" class="t wht">既有 Harness 通道</text>
+<text x="470" y="214" class="t h">入口门控 · 效果检查 · 状态更新</text>
+<text x="470" y="240" class="t sub">执行记录：先逐条记为“技能内”，最后记为“外层”</text>
+</svg>

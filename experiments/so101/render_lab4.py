@@ -16,6 +16,7 @@ from so101.common import EXPERIMENTS, RECORDINGS_DIR, _ensure_experiments_on_pat
 from so101.render import (
     SVG_AUTHOR_METADATA,
     SVG_FONT_FAMILY,
+    add_pause_badge,
     compose_side_by_side_frame,
     compose_single_frame,
     composite_svg,
@@ -141,9 +142,11 @@ def _capture_seed16_confirm_video(record_path, out_path, width=760, height=480, 
     state = {"steps": 0, "phase": "第 1 轮尝试", "desc": "准备动作"}
 
     with mujoco.Renderer(world.model, height, width) as renderer:
-        def snap(header, sub, repeat=1):
+        def snap(header, sub, repeat=1, paused=False):
             renderer.update_scene(world.data, camera=cam, scene_option=opt)
             frame = compose_single_frame(Image.fromarray(renderer.render()), header, sub)
+            if paused:
+                frame = add_pause_badge(frame)
             for _ in range(repeat):
                 frames.append(frame)
 
@@ -202,15 +205,17 @@ def _capture_seed16_confirm_video(record_path, out_path, width=760, height=480, 
             elif rtype == "confirm":
                 if row.get("achieved") is False:
                     snap(
-                        f"定格：首次完成请求被驳回（{rob.now():4.2f} s）",
+                        f"首次完成请求被驳回（{rob.now():4.2f} s）",
                         "红色积木中心高 15.9 mm，不在叠放高度，驳回完成请求",
                         repeat=24,
+                        paused=True,
                     )
                 elif row.get("achieved") is True:
                     snap(
-                        f"定格：回放结束，第二次确认通过（{rob.now():4.2f} s）",
+                        f"回放结束 · 第二次确认通过（{rob.now():4.2f} s）",
                         "红色积木中心高 47.6 mm 且绿色积木被盖住，叠放完成",
                         repeat=26,
+                        paused=True,
                     )
 
     return encode_mp4(frames, out_path, fps=14, crf=26)
@@ -531,11 +536,13 @@ def _capture_seed968_restart_video(rec_skip, rec_reloc, out_path, width=440, hei
     right_s, _ = _run_stream(lines_reloc, is_skip=False)
 
     left_lbl = "跳过重定位（restart=1）"
-    right_lbl = "先重定位（restart=0，默认）"
+    right_lbl = "先重定位（restart=0）"
     composed = []
 
-    def add_pair(l_im, r_im, status, repeat=1):
+    def add_pair(l_im, r_im, status, repeat=1, paused=False):
         frame = compose_side_by_side_frame(l_im, r_im, left_lbl, right_lbl, status, subtitle_on_top=True)
+        if paused:
+            frame = add_pause_badge(frame)
         for _ in range(repeat):
             composed.append(frame)
 
@@ -563,8 +570,9 @@ def _capture_seed968_restart_video(rec_skip, rec_reloc, out_path, width=440, hei
 
     add_pair(
         left_s["first_c"][-1][1], right_s["first_c"][-1][1],
-        "定格：首次落空（6.30 s），左跳过重定位，右先重定位两块积木",
+        "首次落空（6.30 s）：左栏跳过重定位，右栏先重定位两块积木",
         repeat=22,
+        paused=True,
     )
 
     # 3. 恢复阶段（字幕随右栏真实物理状态切换，避免叠好后仍显示重抓）
@@ -573,9 +581,9 @@ def _capture_seed968_restart_video(rec_skip, rec_reloc, out_path, width=440, hei
     r_rec = _resample(right_s["recover"], n_r)
     for (lt, lim, _), (rt, rim, r_stacked) in zip(l_rec, r_rec):
         if r_stacked:
-            status = f"恢复阶段（左 {lt:4.2f} s / 右 {rt:4.2f} s）：左仍在旧坐标尝试，右已完成叠放"
+            status = f"恢复阶段（左 {lt:4.2f} s / 右 {rt:4.2f} s）：左栏仍在旧坐标尝试，右栏已完成叠放"
         else:
-            status = f"恢复阶段（左 {lt:4.2f} s / 右 {rt:4.2f} s）：左沿用旧坐标，右按新坐标重抓并叠放"
+            status = f"恢复阶段（左 {lt:4.2f} s / 右 {rt:4.2f} s）：左栏沿用旧坐标，右栏按新坐标重抓并叠放"
         add_pair(lim, rim, status, repeat=1)
 
     # 4. 终态定格（左栏仅在停帧叠加空位闭合与红色积木距离标注，避免视角遮挡产生误读）
@@ -604,8 +612,9 @@ def _capture_seed968_restart_video(rec_skip, rec_reloc, out_path, width=440, hei
 
     add_pair(
         left_end_im, right_s["recover"][-1][1],
-        "定格：回放结束，左在旧坐标抓空（距红色积木 87.5 mm），右已叠好",
+        "回放结束：左栏在旧坐标抓空（距红色积木 87.5 mm），右栏已叠好",
         repeat=24,
+        paused=True,
     )
     return encode_mp4(composed, out_path, fps=14, crf=26)
 

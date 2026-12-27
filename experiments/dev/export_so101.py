@@ -130,7 +130,7 @@ def render_lab(lab_id, book, page_path=None, repo_url=None):
                     '<div style="width:min(100%,760px);margin:0 auto">\n'
                     '<video controls playsinline preload="metadata" '
                     'style="display:block;width:100%;height:auto;background:#202529;border-radius:8px" '
-                    f'src="./{path.as_posix()}" aria-label="{alt}">如果无法播放回放，请查看上方执行记录。</video>\n'
+                    f'src="./{path.as_posix()}" aria-label="{alt}">如果无法播放视频，请查看上方执行记录。</video>\n'
                     "</div>"
                 )
             else:

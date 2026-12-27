@@ -16,6 +16,7 @@ from so101.common import EXPERIMENTS, RECORDINGS_DIR, _ensure_experiments_on_pat
 from so101.render import (
     SVG_AUTHOR_METADATA,
     SVG_FONT_FAMILY,
+    add_pause_badge,
     compose_side_by_side_frame,
     composite_svg,
     encode_mp4,
@@ -194,12 +195,14 @@ def _capture_seed51_recovery_video(rec_fixed, rec_code, out_path, width=440, hei
     left_s = _run_stream(lines_fixed, is_code=False)
     right_s = _run_stream(lines_code, is_code=True)
 
-    left_lbl = "固定步骤脚本（不读返回值）"
-    right_lbl = "代码编排循环（读反馈换向）"
+    left_lbl = "固定步骤（不读反馈）"
+    right_lbl = "代码编排（读反馈换向）"
     composed = []
 
-    def add_pair(l_im, r_im, status, repeat=1):
+    def add_pair(l_im, r_im, status, repeat=1, paused=False):
         frame = compose_side_by_side_frame(l_im, r_im, left_lbl, right_lbl, status, subtitle_on_top=True)
+        if paused:
+            frame = add_pause_badge(frame)
         for _ in range(repeat):
             composed.append(frame)
 
@@ -231,8 +234,9 @@ def _capture_seed51_recovery_video(rec_fixed, rec_code, out_path, width=440, hei
     r5_t, r5_im = right_s["step5"][-1]
     add_pair(
         l5_im, r5_im,
-        f"定格：第 5 步（{r5_t:4.2f} s），两侧均 reached=false、三维误差 9.0 mm",
+        f"第 5 步（{r5_t:4.2f} s）：两侧均 reached=false，三维误差 9.0 mm",
         repeat=20,
+        paused=True,
     )
 
     # 4. 分叉阶段 A：右栏抬起、重定位、旋转 90° 并重新下降到位；左栏同期照常闭合夹爪并抬起
@@ -242,14 +246,15 @@ def _capture_seed51_recovery_video(rec_fixed, rec_code, out_path, width=440, hei
     for (lt, lim), (rt, rim) in zip(l_part_a, r_rot):
         add_pair(
             lim, rim,
-            f"分叉（左 {lt:4.2f} s / 右 {rt:4.2f} s）：左照常闭合，右抬起转 90° 再降",
+            f"分叉（左 {lt:4.2f} s / 右 {rt:4.2f} s）：左栏照常闭合，右栏抬起转 90° 再降",
             repeat=1,
         )
 
     add_pair(
         l_part_a[-1][1], r_rot[-1][1],
-        f"定格：右栏第 9 步新朝向到位（{r_rot[-1][0]:4.2f} s，三维误差 0.1 mm）",
+        f"右栏第 9 步新朝向到位（{r_rot[-1][0]:4.2f} s，三维误差 0.1 mm）",
         repeat=16,
+        paused=True,
     )
 
     # 5. 分叉阶段 B：两侧完成放置与收回
@@ -258,15 +263,16 @@ def _capture_seed51_recovery_video(rec_fixed, rec_code, out_path, width=440, hei
     for (lt, lim), (rt, rim) in zip(l_part_b, r_post):
         add_pair(
             lim, rim,
-            f"放置（左 {lt:4.2f} s / 右 {rt:4.2f} s）：左在旧坐标处松手，右搬向绿色积木",
+            f"放置（左 {lt:4.2f} s / 右 {rt:4.2f} s）：左栏在旧坐标处松手，右栏搬向绿色积木",
             repeat=1,
         )
 
     # 6. 结束定格
     add_pair(
         l_post_all[-1][1], right_s["post"][-1][1],
-        "定格：回放结束，左栏红色积木滑落到桌垫上，右栏叠在绿色积木上",
+        "回放结束：左栏红色积木滑落到桌垫上，右栏叠在绿色积木上",
         repeat=22,
+        paused=True,
     )
     return encode_mp4(composed, out_path, fps=14, crf=26)
 
@@ -484,12 +490,14 @@ def _capture_two_replays_carry_video(rec1, rec2, out_path, width=440, height=340
     p1 = _run_from_grasp(lines1)
     p2 = _run_from_grasp(lines2)
 
-    left_lbl = "第一遍（第 7 步 z = 70 mm）"
-    right_lbl = "第二遍（第 7 步 z = 60 mm）"
+    left_lbl = "第一遍（z = 70 mm）"
+    right_lbl = "第二遍（z = 60 mm）"
     composed = []
 
-    def add_pair(l_im, r_im, status, repeat=1):
+    def add_pair(l_im, r_im, status, repeat=1, paused=False):
         frame = compose_side_by_side_frame(l_im, r_im, left_lbl, right_lbl, status, subtitle_on_top=True)
+        if paused:
+            frame = add_pause_badge(frame)
         for _ in range(repeat):
             composed.append(frame)
 
@@ -502,8 +510,9 @@ def _capture_two_replays_carry_video(rec1, rec2, out_path, width=440, height=340
     # 1. 夹住红色积木后开始搬运定格
     add_pair(
         p1["grasp_done"][-1][1], p2["grasp_done"][-1][1],
-        "定格：已夹住红色积木（3.42 s），两侧未先抬起直接斜着移动",
+        "已夹住红色积木（3.42 s），两侧未先抬起直接斜着移动",
         repeat=16,
+        paused=True,
     )
     # 2. 靠近绿色积木边缘
     n_a = min(28, max(len(p1["carry_a"]), len(p2["carry_a"])))
@@ -515,8 +524,9 @@ def _capture_two_replays_carry_video(rec1, rec2, out_path, width=440, height=340
     e2_t, e2_im = p2["carry_a"][-1]
     add_pair(
         e1_im, e2_im,
-        "定格：抵达边缘，相对绿色积木顶面左高 5.6 mm、右低 1.2 mm",
+        "抵达边缘：相对绿色积木顶面，左栏高 5.6 mm、右栏低 1.2 mm",
         repeat=22,
+        paused=True,
     )
 
     # 4. 越过或推偏绿色积木到达终点
@@ -532,8 +542,9 @@ def _capture_two_replays_carry_video(rec1, rec2, out_path, width=440, height=340
     # 6. 结束定格
     add_pair(
         p1["place"][-1][1], p2["place"][-1][1],
-        "定格：回放结束，左栏红色积木留在绿色积木上，右栏滑落到桌垫上",
+        "回放结束：左栏红色积木留在绿色积木上，右栏滑落到桌垫上",
         repeat=22,
+        paused=True,
     )
     return encode_mp4(composed, out_path, fps=14, crf=26)
 

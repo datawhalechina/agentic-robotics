@@ -195,14 +195,18 @@ class Lab5Tests(unittest.TestCase):
                     self.assertIn("<dc:relation>https://bokang.io</dc:relation>", svg_raw)
                     self.assertIn("<dc:rights>CC BY-NC-SA 4.0</dc:rights>", svg_raw)
 
-            # 6 份视觉素材的图注紧跟对应图片/视频
-            for fig_no, name in enumerate(expected, 1):
+            # 6 份视觉素材的图注/视频说明紧跟对应图片/视频（静态图 图 1–4，视频 视频 1–2）
+            fig_no = 0
+            vid_no = 0
+            for name in expected:
                 if name.endswith(".mp4"):
+                    vid_no += 1
                     self.assertRegex(
                         page,
-                        rf'src="\./figs/so101/05/{re.escape(name)}"[^>]*>.*?</video>\n</div>\n\n图 {fig_no}　',
+                        rf'src="\./figs/so101/05/{re.escape(name)}"[^>]*>.*?</video>\n</div>\n\n视频 {vid_no}　',
                     )
                 else:
+                    fig_no += 1
                     self.assertRegex(
                         page,
                         rf"!\[[^\n\]]+\]\(\./figs/so101/05/{re.escape(name)}\)\n\n图 {fig_no}　",

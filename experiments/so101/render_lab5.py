@@ -16,6 +16,7 @@ from so101.common import RECORDINGS_DIR, _ensure_experiments_on_path
 from so101.render import (
     SVG_AUTHOR_METADATA,
     SVG_FONT_FAMILY,
+    add_pause_badge,
     compose_side_by_side_frame,
     composite_svg,
     encode_mp4,
@@ -338,12 +339,14 @@ def _capture_compare_594_video(rec_never, rec_void, out_path, width=440, height=
     left_s, left_annot = _run_stream(lines_n, is_void=False)
     right_s, _ = _run_stream(lines_v, is_void=True)
 
-    left_lbl = "不重测（never，重试 0 次）"
-    right_lbl = "作废后重测（void，重试 0 次）"
+    left_lbl = "不重测（never）"
+    right_lbl = "作废后重测（void）"
     composed = []
 
-    def add_pair(l_im, r_im, status, repeat=1):
+    def add_pair(l_im, r_im, status, repeat=1, paused=False):
         frame = compose_side_by_side_frame(l_im, r_im, left_lbl, right_lbl, status, subtitle_on_top=True)
+        if paused:
+            frame = add_pause_badge(frame)
         for _ in range(repeat):
             composed.append(frame)
 
@@ -370,8 +373,9 @@ def _capture_compare_594_video(rec_never, rec_void, out_path, width=440, height=
 
     add_pair(
         left_s["pre"][-1][1], right_s["pre"][-1][1],
-        "定格：第 8 步分叉（3.75 s），左沿用旧坐标，右见作废先重新定位绿色积木",
+        "第 8 步分叉（3.75 s）：左栏沿用旧坐标，右栏见作废先重定位绿色积木",
         repeat=22,
+        paused=True,
     )
 
     # 3. 第 8 步以后按实时物理状态动态切换字幕
@@ -380,13 +384,13 @@ def _capture_compare_594_video(rec_never, rec_void, out_path, width=440, height=
     r_post = _resample(right_s["post"], n_post)
     for (lt, lim, _, l_drop), (rt, rim, r_stack, _) in zip(l_post, r_post):
         if l_drop and r_stack:
-            st = f"放置阶段（左 {lt:4.2f} s / 右 {rt:4.2f} s）：左已松手落空，右已完成叠放并收回"
+            st = f"放置阶段（左 {lt:4.2f} s / 右 {rt:4.2f} s）：左栏已松手落空，右栏已完成叠放并收回"
         elif l_drop:
-            st = f"放置阶段（左 {lt:4.2f} s / 右 {rt:4.2f} s）：左已在旧坐标处松手落空，右按新坐标放置"
+            st = f"放置阶段（左 {lt:4.2f} s / 右 {rt:4.2f} s）：左栏已在旧坐标处松手落空，右栏按新坐标放置"
         elif r_stack:
-            st = f"放置阶段（左 {lt:4.2f} s / 右 {rt:4.2f} s）：左沿用旧坐标放置，右已叠好"
+            st = f"放置阶段（左 {lt:4.2f} s / 右 {rt:4.2f} s）：左栏沿用旧坐标放置，右栏已叠好"
         else:
-            st = f"放置阶段（左 {lt:4.2f} s / 右 {rt:4.2f} s）：左移向旧坐标，右按新坐标搬运"
+            st = f"放置阶段（左 {lt:4.2f} s / 右 {rt:4.2f} s）：左栏移向旧坐标，右栏按新坐标搬运"
         add_pair(lim, rim, st, repeat=1)
 
     # 4. 结束定格帧：仅在左栏突出白底蓝色虚线原位框（避免极小红箭叠在红积木上），并用胶囊写清含义
@@ -410,8 +414,9 @@ def _capture_compare_594_video(rec_never, rec_void, out_path, width=440, height=
 
     add_pair(
         left_end, right_s["post"][-1][1],
-        "定格：回放结束，左沿用旧坐标松手落空（偏 17.5 mm），右按新坐标一次叠好",
+        "回放结束：左栏沿用旧坐标松手落空（偏 17.5 mm），右栏一次叠好",
         repeat=24,
+        paused=True,
     )
     return encode_mp4(composed, out_path, fps=14, crf=26)
 
@@ -698,12 +703,14 @@ def _capture_carry_seed4_video(rec_plain, rec_exp, out_path, width=440, height=3
     left_s, left_annot = _run_stream(lines_p, max_call_id=19, record_annot=True)
     right_s, _ = _run_stream(lines_e, max_call_id=None, record_annot=False)
 
-    left_lbl = "无经验（截选前 19 次调用）"
-    right_lbl = "经审核的经验（共 18 次调用）"
+    left_lbl = "无经验（前 19 次）"
+    right_lbl = "经审核的经验（18 次）"
     composed = []
 
-    def add_pair(l_im, r_im, status, repeat=1):
+    def add_pair(l_im, r_im, status, repeat=1, paused=False):
         frame = compose_side_by_side_frame(l_im, r_im, left_lbl, right_lbl, status, subtitle_on_top=True)
+        if paused:
+            frame = add_pause_badge(frame)
         for _ in range(repeat):
             composed.append(frame)
 
@@ -726,8 +733,9 @@ def _capture_carry_seed4_video(rec_plain, rec_exp, out_path, width=440, height=3
 
     add_pair(
         left_s["pick"][-1][1], right_s["pick"][-1][1],
-        "定格：第 6 步夹住后（3.77 s），下一步分叉：左斜着搬运，右先竖直抬高",
+        "第 6 步夹住后（3.77 s）分叉：左栏斜着搬运，右栏先竖直抬高",
         repeat=22,
+        paused=True,
     )
 
     # 3. 搬运与放置阶段（按实时物理状态切换字幕）
@@ -736,13 +744,13 @@ def _capture_carry_seed4_video(rec_plain, rec_exp, out_path, width=440, height=3
     r_af = _resample(right_s["after"], n_after)
     for (lt, lim, l_disp, _, _), (rt, rim, _, r_stack, r_ret) in zip(l_af, r_af):
         if r_ret and l_disp > 10.0:
-            st = f"搬运对照（左 {lt:4.2f} s / 右 {rt:4.2f} s）：左在旧坐标反复落空，右已叠好并收回"
+            st = f"搬运对照（左 {lt:4.2f} s / 右 {rt:4.2f} s）：左栏在旧坐标反复落空，右栏已叠好并收回"
         elif r_stack and l_disp > 10.0:
-            st = f"搬运对照（左 {lt:4.2f} s / 右 {rt:4.2f} s）：左在旧坐标反复落空，右已松手叠好"
+            st = f"搬运对照（左 {lt:4.2f} s / 右 {rt:4.2f} s）：左栏在旧坐标反复落空，右栏已松手叠好"
         elif l_disp > 10.0:
-            st = f"搬运对照（左 {lt:4.2f} s / 右 {rt:4.2f} s）：左已撞开绿色积木 {l_disp:.1f} mm，右先抬高再平移"
+            st = f"搬运对照（左 {lt:4.2f} s / 右 {rt:4.2f} s）：左栏已撞开绿色积木 {l_disp:.1f} mm，右栏先抬高再平移"
         else:
-            st = f"搬运对照（左 {lt:4.2f} s / 右 {rt:4.2f} s）：左斜着搬运，右先竖直抬高到 60 mm"
+            st = f"搬运对照（左 {lt:4.2f} s / 右 {rt:4.2f} s）：左栏斜着搬运，右栏先竖直抬高到 60 mm"
         add_pair(lim, rim, st, repeat=1)
 
     # 4. 结束定格帧：宽白描边蓝色原位框 + 高对比青色粗白边 35.0 mm 位移箭头 + 清晰胶囊说明
@@ -778,8 +786,9 @@ def _capture_carry_seed4_video(rec_plain, rec_exp, out_path, width=440, height=3
 
     add_pair(
         left_end, right_s["after"][-1][1],
-        "定格：回放结束，左撞开绿色积木 35.0 mm 并反复落空，右一次叠好",
+        "回放结束：左栏撞开绿色积木 35.0 mm 并反复落空，右栏一次叠好",
         repeat=24,
+        paused=True,
     )
     return encode_mp4(composed, out_path, fps=14, crf=26)
 

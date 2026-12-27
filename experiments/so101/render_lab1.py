@@ -16,6 +16,7 @@ from so101.common import RECORDINGS_DIR, _ensure_experiments_on_path
 from so101.render import (
     SVG_AUTHOR_METADATA,
     SVG_FONT_FAMILY,
+    add_pause_badge,
     compose_single_frame,
     composite_svg,
     encode_mp4,
@@ -59,17 +60,19 @@ def _capture_lab1_seed51_video(record_path, out_path, width=760, height=480, sam
         10: "第 10 步  收回机械臂",
     }
     pause_captions = {
-        3: ("定格：第 3 步结束（3.83 s）", "停在 19.2 mm，三维位置误差 9.0 mm，活动夹指压住绿色积木"),
-        4: ("定格：第 4 步结束（4.43 s）", "开口宽度 33.0 mm 正常，合拢时把绿色积木带偏 20.8 mm"),
-        8: ("定格：第 8 步结束（7.24 s）", "在旧坐标处松手，下方已空，红色积木滑落到桌垫上"),
+        3: ("第 3 步结束（3.83 s）", "停在 19.2 mm，三维位置误差 9.0 mm，活动夹指压住绿色积木"),
+        4: ("第 4 步结束（4.43 s）", "开口宽度 33.0 mm 正常，合拢时把绿色积木带偏 20.8 mm"),
+        8: ("第 8 步结束（7.24 s）", "在旧坐标处松手，下方已空，红色积木滑落到桌垫上"),
     }
 
     frames = []
     state = {"steps": 0, "idx": 0}
     with mujoco.Renderer(world.model, height, width) as renderer:
-        def snap(header, footer, repeat=1):
+        def snap(header, footer, repeat=1, paused=False):
             renderer.update_scene(world.data, camera=cam, scene_option=opt)
             frame = compose_single_frame(Image.fromarray(renderer.render()), header, footer)
+            if paused:
+                frame = add_pause_badge(frame)
             for _ in range(repeat):
                 frames.append(frame)
 
@@ -94,12 +97,13 @@ def _capture_lab1_seed51_video(record_path, out_path, width=760, height=480, sam
             getattr(robot, line["name"])(*line["arguments"])
             if action_idx in pause_captions:
                 h_txt, f_txt = pause_captions[action_idx]
-                snap(h_txt, f_txt, repeat=22)
+                snap(h_txt, f_txt, repeat=22, paused=True)
 
         snap(
-            f"定格：回放结束  |  {robot.now():4.2f} s",
+            f"回放结束  |  {robot.now():4.2f} s",
             "10 个动作全部执行完毕，红色积木停在绿色积木旁的桌垫上",
             repeat=16,
+            paused=True,
         )
 
     return encode_mp4(frames, out_path, fps=14, crf=25)

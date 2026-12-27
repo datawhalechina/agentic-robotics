@@ -50,7 +50,7 @@ s1.until(6)
 ```
 
 <div style="width:min(100%,760px);margin:0 auto">
-<video controls playsinline preload="metadata" style="display:block;width:100%;height:auto;background:#202529;border-radius:8px" src="./figs/so101/06/belt1_single_miss.mp4" aria-label="在传送带布局 1 中沿用单层做法、在 1 秒延迟下闭合抓空的动作回放">如果无法播放回放，请查看上方执行记录。</video>
+<video controls playsinline preload="metadata" style="display:block;width:100%;height:auto;background:#202529;border-radius:8px" src="./figs/so101/06/belt1_single_miss.mp4" aria-label="在传送带布局 1 中沿用单层做法、在 1 秒延迟下闭合抓空的动作回放">如果无法播放视频，请查看上方执行记录。</video>
 </div>
 
 视频 1　传送带布局 1 中沿用单层做法的动作回放。在等待决策和机械臂移动的这段时间里，红色积木沿传送带不断前进，画面在夹爪按旧坐标闭合抓空时定格。
@@ -80,7 +80,7 @@ lab6.compare_belt1()
 ```
 
 <div style="width:min(100%,760px);margin:0 auto">
-<video controls playsinline preload="metadata" style="display:block;width:100%;height:auto;background:#202529;border-radius:8px" src="./figs/so101/06/belt1_chase.mp4" aria-label="传送带布局 1 单层抓空与 50 Hz 下层追踪抓起后由上层完成叠放的双栏动作回放">如果无法播放回放，请查看上方执行记录。</video>
+<video controls playsinline preload="metadata" style="display:block;width:100%;height:auto;background:#202529;border-radius:8px" src="./figs/so101/06/belt1_chase.mp4" aria-label="传送带布局 1 单层抓空与 50 Hz 下层追踪抓起后由上层完成叠放的双栏动作回放">如果无法播放视频，请查看上方执行记录。</video>
 </div>
 
 视频 2　传送带布局 1 在 1 秒决策延迟下的双栏动作回放。两栏在右栏高频下层抓起红色积木时短暂定格，随后对比结果：左栏夹爪在旧坐标处闭合抓空，右栏机械臂顺利完成叠放并收回。
@@ -223,7 +223,7 @@ lab6.replay_belt3()
 ```
 
 <div style="width:min(100%,760px);margin:0 auto">
-<video controls playsinline preload="metadata" style="display:block;width:100%;height:auto;background:#202529;border-radius:8px" src="./figs/so101/06/belt3_llm_replay.mp4" aria-label="传送带布局 3 完整系统离线回放大模型决策的动作回放">如果无法播放回放，请查看上方执行记录。</video>
+<video controls playsinline preload="metadata" style="display:block;width:100%;height:auto;background:#202529;border-radius:8px" src="./figs/so101/06/belt3_llm_replay.mp4" aria-label="传送带布局 3 完整系统离线回放大模型决策的动作回放">如果无法播放视频，请查看上方执行记录。</video>
 </div>
 
 视频 3　传送带布局 3 大模型决策的动作回放。画面在下层抓起红色积木时短暂停顿，随后由大模型逐次调用移动和开合工具把红色积木放到绿色积木上，结尾定格时，结束前确认已通过且机械臂完全静止。

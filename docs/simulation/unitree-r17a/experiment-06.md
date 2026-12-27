@@ -13,7 +13,7 @@
 先看起始场景。
 
 ```python
-import lab6
+from labs import lab6
 
 lab6.scene()
 ```

@@ -55,6 +55,14 @@
 
 有关可用模型、用量和请求限制的说明，请参阅 [AMD Token Factory 官方文档](https://amd-aim.github.io/radeon-cloud-docs/guides/token-factory/)。
 
+## 在 Notebook 中试跑
+
+保存上面的 `.env` 和 `providers.json` 后，回到对应任务的选做单元就能在线调用大模型，不会覆盖主线的预录重放结果：
+
+- **Task03（[task03.ipynb](./task03.ipynb)）**：把文末选做单元顶部的 `RUN_LIVE_MODEL = False` 改为 `True` 后运行，程序会让模型在种子 2 上跑一轮叠积木，并打印调用次数和独立评分。
+- **Task04–Task06**：打开各篇文末的选做单元，取消带 `model` 参数那几行前的注释后运行。
+- 如果改跑新版随章教程 `experiments/so101/03..07.ipynb`，同一套配置文件同样适用。
+
 ## 常见问题
 
 ### 程序提示“没有密钥，环境变量 AMD_RC_API_KEY 是空的”

@@ -15,7 +15,7 @@
 先看看松爪后可能出现的两种状态。
 
 ```python
-import lab4
+from labs import lab4
 
 lab4.scene()
 ```

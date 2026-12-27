@@ -25,7 +25,7 @@ def verified_file(path, url, expected, download):
         with urlopen(url, timeout=45) as response:
             data = response.read()
     else:
-        raise FileNotFoundError(f"缺少 {name}，请先运行 python assets.py")
+        raise FileNotFoundError(f"缺少 {name}，请先运行 python experiments/r17a/sim/assets.py")
     if hashlib.sha256(data).hexdigest() != expected:
         raise ValueError(f"{name} 与固定版本不符，请检查文件来源。")
     if not path.exists():

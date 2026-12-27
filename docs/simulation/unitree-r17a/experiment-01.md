@@ -25,7 +25,7 @@
 下面的代码会先做 A 组实验，再做 B 组实验，并输出两次放笔的动作反馈。
 
 ```python
-import lab1
+from labs import lab1
 
 run = lab1.run()
 ```

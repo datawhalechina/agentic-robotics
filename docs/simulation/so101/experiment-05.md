@@ -17,7 +17,7 @@
 先把本实验引入的三种记忆区分清楚（见[第 5 章 5.1](../../theory/chapter-05.md#sec-5-1) 和 [5.2 节](../../theory/chapter-05.md#sec-5-2)）。下面看一眼状态、历史和经验各自保存什么、用在什么环节。
 
 ```python
-import lab5
+from labs import lab5
 lab5.memory_overview()
 ```
 

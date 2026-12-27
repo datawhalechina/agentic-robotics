@@ -1,5 +1,5 @@
 <div align="center">
-  <img src="docs/public/banner.webp" width="100%" alt="机器人智能体：原理、仿真与实战" />
+  <img src="assets/banner.webp" width="100%" alt="机器人智能体：原理、仿真与实战" />
 </div>
 
 <h1 align="center">机器人智能体</h1>

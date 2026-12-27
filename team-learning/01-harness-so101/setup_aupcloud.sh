@@ -64,12 +64,15 @@ else
   fi
 fi
 
-# 2. 安装仿真实验 Python 依赖
+# 2. 安装仿真实验 Python 依赖与课程 harness 包
 if "$ENV_DIR/bin/python" -c "import mujoco, numpy, PIL" >/dev/null 2>&1; then
   echo "[2/4] 仿真依赖（mujoco / numpy / pillow）已安装，跳过。"
 else
   echo "[2/4] 正在安装仿真依赖（首次约需 1 分钟）……"
   "$ENV_DIR/bin/pip" install --no-input --progress-bar off -r "$REPO_ROOT/experiments/requirements.txt"
+fi
+if ! "$ENV_DIR/bin/python" -c "import harness" >/dev/null 2>&1; then
+  "$ENV_DIR/bin/pip" install --no-input --progress-bar off --no-deps -e "$REPO_ROOT"
 fi
 
 # 3. 下载 SO-101 机械臂仿真模型（脚本内置校验，已下载的文件会自动跳过）
@@ -112,5 +115,5 @@ echo "环境准备完成！"
 echo "下一步："
 echo "  1. 刷新一次浏览器页面（若弹出「离开此网站」，直接点「离开」）"
 echo "  2. 点击页面右上角的内核名称，切换为「$KERNEL_DISPLAY」"
-echo "  3. 回到 00_setup.ipynb 重新运行本页单元格"
+echo "  3. 回到 00_setup.ipynb，先重新运行第一个代码单元，看到“环境已就绪”后再依次运行其余单元"
 echo "============================================================"

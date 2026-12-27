@@ -17,7 +17,7 @@
 先看清分层系统里慢速上层与高频下层各自承担什么职责（见[第 6 章 6.1 节](../../theory/chapter-06.md#sec-6-1)）。
 
 ```python
-import lab6
+from labs import lab6
 lab6.layer_overview()
 ```
 

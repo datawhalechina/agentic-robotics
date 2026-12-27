@@ -87,7 +87,7 @@ R1-7A 最靠近夹爪的关节叫 J7。按首页图 1 的抓法，J7 的转轴�
 <details>
 <summary>原子技能和运动控制的代码</summary>
 
-在 `experiments/r17a/` 下，实验 1 和实验 2 由 `controller.py` 中的 `lesson` 组织执行，实验 3 到实验 7 分别由 `orchestration.py`、`monitor.py`、`memory.py`、`layered.py` 和 `skills_run.py` 组织执行。对照用的固定代码分别写在 `sorting.py`、`orchestration.py` 与 `layered.py` 中。拍摄笔盒的程序从 `measure.py` 中的 `scan_box` 开始。
+在 `experiments/r17a/labs/core/` 下，实验 1 和实验 2 由 `controller.py` 中的 `lesson` 组织执行，实验 3 到实验 7 分别由 `orchestration.py`、`monitor.py`、`memory.py`、`layered.py` 和 `skills_run.py` 组织执行。对照用的固定代码分别写在 `sorting.py`、`orchestration.py` 与 `layered.py` 中。拍摄笔盒的程序从 `measure.py` 中的 `scan_box` 开始。
 
 下表中的文件都在 `experiments/r17a/sim/penlab/` 下。逆运动学的计算见 `experiments/r17a/sim/arm.py` 中的 `solve`。
 
@@ -111,7 +111,7 @@ R1-7A 最靠近夹爪的关节叫 J7。按首页图 1 的抓法，J7 的转轴�
 
 笔盒里有 24 个放笔的位置。知道笔盒的位置、朝向和相邻空位的中心距，控制程序就能算出这 24 个位置的中心。要找出哪些位置还空着，视觉程序还需要知道笔放好后笔帽顶面离桌面多高。有了这个高度，就能推算出照片中应该在哪里看到笔帽，再逐一检查。
 
-程序从 `experiments/r17a/calibration.json` 读取默认参数。这些数值只在仿真工作台上验证过。改动文件里的坐标不会挪动仿真中的笔盒，也不会改变评分标准。
+程序从 `experiments/r17a/labs/core/calibration.json` 读取默认参数。这些数值只在仿真工作台上验证过。改动文件里的坐标不会挪动仿真中的笔盒，也不会改变评分标准。
 
 | 参数与字段名 | 默认值 |
 |---|---|
@@ -150,7 +150,7 @@ lab=experiments/r17a
 mkdir -p "$lab/out"
 work=$(mktemp -d "$lab/out/box-XXXXXX")
 config="$work/measured.json"
-python -B "$lab/measure.py" empty --out "$work/photos" --save "$config"
+python -B "$lab/labs/core/measure.py" empty --out "$work/photos" --save "$config"
 ```
 
 在终端里查看 `reason`。如果是 `ok`，打开 `saved` 指向的新文件。程序把测量结果 `center_mm` 和 `yaw_deg` 分别写入 `box_center_mm` 和 `box_yaw_deg`，其余三项沿用默认值。打开 `folder` 指向的目录，可以看到照片和测量报告 `measurement.json`。
@@ -172,7 +172,7 @@ lab=experiments/r17a
 mkdir -p "$lab/out"
 work=$(mktemp -d "$lab/out/box-XXXXXX")
 config="$work/manual.json"
-cp "$lab/calibration.json" "$config"
+cp "$lab/labs/core/calibration.json" "$config"
 echo "$config"
 ```
 

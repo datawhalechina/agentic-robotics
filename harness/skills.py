@@ -18,7 +18,7 @@ from harness.gate import check
 from harness.loop import execute, verified
 from harness.tool import Tool
 
-LIBRARY = Path(__file__).resolve().parents[1] / "experiments" / "so101" / "sim" / "skills"   # 共用的技能库
+LIBRARY = Path(__file__).resolve().parents[1] / "experiments" / "so101" / "skills"   # 共用的技能库
 STATUS = {"verified": "已验证", "trial": "试用", "retired": "停用"}
 
 

@@ -17,7 +17,7 @@
 先看看为 SO-101 封装好的五个工具（定义在 `experiments/so101/sim/robots/so101/tools.py`）。每个工具的名称、用途、参数规格和执行函数都打包在同一份定义里。程序既可以据此自动生成给调用方阅读的说明文字（在 Notebook 中运行 `lab2.show_tools()` 可查看完整说明），也能按名称查表执行。
 
 ```python
-import lab2
+from labs import lab2
 lab2.tools()
 ```
 

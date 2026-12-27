@@ -27,7 +27,7 @@
 先运行两组仿真，看看任务描述后面的反馈有什么不同。
 
 ```python
-import lab2
+from labs import lab2
 
 run = lab2.run()
 ```

@@ -8,7 +8,7 @@ import tempfile
 
 HERE = Path(__file__).resolve().parent
 SIM = HERE / "sim"
-sys.path[:0] = [str(SIM/"penlab"), str(SIM), str(HERE.parent), str(HERE.parents[1])]
+sys.path[:0] = [str(HERE/"labs"), str(HERE/"labs"/"core"), str(SIM/"penlab"), str(SIM), str(HERE.parent), str(HERE.parents[1])]
 from cases import CASES, YAW_OFFSETS_DEG, display_instruction, run_case
 from parameters import DEFAULT, load_config
 
@@ -49,7 +49,8 @@ def main():
     lab.add_argument("--fast", action="store_true", help="跳过录制的等待时间，仍执行仿真")
     lab.add_argument("--out", type=Path, help="另存到新目录")
     lab4 = commands.add_parser("lab4", help="实验 4 监控与恢复，离线回放大模型决策并运行仿真")
-    lab4.add_argument("task", nargs="?", choices=("high", "normal", "frozen", "timeout", "vision", "look_only", "summary"))
+    lab4.add_argument("task", nargs="?", choices=("high", "normal", "frozen", "wait", "timeout",
+                                                  "look_only", "vision", "rule904", "summary"))
     lab4.add_argument("--fast", action="store_true", help="跳过录制的等待时间，仍执行仿真")
     lab4.add_argument("--out", type=Path, help="另存到新目录")
     lab5 = commands.add_parser("lab5", help="实验 5 记忆，离线回放大模型决策并运行仿真")
@@ -64,9 +65,8 @@ def main():
                                                   "sweep", "summary"))
     lab6.add_argument("--fast", action="store_true", help="跳过录制的等待时间，仍执行仿真")
     lab6.add_argument("--out", type=Path, help="另存到新目录")
-    lab7 = commands.add_parser("lab7", help="实验 7 技能与技能库，离线回放大模型写程序与技能复用并运行 500 Hz 仿真")
-    lab7.add_argument("task", nargs="?", choices=("bump", "step", "stall", "guarded", "again",
-                                                  "sandbox", "lifecycle", "programs", "summary"))
+    lab7 = commands.add_parser("lab7", help="实验 7 技能与技能库，离线回放大模型写程序、入库与复用技能")
+    lab7.add_argument("task", nargs="?", choices=("summary", "programs"))
     lab7.add_argument("--fast", action="store_true", help="跳过录制的等待时间，仍执行仿真")
     lab7.add_argument("--out", type=Path, help="另存到新目录")
     start = commands.add_parser("run", help="运行实验 1 或 2，输出目录不能已存在")
@@ -80,8 +80,10 @@ def main():
     start.add_argument("--jobs", type=int, choices=range(1, 5), default=1)
     start.add_argument("--out", type=Path)
     start.add_argument("--config", type=Path, default=DEFAULT, help="控制端标定文件")
-    for op in ("show", "score", "verify"):
-        command = commands.add_parser(op)
+    for op, desc in (("show", "查看实验 1–2 运行记录"),
+                     ("score", "对实验 1–2 运行记录独立评分"),
+                     ("verify", "核对实验 1–2 验收结论")):
+        command = commands.add_parser(op, help=desc)
         command.add_argument("root", type=Path)
         command.add_argument("--json", action="store_true")
     args = parser.parse_args()

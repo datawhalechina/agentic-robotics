@@ -31,7 +31,7 @@ EXPERIMENTS = REPO / "experiments"
 SIM_ROOT = EXPERIMENTS / "so101" / "sim"
 HARNESS_DIR = REPO / "harness"
 DOCS_SO101 = REPO / "docs" / "simulation" / "so101"
-SHARED = ["robots", "tasks", "grader", "tools", "skills"]
+SHARED = ["robots", "tasks", "grader", "tools"]
 ELLIPSIS = re.compile(r"……(?:（[^）]*）)?")
 PY_OMIT = re.compile(r"#\s*……(?:（[^）]*）)?")
 
@@ -72,6 +72,9 @@ def stage_isolated_experiments(tmp_root):
         src = SIM_ROOT / name
         if src.is_dir():
             shutil.copytree(src, iso_sim / name, ignore=_ignore_runtime)
+    skills_src = EXPERIMENTS / "so101" / "skills"
+    if skills_src.is_dir():
+        shutil.copytree(skills_src, iso_exp / "so101" / "skills", ignore=_ignore_runtime)
     for folder in sorted(p for p in SIM_ROOT.glob("[0-9][0-9]") if p.is_dir()):
         dst = iso_sim / folder.name
         shutil.copytree(folder, dst, ignore=_ignore_runtime)

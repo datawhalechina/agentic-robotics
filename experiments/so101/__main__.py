@@ -1,6 +1,6 @@
 """SO-101 仿真实验终端一键入口：python -B experiments/so101 <labN | smoke>。
 
-自动扫描同目录下的 lab1.py..lab7.py 动态注册子命令，无需手工维护章节列表。
+自动扫描 labs/ 目录下的 lab1.py..lab7.py 动态注册子命令，无需手工维护章节列表。
 """
 import argparse
 import ast
@@ -10,16 +10,16 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 EXPERIMENTS = HERE.parent
-for _p in (str(HERE / 'sim'), str(EXPERIMENTS), str(EXPERIMENTS.parent)):
+for _p in (str(HERE), str(HERE / 'sim'), str(EXPERIMENTS), str(EXPERIMENTS.parent)):
     if _p not in sys.path:
         sys.path.insert(0, _p)
 
 
 def _discover_lab_specs():
-    """静态扫描同目录 lab1.py..lab7.py 提取 CLI_HELP 与 CLI_TASKS（零导入开销）。"""
+    """静态扫描 labs/ 目录 lab1.py..lab7.py 提取 CLI_HELP 与 CLI_TASKS（零导入开销）。"""
     specs = []
     for n in range(1, 8):
-        path = HERE / f"lab{n}.py"
+        path = HERE / "labs" / f"lab{n}.py"
         if not path.is_file():
             continue
         tree = ast.parse(path.read_text(encoding="utf-8"), filename=str(path))
@@ -58,7 +58,7 @@ def main():
 
     args = parser.parse_args()
     if args.action == "smoke":
-        from so101.runner import grade, run_legacy
+        from labs.runner import grade, run_legacy
         with run_legacy("01", "run_with_record.py", ["1"]) as r:
             verdict = grade("stack", r.out_dir)
             print("种子 1 叠积木演示完成")
@@ -67,7 +67,7 @@ def main():
                 raise SystemExit(1)
         return
 
-    mod = importlib.import_module(f"so101.{args.action}")
+    mod = importlib.import_module(f"labs.{args.action}")
     mod.run_lesson(args.task)
 
 

@@ -6,5 +6,5 @@ out/
 !.env.example
 !.env.template
 __pycache__/
-so101/sim/skills/*/records/
+so101/skills/*/records/
 so101/sim/07/copy/

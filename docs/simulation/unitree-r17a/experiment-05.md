@@ -17,7 +17,7 @@
 先看看这次实验的起始桌面。
 
 ```python
-import lab5
+from labs import lab5
 
 lab5.scene()
 ```

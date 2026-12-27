@@ -1,5 +1,5 @@
 <div align="center">
-  <img src="docs/public/banner-en.webp" width="100%" alt="A robot arm holds a red block above a green one. Three notes on the wall read Execute, Evaluate, and Improve." />
+  <img src="assets/banner-en.webp" width="100%" alt="A robot arm holds a red block above a green one. Three notes on the wall read Execute, Evaluate, and Improve." />
 </div>
 
 <h1 align="center">Agentic Robotics</h1>

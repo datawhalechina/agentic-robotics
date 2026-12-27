@@ -17,7 +17,7 @@
 要把按固定顺序编写的脚本改造成能看反馈的程序，先需要一个逐轮推进的编排循环。下面先看清每一轮循环怎样流转，以及“外层循环”和“决定下一步”怎样分工。
 
 ```python
-import lab3
+from labs import lab3
 lab3.loop_overview()
 ```
 

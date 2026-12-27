@@ -96,9 +96,9 @@ python -B experiments/so101 lab1
 | 路径 | 说明 |
 |---|---|
 | [`harness/`](https://github.com/datawhalechina/agentic-robotics/tree/main/harness) | 跨机器人共用的完整版 Harness 框架库（门控、编排、监控、状态、下层与技能库，经 `pyproject.toml` 安装后随处可 `import harness`） |
-| [`experiments/so101/`](https://github.com/datawhalechina/agentic-robotics/tree/main/experiments/so101) | SO-101 交互式 Notebook（`01.ipynb`–`07.ipynb`）、各章运行模块（`lab1.py`–`lab7.py`）、可视化脚本与单测 |
-| [`experiments/so101/sim/`](https://github.com/datawhalechina/agentic-robotics/tree/main/experiments/so101/sim) | SO-101 仿真底座与各章精简脚本（`01/`–`07/`、`robots/so101/`、`tasks/`、`grader/`、`skills/`、`tools/`、`run.py`，由 `so101/` 在临时目录隔离调用） |
-| [`experiments/r17a/`](https://github.com/datawhalechina/agentic-robotics/tree/main/experiments/r17a) | R1-7A 交互式 Notebook 与仿真场景（`sim/`） |
+| [`experiments/so101/`](https://github.com/datawhalechina/agentic-robotics/tree/main/experiments/so101) | SO-101 交互式 Notebook（`01.ipynb`–`07.ipynb`）及对称子目录：`labs/`、`sim/`、`recordings/`、`skills/`、`tests/` |
+| [`experiments/so101/sim/`](https://github.com/datawhalechina/agentic-robotics/tree/main/experiments/so101/sim) | SO-101 仿真底座与各章精简脚本（`01/`–`07/`、`robots/so101/`、`tasks/`、`grader/`、`tools/`、`run.py`、`rendering/`，由 `labs/runner.py` 在临时目录隔离调用） |
+| [`experiments/r17a/`](https://github.com/datawhalechina/agentic-robotics/tree/main/experiments/r17a) | R1-7A 交互式 Notebook（`01.ipynb`–`07.ipynb`）及同名子目录（`labs/`、`sim/`、`recordings/`、`skills/`、`tests/`） |
 | `experiments/models/` | 本地下载的机械臂模型文件（两套仿真共用，不进入仓库） |
 | [`scripts/`](https://github.com/datawhalechina/agentic-robotics/tree/main/scripts) | Notebook 导出器、一致性校验与媒体体积检查脚本 |
 

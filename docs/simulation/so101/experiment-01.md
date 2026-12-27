@@ -14,7 +14,7 @@
 
 
 ```python
-import lab1
+from labs import lab1
 lab1.scene()
 ```
 

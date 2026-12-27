@@ -11,7 +11,7 @@
 先看看桌面和笔盒的起始布局。
 
 ```python
-import lab3
+from labs import lab3
 
 lab3.scene()
 ```

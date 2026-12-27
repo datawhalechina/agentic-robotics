@@ -7,7 +7,7 @@
 
 检查四项：
 1. export_so101.py N --check：Notebook、导出 Markdown 与 docs/simulation/so101/figs/experiment-0N/ 逐字节一致。
-2. 单元测试：scripts/test_export_so101.py 与各章 experiments/so101/test_labN.py。
+2. 单元测试：scripts/test_export_so101.py 与各章 experiments/so101/tests/test_labN.py。
 3. 媒体体积：check_media.py 校验全部教程图片/视频不超过 1 MB。
 4. 组队学习配图完好：若仓库含 team-learning/01-harness-so101/figs/，核对 18 张独立配图完整存在。
 """
@@ -102,7 +102,7 @@ def main():
     _run([py, "-m", "unittest", str(DEV_DIR / "test_export_so101.py")], "test_export_so101", problems)
     if not args.skip_tests:
         for lab_id in targets:
-            test_file = SO101_DIR / f"test_lab{lab_id}.py"
+            test_file = SO101_DIR / "tests" / f"test_lab{lab_id}.py"
             if not test_file.is_file():
                 problems.append(f"test_lab{lab_id}: 缺少单测文件 {test_file.relative_to(REPO)}")
                 continue

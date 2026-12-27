@@ -781,25 +781,6 @@ def live_demo(seed=SEED_BELT_3):
     return None
 
 
-def build_assets():
-    """在独立临时目录中实跑实验 6 案例，生成 recordings/lab6/ 全部 7 份视觉素材。"""
-    from sim.rendering.render_lab6 import render_lab6_assets
-
-    cancel_samples, _cancel_end = _trace_cancel_belt3()
-    with run_legacy("06", "run.py", [str(SEED_BELT_1), "--task", "belt", "--no-lower", "--no-limits", "--latency", "1"]) as r_b1_nolim, \
-         run_legacy("06", "run.py", [str(SEED_BELT_1), "--task", "belt", "--latency", "1"]) as r_b1_low, \
-         run_legacy("06", "run.py", [str(SEED_BELT_3), "--task", "belt", "--latency", "1", "--limit", "1.5"]) as r_b3_lim, \
-         run_common(["--robot", "so101", "--task", "belt", "--record", str(REC_BELT3)]) as r_b3_llm:
-        return render_lab6_assets(
-            out_dir=ASSETS_DIR,
-            rec_belt1_single=r_b1_nolim.record_path,
-            rec_belt1_lower=r_b1_low.record_path,
-            rec_belt3_limit=r_b3_lim.record_path,
-            rec_belt3_llm=r_b3_llm.record_path,
-            cancel_samples=cancel_samples,
-        )
-
-
 CLI_HELP = "实验 6 分层系统（离线全主线或指定选做）"
 CLI_TASKS = ("touch", "speed", "clocks", "live")
 
@@ -833,9 +814,4 @@ def run_lesson(task_name=None):
         return clocks_demo()
     if task_name == "live":
         return live_demo()
-    if task_name == "assets":
-        generated = build_assets()
-        for k, p in generated.items():
-            print(f"生成 {k} ({p.stat().st_size:,} 字节)")
-        return None
     raise ValueError(f"未知的 lab6 子任务：{task_name!r}")

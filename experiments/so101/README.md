@@ -24,5 +24,5 @@ python -m jupyterlab
 - `labs/`：面向 Notebook 与终端入口（`python -B experiments/so101`）的各章运行接口（`lab1.py`–`lab7.py`）以及共享排版与隔离执行器（`common.py`、`runner.py`）。
 - `recordings/`：各章教学静态图、回放视频以及实验 7 技能入库归档验证记录。
 - `skills/`：实验 7 的技能包基线（`place-block/`、`stack-blocks/` 等）。
-- `sim/`：SO-101 底层 MuJoCo 仿真、各章精简脚本（`01/`–`07/`、`robots/so101/`、`tasks/`、`grader/`、`tools/`、`run.py`）以及教学素材渲染脚本（`rendering/`）。
+- `sim/`：SO-101 底层 MuJoCo 仿真与各章精简脚本（`01/`–`07/`、`robots/so101/`、`tasks/`、`grader/`、`tools/`、`run.py`），由 `labs/runner.py` 在临时目录中隔离调用。
 - `tests/`：自动化回归单测（`test_lab1.py`–`test_lab7.py`）。

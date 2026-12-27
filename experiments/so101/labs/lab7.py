@@ -587,13 +587,6 @@ def live_demo(seed=SEED_LLM_8):
     return None
 
 
-def build_assets():
-    """在独立临时目录中实跑实验 7 案例，生成 recordings/lab7/ 全部 6 份视觉素材。"""
-    from sim.rendering.render_lab7 import render_lab7_assets
-
-    return render_lab7_assets(out_dir=ASSETS_DIR)
-
-
 CLI_HELP = "实验 7 技能与技能库（离线全主线或指定选做）"
 CLI_TASKS = ("catalog", "rule", "check-full", "live")
 
@@ -618,9 +611,4 @@ def run_lesson(task_name=None):
         return check_full_demo()
     if task_name == "live":
         return live_demo()
-    if task_name == "assets":
-        built = build_assets()
-        for path in built:
-            print(f"已生成 {Path(path).name} ({Path(path).stat().st_size / 1024:.1f} KB)")
-        return None
     raise ValueError(f"未知的实验 7 子命令：{task_name!r}")

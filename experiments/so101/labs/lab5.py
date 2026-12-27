@@ -697,26 +697,6 @@ def live_demo(seed=SEED_4):
     return None
 
 
-def build_assets():
-    """在独立临时目录中实跑实验 5 案例，生成 recordings/lab5/ 全部 6 份视觉素材。"""
-    from sim.rendering.render_lab5 import render_lab5_assets
-
-    with run_legacy("05", "run.py", ["594", "--relocate", "never", "--retries", "0"]) as r_n, \
-         run_legacy("05", "run.py", ["594", "--relocate", "void", "--retries", "0"]) as r_v, \
-         run_legacy("05", "run.py", ["3", "replay", "--record", "../04/recorded/seed-3.jsonl"]) as r_3, \
-         run_legacy("05", "run.py", ["4", "replay"]) as r_4p, \
-         run_legacy("05", "run.py", ["4", "replay", "--record", "recorded/seed-4-exp.jsonl"]) as r_4e:
-        return render_lab5_assets(
-            out_dir=ASSETS_DIR,
-            rec_594_never=r_n.record_path,
-            rec_594_void=r_v.record_path,
-            rec_seed3=r_3.record_path,
-            rec_seed4_plain=r_4p.record_path,
-            rec_seed4_exp=r_4e.record_path,
-            show_input_counts=_seed4_input_stats(),
-        )
-
-
 CLI_HELP = "实验 5 记忆（离线全主线或指定选做）"
 CLI_TASKS = ("hidden", "near", "input", "extract", "live")
 
@@ -751,9 +731,4 @@ def run_lesson(task_name=None):
         return preview_extract()
     if task_name == "live":
         return live_demo()
-    if task_name == "assets":
-        generated = build_assets()
-        for k, p in generated.items():
-            print(f"生成 {k} ({p.stat().st_size:,} 字节)")
-        return None
     raise ValueError(f"未知的 lab5 子任务：{task_name!r}")

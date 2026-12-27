@@ -430,20 +430,6 @@ def before_release(seed=1):
     return None
 
 
-def build_assets():
-    """在隔离临时目录实跑实验 1 案例，生成 recordings/lab1/ 全部 5 份视觉素材。"""
-    from sim.rendering.render_lab1 import render_lab1_assets
-
-    with run_legacy("01", "run_with_record.py", ["1"]) as r1, \
-         run_legacy("01", "run_with_record.py", ["51"]) as r51:
-        return render_lab1_assets(
-            out_dir=ASSETS_DIR,
-            state_seed1=r1.final_state_path,
-            state_seed51=r51.final_state_path,
-            rec_seed51=r51.record_path,
-        )
-
-
 CLI_HELP = "实验 1 评分器与执行记录（全主线或指定选做）"
 CLI_TASKS = ("more", "hold")
 
@@ -462,9 +448,4 @@ def run_lesson(task_name=None):
         return more_failures_demo()
     if task_name == "hold":
         return before_release(1)
-    if task_name == "assets":
-        generated = build_assets()
-        for k, p in generated.items():
-            print(f"生成 {k} ({p.stat().st_size:,} 字节)")
-        return None
     raise ValueError(f"未知的 lab1 子任务：{task_name!r}")

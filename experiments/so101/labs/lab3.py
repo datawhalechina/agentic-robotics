@@ -122,10 +122,113 @@ def _seed2_char_summary():
     return _INPUT_CHAR_CACHE
 
 
+def trace_seed2_carry_profile(record_path):
+    """逐仿真步重放种子 2 录制记录，采集第 7 步搬运时红色积木底面高度与柱面路径指标。"""
+    _ensure_experiments_on_path()
+    import numpy as np
+    from harness.tool import call as tool_call
+    from robots import so101
+    from robots.so101.tools import tools as so101_tools
+    from tasks import stack
+
+    lines = [json.loads(t) for t in Path(record_path).read_text(encoding="utf-8").splitlines() if t.strip()]
+    seed = lines[0]["seed"]
+    world = stack.World(seed)
+    rob = so101.connect(world)
+    tools = so101_tools(rob)
+    g0 = world.block("green")
+    gx0, gy0 = g0.x, g0.y
+    r_id = world.model.body("red_block").id
+    g_id = world.model.body("green_block").id
+    half = stack.HALF
+    corners = np.array([[sx * half, sy * half, sz * half] for sx in (-1, 1) for sy in (-1, 1) for sz in (-1, 1)])
+
+    samples = []
+    state = {"rec": False, "first_contact": None, "at_edge": None}
+    gp_start = None
+    call7_args = None
+
+    def after_step():
+        if not state["rec"]:
+            return
+        pos = world.data.xpos[r_id]
+        rot = world.data.xmat[r_id].reshape(3, 3)
+        wc = pos + corners @ rot.T
+        min_z = float(wc[:, 2].min()) * 1000.0
+        dist_xy = math.hypot(pos[0] - gx0, pos[1] - gy0) * 1000.0
+        gp = rob.observe()["gripper_position"]
+        hit = False
+        for ci in range(world.data.ncon):
+            c = world.data.contact[ci]
+            b1, b2 = int(world.model.geom_bodyid[c.geom1]), int(world.model.geom_bodyid[c.geom2])
+            if {b1, b2} == {r_id, g_id}:
+                hit = True
+                if state["first_contact"] is None:
+                    state["first_contact"] = {
+                        "time": round(rob.now(), 2),
+                        "dist_mm": round(dist_xy, 1),
+                        "red_bottom_mm": round(min_z, 1),
+                        "gripper_z_mm": round(gp[2] * 1000.0, 1),
+                    }
+                break
+        if state["at_edge"] is None and dist_xy <= 39.2:
+            state["at_edge"] = {
+                "time": round(rob.now(), 2),
+                "dist_mm": round(dist_xy, 1),
+                "red_bottom_mm": round(min_z, 1),
+                "gripper_z_mm": round(gp[2] * 1000.0, 1),
+            }
+        samples.append({
+            "time": round(rob.now(), 3),
+            "dist_mm": round(dist_xy, 2),
+            "red_bottom_mm": round(min_z, 2),
+            "gripper_x_mm": round(gp[0] * 1000.0, 2),
+            "gripper_y_mm": round(gp[1] * 1000.0, 2),
+            "gripper_z_mm": round(gp[2] * 1000.0, 2),
+            "hit": hit,
+        })
+
+    rob.after_step = after_step
+    for row in lines[1:]:
+        if row.get("type") == "tool_call" and row.get("result", {}).get("accepted"):
+            if row.get("id") == 7:
+                gp_start = rob.observe()["gripper_position"]
+                call7_args = dict(row["arguments"])
+                state["rec"] = True
+                tool_call(tools, row["name"], row["arguments"])
+                state["rec"] = False
+                break
+            tool_call(tools, row["name"], row["arguments"])
+    rob.after_step = None
+
+    g_end = world.block("green")
+    g_shift = math.dist((gx0, gy0), (g_end.x, g_end.y)) * 1000.0
+    r0_cyl = math.hypot(gp_start[0], gp_start[1])
+    r1_cyl = math.hypot(call7_args["x"], call7_args["y"])
+    a0_cyl = math.atan2(gp_start[1], gp_start[0])
+    a1_cyl = math.atan2(call7_args["y"], call7_args["x"])
+    cyl_mid = (0.5 * (r0_cyl + r1_cyl) * math.cos(0.5 * (a0_cyl + a1_cyl)),
+               0.5 * (r0_cyl + r1_cyl) * math.sin(0.5 * (a0_cyl + a1_cyl)))
+    lin_mid = (0.5 * (gp_start[0] + call7_args["x"]), 0.5 * (gp_start[1] + call7_args["y"]))
+    lateral_bow_mm = math.dist(cyl_mid, lin_mid) * 1000.0
+
+    edge_ref = state["first_contact"] or state["at_edge"]
+    return {
+        "target_z_mm": round(call7_args["z"] * 1000.0, 1),
+        "start_xy_mm": (round(gp_start[0] * 1000.0, 2), round(gp_start[1] * 1000.0, 2)),
+        "end_xy_mm": (round(call7_args["x"] * 1000.0, 2), round(call7_args["y"] * 1000.0, 2)),
+        "green_xy_mm": (round(gx0 * 1000.0, 2), round(gy0 * 1000.0, 2)),
+        "edge": edge_ref,
+        "first_contact": state["first_contact"],
+        "green_shift_mm": round(g_shift, 1),
+        "lateral_bow_mm": round(lateral_bow_mm, 1),
+        "samples": samples,
+    }
+
+
 def _carry_profiles():
     global _CARRY_PROFILE_CACHE
     if _CARRY_PROFILE_CACHE is None:
-        from sim.rendering.render_lab3 import trace_seed2_carry_profile
         _CARRY_PROFILE_CACHE = (
             trace_seed2_carry_profile(REC_SEED2),
             trace_seed2_carry_profile(REC_SEED2_AGAIN),
@@ -720,19 +823,6 @@ def live_demo(seed=2):
     return None
 
 
-def build_assets():
-    """在独立临时目录中实跑实验 3 案例，生成 recordings/lab3/ 全部 6 份视觉素材。"""
-    from sim.rendering.render_lab3 import render_lab3_assets
-
-    with run_legacy("02", "run_with_gate.py", ["51"]) as r_fixed, \
-         run_legacy("03", "run.py", ["51"]) as r_code:
-        return render_lab3_assets(
-            out_dir=ASSETS_DIR,
-            rec_51_fixed=r_fixed.record_path,
-            rec_51_code=r_code.record_path,
-        )
-
-
 CLI_HELP = "实验 3 编排（离线全主线或指定选做）"
 CLI_TASKS = ("limits", "directions", "live")
 
@@ -774,9 +864,4 @@ def run_lesson(task_name=None):
         return directions_demo()
     if task_name == "live":
         return live_demo(2)
-    if task_name == "assets":
-        generated = build_assets()
-        for k, p in generated.items():
-            print(f"生成 {k} ({p.stat().st_size:,} 字节)")
-        return None
     raise ValueError(f"未知的 lab3 子任务：{task_name!r}")

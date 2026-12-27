@@ -790,19 +790,6 @@ def live_demo(seed=16):
     return None
 
 
-def build_assets():
-    """在独立临时目录中实跑实验 4 案例，生成 recordings/lab4/ 全部 6 份视觉素材。"""
-    from sim.rendering.render_lab4 import render_lab4_assets
-
-    with run_legacy("04", "run.py", ["968", "--restart", "1"]) as r_skip, \
-         run_legacy("04", "run.py", ["968"]) as r_reloc:
-        return render_lab4_assets(
-            out_dir=ASSETS_DIR,
-            rec_968_skip=r_skip.record_path,
-            rec_968_reloc=r_reloc.record_path,
-        )
-
-
 CLI_HELP = "实验 4 监控与恢复（离线全主线或指定选做）"
 CLI_TASKS = ("strict", "retries", "live")
 
@@ -844,9 +831,4 @@ def run_lesson(task_name=None):
         return compare(594, retries=(1, 2))
     if task_name == "live":
         return live_demo(16)
-    if task_name == "assets":
-        generated = build_assets()
-        for k, p in generated.items():
-            print(f"生成 {k} ({p.stat().st_size:,} 字节)")
-        return None
     raise ValueError(f"未知的 lab4 子任务：{task_name!r}")

@@ -584,19 +584,6 @@ def boundary_demo():
     return None
 
 
-def build_assets():
-    """在独立临时目录中实跑实验 2 案例，生成 recordings/lab2/ 全部 4 份视觉素材。"""
-    from sim.rendering.render_lab2 import render_lab2_assets
-
-    with run_legacy("02", "run_bad_calls.py") as r_raw, \
-         run_legacy("02", "run_bad_calls.py", ["--gate"]) as r_gate:
-        return render_lab2_assets(
-            out_dir=ASSETS_DIR,
-            rec_case6_raw=r_raw.out_dir / "bad-call-6" / "record.jsonl",
-            rec_case6_gate=r_gate.out_dir / "bad-call-6-gate" / "record.jsonl",
-        )
-
-
 CLI_HELP = "实验 2 工具与入口门控（全主线或指定选做）"
 CLI_TASKS = ("try", "boundary")
 
@@ -615,9 +602,4 @@ def run_lesson(task_name=None):
         return try_demo()
     if task_name == "boundary":
         return boundary_demo()
-    if task_name == "assets":
-        generated = build_assets()
-        for k, p in generated.items():
-            print(f"生成 {k} ({p.stat().st_size:,} 字节)")
-        return None
     raise ValueError(f"未知的 lab2 子任务：{task_name!r}")

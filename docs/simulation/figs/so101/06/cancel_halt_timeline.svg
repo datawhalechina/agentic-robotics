@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 326">
+<metadata xmlns:dc="http://purl.org/dc/elements/1.1/"><dc:creator>Bo Kang</dc:creator><dc:relation>https://bokang.io</dc:relation><dc:rights>CC BY-NC-SA 4.0</dc:rights></metadata>
+<style>.t{font-family:Hiragino Sans GB, Noto Sans CJK SC, Noto Sans CJK TC, STHeiti, sans-serif;fill:#183c34}.h{font-size:16px;font-weight:700;fill:#183c34}.s{font-size:12.2px;fill:#496358}.v{font-size:13px;font-weight:700;fill:#183c34}.amb{font-size:12.5px;font-weight:700;fill:#8b6228}.rej{font-size:12.5px;font-weight:700;fill:#a83b2d}</style>
+<rect width="880" height="326" fill="#ffffff"/>
+<rect x="12" y="12" width="856" height="302" rx="14" fill="#f6f3e9"/>
+<text x="34" y="44" class="t h">布局 3 中途取消时间轴：从发出取消请求到确认机械臂静止</text>
+<text x="846" y="44" text-anchor="end" class="t s">右侧局部放大（1.00–1.30 s）</text>
+<rect x="34" y="62" width="812" height="206" rx="10" fill="#ffffff" stroke="#d5dcd6" stroke-width="1.2"/>
+<rect x="76.0" y="150.0" width="176.0" height="20" rx="5" fill="#183c34"/>
+<text x="164.0" y="164.5" text-anchor="middle" style="font-family:Hiragino Sans GB, Noto Sans CJK SC, Noto Sans CJK TC, STHeiti, sans-serif;font-size:12px;font-weight:700;fill:#ffffff">下层 50 Hz 追踪运行中</text>
+<line x1="260.0" y1="148.0" x2="272.0" y2="172.0" stroke="#94a99a" stroke-width="1.6"/>
+<line x1="268.0" y1="148.0" x2="280.0" y2="172.0" stroke="#94a99a" stroke-width="1.6"/>
+<rect x="284.0" y="150.0" width="48.0" height="20" fill="#d97706"/>
+<rect x="332.0" y="150.0" width="436.0" height="20" rx="5" fill="#f6f3e9" stroke="#183c34" stroke-width="2"/>
+<text x="550.0" y="140.0" text-anchor="middle" class="t s">下层已停止 · 机械臂保持姿态，外层循环每 0.10 s 采样确认静止</text>
+<line x1="76.0" y1="142.0" x2="76.0" y2="188.0" stroke="#183c34" stroke-width="1.6"/>
+<text x="76.0" y="206.0" text-anchor="middle" class="t v">0.00 s</text>
+<text x="76.0" y="225.0" text-anchor="middle" class="t s">启动抓取</text>
+<polyline points="284.0,186.0 284.0,118 240.0,118 240.0,106" fill="none" stroke="#a83b2d" stroke-width="2" stroke-dasharray="4 3"/>
+<circle cx="284.0" cy="160.0" r="5.5" fill="#a83b2d" stroke="#ffffff" stroke-width="1.8"/>
+<rect x="104.0" y="76" width="174" height="30" rx="7" fill="#fef2f2" stroke="#a83b2d" stroke-width="1.4"/>
+<text x="191.0" y="96" text-anchor="middle" class="t rej">1.00 s 收到取消请求</text>
+<text x="276.0" y="206.0" text-anchor="middle" class="t rej">1.00 s</text>
+<polyline points="332.0,186.0 332.0,118 380.0,118 380.0,106" fill="none" stroke="#8b6228" stroke-width="2"/>
+<circle cx="332.0" cy="160.0" r="5.5" fill="#8b6228" stroke="#ffffff" stroke-width="1.8"/>
+<rect x="342.0" y="76" width="232" height="30" rx="7" fill="#f2e7d2" stroke="#8b6228" stroke-width="1.4"/>
+<text x="458.0" y="96" text-anchor="middle" class="t amb">1.005 s 下层停下（1 个仿真步）</text>
+<text x="346.0" y="206.0" text-anchor="middle" class="t amb">1.005 s</text>
+<line x1="472.0" y1="170.0" x2="472.0" y2="188.0" stroke="#496358" stroke-width="1.6"/>
+<circle cx="472.0" cy="160.0" r="5" fill="#496358" stroke="#ffffff" stroke-width="1.8"/>
+<text x="472.0" y="206.0" text-anchor="middle" class="t v">1.10 s</text>
+<text x="472.0" y="225.0" text-anchor="middle" class="t s">采样 1：移动 0.2 mm</text>
+<text x="472.0" y="243.0" text-anchor="middle" class="t s">(214.8, 43.6, 74.2)</text>
+<line x1="620.0" y1="170.0" x2="620.0" y2="188.0" stroke="#496358" stroke-width="1.6"/>
+<circle cx="620.0" cy="160.0" r="5" fill="#496358" stroke="#ffffff" stroke-width="1.8"/>
+<text x="620.0" y="206.0" text-anchor="middle" class="t v">1.20 s</text>
+<text x="620.0" y="225.0" text-anchor="middle" class="t s">采样 2：变化 0.1 mm</text>
+<text x="620.0" y="243.0" text-anchor="middle" class="t s">(214.8, 43.7, 74.2)</text>
+<line x1="768.0" y1="106" x2="768.0" y2="188.0" stroke="#183c34" stroke-width="2.2"/>
+<circle cx="768.0" cy="160.0" r="5.5" fill="#183c34" stroke="#ffffff" stroke-width="1.8"/>
+<rect x="602.0" y="76" width="224" height="30" rx="7" fill="#e6f0e9" stroke="#183c34" stroke-width="1.6"/>
+<text x="714.0" y="96" text-anchor="middle" class="t v">1.30 s 确认静止 · halted=true</text>
+<text x="768.0" y="206.0" text-anchor="middle" class="t v">1.30 s</text>
+<text x="768.0" y="225.0" text-anchor="middle" class="t v">与 1.20 s 完全一致</text>
+<text x="768.0" y="243.0" text-anchor="middle" class="t s">(214.8, 43.7, 74.2)</text>
+<text x="440" y="294" text-anchor="middle" class="t s">注：仿真坐标保留 0.1 mm 精度可直接判断是否相等，真机传感器带噪声需要改用允许小幅波动的判定阈值，软件停止不能替代硬件急停</text>
+</svg>

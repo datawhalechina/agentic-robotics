@@ -225,6 +225,23 @@ def encode_mp4(images, out_path, fps=14, crf=24):
     return out_path
 
 
+def add_pause_badge(frame, label="定格"):
+    """在定格视频帧顶栏右上角叠加与顶栏同色系的反色暂停徽章（#f1f5f9 底 + #181e24 图标与字），不引入额外色温。"""
+    out = frame.copy()
+    draw = ImageDraw.Draw(out)
+    w = out.width
+    badge_w, badge_h = 104, 32
+    x1 = w - 14
+    x0 = x1 - badge_w
+    y0, y1 = 8, 8 + badge_h
+    draw.rounded_rectangle([x0, y0, x1, y1], radius=8, fill=(241, 245, 249), outline=(255, 255, 255), width=1)
+    bar_y0, bar_y1 = y0 + 8, y1 - 8
+    draw.rectangle([x0 + 14, bar_y0, x0 + 20, bar_y1], fill=(24, 30, 36))
+    draw.rectangle([x0 + 24, bar_y0, x0 + 30, bar_y1], fill=(24, 30, 36))
+    draw.text((x0 + 40, y0 + 4), label, fill=(24, 30, 36), font=load_font(20))
+    return out
+
+
 def compose_single_frame(im, header_text, sub_text, header_h=98):
     """单栏视频帧：大字号高对比标题与说明统一放顶部双行栏（24px/22px），底部全留白防遮挡。"""
     w, h = im.size

@@ -100,8 +100,8 @@ def run_legacy(folder, script="run.py", args=(), workdir=None, out_name=None,
         return RunResult(out_dir=out_dir, stdout=done.stdout, stderr=done.stderr,
                          root_dir=base, _tmp=tmp_obj)
 
-    # 01..05 或不带 --out 的辅助脚本：在隔离目录执行原源码，软链 recorded/，显式注入 sys.path
-    iso_dir = base / f"iso_{folder}"
+    # 01..05 或不带 --out 的辅助脚本：在隔离目录镜像仓库层级（确保浅层 TMPDIR=/tmp 下 parents[3] 不越界）
+    iso_dir = base / "experiments" / "so101" / "sim" / folder
     iso_dir.mkdir(parents=True, exist_ok=True)
     rec_src = orig_dir / "recorded"
     rec_dst = iso_dir / "recorded"

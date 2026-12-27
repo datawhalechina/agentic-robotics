@@ -4,7 +4,7 @@
 
 ## 快速开始
 
-先按[实验准备](../../docs/simulation/so101/setup.md)配置课程环境并下载机械臂模型。在**仓库根目录**启动 JupyterLab，再从左侧文件栏打开对应 Notebook 即可分段运行（也可运行 `python -B experiments/so101 lab1` 从终端执行）：
+先按[实验准备](../../docs/simulation/so101/setup.md)配置课程环境并下载机械臂模型。在**仓库根目录**启动 JupyterLab，再从左侧文件栏打开对应 Notebook 即可分段运行（也可运行 `python -B experiments/so101 lab1` 从终端执行）。如在 AUPCloud 上打开本目录 Notebook，请先在右上角切换为 **Agentic Robotics** 内核；首次打开未运行前的预存回放视频可能提示 `Unable to play media.`，运行单元格后图片与视频即可正常显示和播放。
 
 ```bash
 python -m jupyterlab

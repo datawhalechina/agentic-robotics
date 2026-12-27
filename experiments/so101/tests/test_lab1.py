@@ -225,6 +225,47 @@ class Lab1Tests(unittest.TestCase):
             self.assertEqual(len(after_tl_figs), 18, "team-learning/01-harness-so101/figs/ 配图数量应为 18 张")
             self.assertEqual(after_tl_figs, before_tl_figs, "运行污染了组队学习配图")
 
+    def test_shallow_tmpdir_isolation_like_linux_tmp(self):
+        """回归防线：模拟 Linux 浅层 TMPDIR=/tmp，确保 runner 隔离目录与 sim/01..07 不触发 parents[3] 越界。"""
+        import os
+        from labs.runner import run_legacy
+
+        # 1. 在 TMPDIR=/tmp 下运行 smoke（复现 Linux /tmp 默认临时目录深度）
+        env = os.environ.copy()
+        env["TMPDIR"] = "/tmp"
+        smoke = subprocess.run(
+            [sys.executable, "-B", str(SO101_DIR), "smoke"],
+            cwd=REPO,
+            env=env,
+            capture_output=True,
+            text=True,
+        )
+        self.assertEqual(smoke.returncode, 0, f"TMPDIR=/tmp 下 smoke 失败：\n{smoke.stderr}\n{smoke.stdout}")
+
+        # 2. 即使 workdir 位于 /tmp 顶层，run_legacy 镜像层级后 out_dir 深度仍足以容纳 parents[3]
+        with tempfile.TemporaryDirectory(prefix="so101-shallow-", dir="/tmp") as td:
+            with run_legacy("01", "run_with_record.py", ["1"], workdir=Path(td)) as r:
+                self.assertTrue(r.record_path.is_file())
+                iso_parent = r.out_dir.parent.parent
+                self.assertGreaterEqual(len(iso_parent.resolve().parents), 4)
+
+        # 3. 核查全部 sim/01..07/*.py 在浅层伪 __file__（仅 2 层，比 Linux /tmp 还浅）下绝不抛 IndexError
+        saved_path = list(sys.path)
+        try:
+            for script in sorted(SIM_DIR.glob("0[1-7]/*.py")):
+                src = script.read_text(encoding="utf-8")
+                if "HERE.parents[3]" not in src:
+                    continue
+                self.assertIn("len(HERE.parents) > 3", src, f"{script.relative_to(REPO)} 存在未保护的 HERE.parents[3]")
+                header = "\n".join(
+                    line for line in src.splitlines()
+                    if line.startswith(("import sys", "from pathlib ", "HERE = ", "sys.path[:0] = "))
+                )
+                ns = {"__file__": "/a/b/" + script.name}
+                exec(compile(header, str(script), "exec"), ns)
+        finally:
+            sys.path[:] = saved_path
+
 
 if __name__ == "__main__":
     unittest.main()

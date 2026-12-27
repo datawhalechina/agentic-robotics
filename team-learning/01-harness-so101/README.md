@@ -8,7 +8,7 @@
 
 本次组队学习共 6 个任务，对应[《机器人智能体》](https://datawhalechina.github.io/agentic-robotics/)的前 6 章和实验 1–6。所有任务都在 Jupyter Notebook 中完成，无需真机或独立显卡。
 
-> **与仓库中 `experiments/so101/01..07.ipynb` 的关系**　参加组队学习或打卡，按本目录的 `00_setup.ipynb` 和 `task01.ipynb`–`task06.ipynb` 顺序运行即可。仓库里的 `experiments/so101/01..07.ipynb` 是新版随章教程（含第 7 章技能库）的配套交互版，在线教程页面中的示例基于该套文件；两套 Notebook 底层共用 `harness/` 和 `experiments/so101/sim/`，不必重复跑两遍。
+> **与仓库中 `experiments/so101/01..07.ipynb` 的关系**　参加组队学习或打卡，按本目录的 `00_setup.ipynb` 和 `task01.ipynb`–`task06.ipynb` 顺序运行即可。仓库里的 `experiments/so101/01..07.ipynb` 是新版随章教程（含第 7 章技能库）的配套交互版，在线教程页面中的示例基于该套文件；两套 Notebook 底层共用 `harness/` 和 `experiments/so101/sim/`，不必重复跑两遍（若在 AUPCloud 中打开 `experiments/so101/01..07.ipynb`，右上角切换为 **Agentic Robotics** 内核即可）。
 
 **没有大模型 API 密钥也可以完成全部 6 个任务。** 前两个任务不调用大模型。从任务 3 开始，你可以重放我们提供的大模型调用记录，观察模型如何根据执行结果调整下一步动作。
 
@@ -22,13 +22,13 @@
 
 1. 登录 [AMD Learning Cloud](https://tpe.aupcloud.io/hub/home)，点击 **Launch Server**。
 2. 在 **Custom Repos** 下选择 **Basic Python Environment**。这套环境使用 CPU，无需申请 GPU。每分钟消耗的额度以启动页面显示为准。
-3. 建议将 **Runtime** 设为 `60` 分钟，在 **Git Repository URL** 中填入 `https://github.com/datawhalechina/agentic-robotics`，然后启动服务器。
+3. 建议将 **Runtime** 设为 `60` 分钟，在 **Git Repository (optional)** 中填入 `https://github.com/datawhalechina/agentic-robotics`，然后启动服务器。
 4. 首次启动时，平台会把仓库下载到 `/home/jovyan/agentic-robotics`。进入 JupyterLab 后，在左侧文件栏打开 `agentic-robotics/team-learning/01-harness-so101/00_setup.ipynb`。
 5. 运行第一个代码单元。首次运行时，[安装脚本](./setup_aupcloud.sh)会自动配置环境并下载机械臂模型，约需 2–4 分钟。
 6. 看到“环境准备完成”后，刷新页面，点击右上角的内核名称，选择 **Agentic Robotics**。
 7. **切换内核后，重新运行第一个代码单元。** 看到“环境已就绪”后，依次运行其余代码单元。
 
-每次实验结束后，记得回到 AUPCloud 主页点击 **Stop My Server**，避免服务器闲置时继续扣费。仓库和安装好的环境会保留在个人主目录中。下次启动时，将 **Git Repository URL** 留空，打开 Notebook 并选择 **Agentic Robotics** 内核即可。
+每次实验结束后，记得回到 AUPCloud 主页点击 **Stop My Server**，避免服务器闲置时继续扣费。仓库和安装好的环境会保留在个人主目录中。下次启动时，将 **Git Repository (optional)** 留空，打开 Notebook 并选择 **Agentic Robotics** 内核即可。
 
 ### 在自己的电脑上运行（macOS / Linux）
 

@@ -75,7 +75,7 @@ export MUJOCO_GL=egl
 python -m jupyterlab
 ```
 
-选中第一个代码单元格，按 `Shift + Enter` 运行，等输出和图画出现后再运行下一格。实验 1 到实验 7 的主线和选做也提供终端命令行入口，例如在仓库根目录运行：
+选中第一个代码单元格，按 `Shift + Enter` 运行，等输出和图画出现后再运行下一格。首次在 JupyterLab 中打开 Notebook 时，未运行前的预存回放视频可能提示 `Unable to play media.`，按顺序运行单元格后图片与视频即可正常显示和播放。实验 1 到实验 7 的主线和选做也提供终端命令行入口，例如在仓库根目录运行：
 
 ```bash
 python -B experiments/so101 lab1

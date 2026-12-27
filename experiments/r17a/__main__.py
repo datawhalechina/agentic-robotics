@@ -7,7 +7,7 @@ import sys
 import tempfile
 
 HERE = Path(__file__).resolve().parent
-SIM = HERE.parents[1] / "simulation/unitree-r17a"
+SIM = HERE.parent / "robots/r17a"
 sys.path[:0] = [str(SIM/"penlab"), str(SIM), str(HERE.parent)]
 from cases import CASES, YAW_OFFSETS_DEG, display_instruction, run_case
 from parameters import DEFAULT, load_config

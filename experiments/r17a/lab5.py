@@ -6,7 +6,7 @@ import tempfile
 import unicodedata
 
 HERE = Path(__file__).resolve().parent
-SIM = HERE.parents[1] / "simulation/unitree-r17a"
+SIM = HERE.parent / "robots/r17a"
 for _p in (str(SIM), str(SIM / "penlab"), str(HERE.parent), str(HERE)):
     if _p not in sys.path:
         sys.path.insert(0, _p)

@@ -13,7 +13,7 @@ SCENE_REVISION = "e2faf3ec17f589db2139c51b020592a4a05f836b"
 MESH_REVISION = "42af0795621533717003885bdcbe1c88266a1ce4"
 UNITREE = "https://raw.githubusercontent.com/unitreerobotics"
 HERE = Path(__file__).resolve().parent
-MODELS = HERE.parents[1] / "experiments" / "models"
+MODELS = HERE.parents[1] / "models"
 MODEL = MODELS / "unitree_r17a"
 
 
@@ -85,7 +85,7 @@ def bracket_mesh(download=False):
         if receipt.read_text().strip() == signature(data):
             return data
     if not download:
-        raise FileNotFoundError("支架网格缺失或已变更，请重新运行 simulation/unitree-r17a/assets.py")
+        raise FileNotFoundError("支架网格缺失或已变更，请重新运行 experiments/robots/r17a/assets.py")
     from dex1_mount import convert
     with TemporaryDirectory(dir=step.parent) as tmp:
         output = Path(tmp) / mesh.name
@@ -107,7 +107,7 @@ def install_markers(source):
     hashes = source["sha256"]
     MODELS.mkdir(parents=True, exist_ok=True)
     with TemporaryDirectory(dir=MODELS) as tmp:
-        checkout = HERE.parents[2] / "simulation-assets"
+        checkout = HERE.parents[3] / "simulation-assets"
         if not valid_markers(checkout, hashes):
             checkout = Path(tmp) / "assets"
             revision = source["revision"]
@@ -131,7 +131,7 @@ def marker_library(download=False):
     package = MODELS / "simulation_assets"
     if not package.exists():
         if not download:
-            raise FileNotFoundError(f"缺少 {package}，请先运行 python simulation/unitree-r17a/assets.py")
+            raise FileNotFoundError(f"缺少 {package}，请先运行 python experiments/robots/r17a/assets.py")
         install_markers(source)
     if not valid_markers(MODELS, source["sha256"]):
         raise ValueError(f"{package} 未通过 SHA-256 校验，请移走该目录后重新运行 assets.py")

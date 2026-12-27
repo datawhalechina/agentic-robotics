@@ -22,7 +22,7 @@ cd agentic-robotics
 ```bash
 python3.12 -m venv experiments/.venv
 source experiments/.venv/bin/activate
-python -m pip install -r simulation/unitree-r17a/requirements.txt
+python -m pip install -r experiments/robots/r17a/requirements.txt
 ```
 
 ### 下载并校验模型
@@ -30,7 +30,7 @@ python -m pip install -r simulation/unitree-r17a/requirements.txt
 确认能访问 GitHub 和 Google Drive，在同一个终端里运行以下命令。
 
 ```bash
-python simulation/unitree-r17a/assets.py
+python experiments/robots/r17a/assets.py
 ```
 
 程序会下载机械臂、腕部相机和支架的模型以及马克笔场景，在本地生成支架网格。已有的文件会直接复用。如果下载中断，恢复网络连接后再运行一次这条命令。如果无法访问 Google Drive，可以手动获取腕部相机支架文件并放到 `experiments/models/realsense/dex1.step`，再重新运行 `assets.py`，程序会直接校验并使用这个本地文件。
